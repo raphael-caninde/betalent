@@ -1,0 +1,15 @@
+model ServiceOrderStepRejectionHistory {
+  id                 String                  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt          DateTime                @default(now()) @map("created_at")
+  updatedAt          DateTime                @default(now()) @updatedAt @map("updated_at")
+
+  serviceOrderStepId String                  @map("service_order_step_id") @db.Uuid
+  ServiceOrderStep   ServiceOrderStepTable   @relation(fields: [serviceOrderStepId], references: [id])
+
+  rejectedById       String                  @map("rejected_by") @db.Uuid
+  RejectedBy         EmployeeTable           @relation(fields: [rejectedById], references: [id])
+
+  reason             String
+
+  @@map("service_order_step_rejection_histories")
+}

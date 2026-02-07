@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f4f4f4;
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 20px;
+      background-color: #fff;
+      border-radius: 8px;
+      box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      color: #333;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    p {
+      color: #666;
+      font-size: 16px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .button {
+      display: inline-block;
+      margin: 20px 0;
+      padding: 15px 30px;
+      background-color: #C74242;
+
+      color: #fff;
+      text-decoration: none;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .button:hover {
+      background-color: #C11E2A;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #999;
+      font-size: 14px;
+    }
+
+    .footer a {
+      color: #999;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      color: #666;
+    }
+
+    .logo {
+      max-width: 200px;
+      height: auto;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="https://api.sofoto.com.br/images/logo.png" alt="Sofoto" class="logo">
+    </div>
+
+    <h1>Pedido recebido</h1>
+    <p>Olá,</p>
+    <p>Estamos felizes em informar que seu pedido de identificação #{{orderNumber}} foi recebido.</p>
+    <p>Suas fotos estarão disponiveis para download até 24 horas após a confirmação do pagamento.</p>
+    <p>Obrigado novamente pela sua preferência!</p>
+
+    <div class="footer">
+      <p>Todos os direitos reservados &copy; 2023 Sofoto. Todos os textos e imagens são de propriedade da Sofoto.</p>
+      <p><a href="#">Política de Privacidade</a> | <a href="#">Termos de Serviço</a></p>
+    </div>
+  </div>
+</body>
+
+</html>

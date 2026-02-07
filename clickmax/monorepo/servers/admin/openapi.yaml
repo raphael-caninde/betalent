@@ -1,0 +1,2227 @@
+openapi: 3.1.0
+info:
+  version: 1.0.0
+  title: Admin Clickmax API
+  description: Internal API documentation for Admin API
+  termsOfService: https://clickmax.io/termos-de-uso
+  license:
+    name: Proprietary
+    url: https://clickmax.io
+components:
+  schemas:
+    CreateUserSchema:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          format: email
+          minLength: 5
+          maxLength: 255
+          type: string
+        phone:
+          pattern: ^\d+$
+          maxLength: 20
+          type: string
+        cpf:
+          type: string
+        plan:
+          anyOf:
+            - type: string
+              enum:
+                - "0"
+            - type: string
+              enum:
+                - ODF0BED35
+            - type: string
+              enum:
+                - OA44064CA
+            - type: string
+              enum:
+                - O1BC734A6
+            - type: string
+              enum:
+                - OE5B9E39C
+            - type: string
+              enum:
+                - O4B639613
+            - type: string
+              enum:
+                - ODBDC8B82
+            - type: string
+              enum:
+                - O84CAD075
+            - type: string
+              enum:
+                - O25CFB700
+            - type: string
+              enum:
+                - OABB67F0D
+            - type: string
+              enum:
+                - OD44ECEEF
+            - type: string
+              enum:
+                - O87EDAD0E
+            - type: string
+              enum:
+                - OC45A386B
+            - type: string
+              enum:
+                - O794EB148
+            - type: string
+              enum:
+                - O7E237551
+            - type: string
+              enum:
+                - O7A706C46
+            - type: string
+              enum:
+                - O7CC3F223
+            - type: string
+              enum:
+                - O8BD6A24E
+            - type: string
+              enum:
+                - O95A05716
+            - type: string
+              enum:
+                - OD7FCC11B
+            - type: string
+              enum:
+                - OD0910502
+            - type: string
+              enum:
+                - OF1CC9212
+            - type: string
+              enum:
+                - OEC7CEFB2
+            - type: string
+              enum:
+                - O7BAE363A
+            - type: string
+              enum:
+                - OBE8D04D5
+            - type: string
+              enum:
+                - O338E8437
+            - type: string
+              enum:
+                - O7D1DA85F
+            - type: string
+              enum:
+                - O8260EE65
+            - type: string
+              enum:
+                - OF6A1560B
+            - type: string
+              enum:
+                - O07FBEAD7
+            - type: string
+              enum:
+                - OE3793DFC
+            - type: string
+              enum:
+                - urb14jn3
+            - type: string
+              enum:
+                - b7j7al1b
+            - type: string
+              enum:
+                - enbtil5a
+            - type: string
+              enum:
+                - FF184886IV
+            - type: string
+              enum:
+                - CPP84887PH
+            - type: string
+              enum:
+                - 9CM84891NS
+            - type: string
+              enum:
+                - EGQ84884Y4
+            - type: string
+              enum:
+                - O3C068163
+            - type: string
+              enum:
+                - 815457D3
+            - type: string
+              enum:
+                - 7CF59FF1
+            - type: string
+              enum:
+                - UVF843593C
+            - type: string
+              enum:
+                - ZC9866269C
+            - type: string
+              enum:
+                - O4ECF8AF9
+            - type: string
+              enum:
+                - OEE9B20D1
+            - type: string
+              enum:
+                - 21M84892NM
+            - type: string
+              enum:
+                - BJK86831YC
+            - type: string
+              enum:
+                - W1486832GU
+            - type: string
+              enum:
+                - DX885885MP
+            - type: string
+              enum:
+                - KRV848890B
+            - type: string
+              enum:
+                - FTD8489093
+            - type: string
+              enum:
+                - K8L86830EL
+            - type: string
+              enum:
+                - O505675CE
+            - type: string
+              enum:
+                - OF5B713BD
+      required:
+        - firstName
+        - lastName
+        - email
+        - plan
+paths:
+  /products/aggregators:
+    get:
+      operationId: productsAggregators
+      tags:
+        - Products
+      parameters:
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - today
+              - type: string
+                enum:
+                  - last15Days
+              - type: string
+                enum:
+                  - last30Days
+              - type: string
+                enum:
+                  - lastYear
+          in: query
+          name: dateFilter
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      pending:
+                        minimum: 0
+                        type: integer
+                      refused:
+                        minimum: 0
+                        type: integer
+                      blocked:
+                        minimum: 0
+                        type: integer
+                      approved:
+                        minimum: 0
+                        type: integer
+                      incomplete:
+                        minimum: 0
+                        type: integer
+                      archived:
+                        minimum: 0
+                        type: integer
+                    required:
+                      - pending
+                      - refused
+                      - blocked
+                      - approved
+                      - incomplete
+                      - archived
+                  - type: object
+                    properties:
+                      pendingModeration:
+                        minimum: 0
+                        type: integer
+                    required:
+                      - pendingModeration
+  /products:
+    post:
+      operationId: getProducts
+      tags:
+        - Products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                page:
+                  minimum: 1
+                  default: 1
+                  type: number
+                perPage:
+                  minimum: 1
+                  maximum: 2000
+                  default: 10
+                  type: number
+                status:
+                  type: array
+                  items:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - pending
+                      - type: string
+                        enum:
+                          - refused
+                      - type: string
+                        enum:
+                          - blocked
+                      - type: string
+                        enum:
+                          - approved
+                      - type: string
+                        enum:
+                          - incomplete
+                      - type: string
+                        enum:
+                          - archived
+                pendingModeration:
+                  type: boolean
+                name:
+                  type: string
+                dateFilter:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - today
+                    - type: string
+                      enum:
+                        - last15Days
+                    - type: string
+                      enum:
+                        - last30Days
+                    - type: string
+                      enum:
+                        - lastYear
+                refusedReason:
+                  type: string
+                orderBy:
+                  type: object
+                  properties:
+                    name:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - asc
+                        - type: string
+                          enum:
+                            - desc
+                    price:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - asc
+                        - type: string
+                          enum:
+                            - desc
+                    salesCount:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - asc
+                        - type: string
+                          enum:
+                            - desc
+                    createdAt:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - asc
+                        - type: string
+                          enum:
+                            - desc
+                    updatedAt:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - asc
+                        - type: string
+                          enum:
+                            - desc
+                    moderatedAt:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - asc
+                        - type: string
+                          enum:
+                            - desc
+                    firstSaleAt:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - asc
+                        - type: string
+                          enum:
+                            - desc
+              required:
+                - page
+                - perPage
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        product:
+                          type: string
+                        createdAt:
+                          format: date-time
+                          type: string
+                        owner:
+                          type: string
+                        price:
+                          minimum: 0
+                          type: integer
+                        status:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - pending
+                            - type: string
+                              enum:
+                                - refused
+                            - type: string
+                              enum:
+                                - blocked
+                            - type: string
+                              enum:
+                                - approved
+                            - type: string
+                              enum:
+                                - incomplete
+                            - type: string
+                              enum:
+                                - archived
+                        moderatedAt:
+                          format: date-time
+                          type: string
+                        firstSaleAt:
+                          format: date-time
+                          type: string
+                        salesCount:
+                          minimum: 0
+                          type: integer
+                        pendingModeration:
+                          default: false
+                          type: boolean
+                      required:
+                        - id
+                        - product
+                        - createdAt
+                        - owner
+                        - price
+                        - status
+                        - salesCount
+                        - pendingModeration
+                  meta:
+                    type: object
+                    properties:
+                      countItens:
+                        type: number
+                      countPages:
+                        type: number
+                      perPage:
+                        type: number
+                    required:
+                      - countItens
+                      - countPages
+                      - perPage
+                required:
+                  - data
+                  - meta
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags:
+        - Products
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hash:
+                    type: string
+                  name:
+                    type: string
+                  type:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - community
+                      - type: string
+                        enum:
+                          - course
+                      - type: string
+                        enum:
+                          - ebook
+                      - type: string
+                        enum:
+                          - event
+                      - type: string
+                        enum:
+                          - physical
+                      - type: string
+                        enum:
+                          - other
+                      - type: string
+                        enum:
+                          - services
+                      - type: string
+                        enum:
+                          - software
+                      - type: string
+                        enum:
+                          - consultancy
+                      - type: string
+                        enum:
+                          - mentorship
+                  externalUrl:
+                    pattern: ^https:\/\/.+$
+                    type: string
+                  internalUrl:
+                    type: string
+                  description:
+                    type: string
+                  originalPrice:
+                    minimum: 0
+                    type: integer
+                  newPrice:
+                    minimum: 0
+                    type: integer
+                  refusedReason:
+                    type: string
+                  deliverables:
+                    type: array
+                    items:
+                      allOf:
+                        - type: object
+                          properties:
+                            id:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            createdAt:
+                              format: date-time
+                              type: string
+                          required:
+                            - id
+                            - createdAt
+                        - anyOf:
+                            - type: object
+                              properties:
+                                title:
+                                  type: string
+                                description:
+                                  type: string
+                                type:
+                                  type: string
+                                size:
+                                  type: string
+                                url:
+                                  pattern: ^https:\/\/.+$
+                                  type: string
+                                category:
+                                  type: string
+                                  enum:
+                                    - file
+                              required:
+                                - category
+                            - type: object
+                              properties:
+                                links:
+                                  type: array
+                                  items:
+                                    type: object
+                                    properties:
+                                      title:
+                                        type: string
+                                      url:
+                                        pattern: ^https:\/\/.+$
+                                        type: string
+                                    required:
+                                      - title
+                                      - url
+                                category:
+                                  type: string
+                                  enum:
+                                    - link
+                              required:
+                                - links
+                                - category
+                            - type: object
+                              properties:
+                                event:
+                                  type: object
+                                  properties:
+                                    startDate:
+                                      format: date-time
+                                      type: string
+                                    endDate:
+                                      format: date-time
+                                      type: string
+                                    startTime:
+                                      type: string
+                                    endTime:
+                                      type: string
+                                  required:
+                                    - startDate
+                                    - endDate
+                                    - startTime
+                                    - endTime
+                                url:
+                                  pattern: ^https:\/\/.+$
+                                  type: string
+                                category:
+                                  type: string
+                                  enum:
+                                    - event
+                              required:
+                                - category
+                            - type: object
+                              properties:
+                                email:
+                                  type: object
+                                  properties:
+                                    bodyText:
+                                      type: string
+                                    buttonText:
+                                      type: string
+                                  required:
+                                    - bodyText
+                                    - buttonText
+                                category:
+                                  type: string
+                                  enum:
+                                    - email
+                              required:
+                                - category
+                            - type: object
+                              properties:
+                                membership:
+                                  type: object
+                                  properties:
+                                    tokens:
+                                      type: object
+                                      properties:
+                                        apiKey:
+                                          type: string
+                                        apiSecret:
+                                          type: string
+                                      required:
+                                        - apiKey
+                                    productId:
+                                      type: string
+                                    platform:
+                                      type: string
+                                    adminAccess:
+                                      type: object
+                                      properties:
+                                        email:
+                                          type: string
+                                        password:
+                                          type: string
+                                        link:
+                                          type: string
+                                      required:
+                                        - email
+                                        - password
+                                        - link
+                                  required:
+                                    - tokens
+                                    - productId
+                                    - platform
+                                    - adminAccess
+                                category:
+                                  type: string
+                                  enum:
+                                    - membership
+                              required:
+                                - category
+                  owner:
+                    type: string
+                  aggregators:
+                    type: object
+                    allOf:
+                      - type: object
+                        properties:
+                          pending:
+                            minimum: 0
+                            type: integer
+                          refused:
+                            minimum: 0
+                            type: integer
+                          blocked:
+                            minimum: 0
+                            type: integer
+                          approved:
+                            minimum: 0
+                            type: integer
+                          incomplete:
+                            minimum: 0
+                            type: integer
+                          archived:
+                            minimum: 0
+                            type: integer
+                        required:
+                          - pending
+                          - refused
+                          - blocked
+                          - approved
+                          - incomplete
+                          - archived
+                      - type: object
+                        properties:
+                          pendingModeration:
+                            minimum: 0
+                            type: integer
+                        required:
+                          - pendingModeration
+                required:
+                  - hash
+                  - name
+                  - type
+                  - originalPrice
+                  - deliverables
+                  - owner
+                  - aggregators
+    put:
+      operationId: updateProduct
+      tags:
+        - Products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - pending
+                    - type: string
+                      enum:
+                        - refused
+                    - type: string
+                      enum:
+                        - blocked
+                    - type: string
+                      enum:
+                        - approved
+                    - type: string
+                      enum:
+                        - incomplete
+                    - type: string
+                      enum:
+                        - archived
+                refusedReason:
+                  type: array
+                  items:
+                    type: string
+                internalNotes:
+                  type: string
+              required:
+                - status
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /projects/list:
+    get:
+      operationId: listProjects
+      tags:
+        - Projects
+      parameters:
+        - schema:
+            type: number
+          in: query
+          name: page
+          required: false
+        - schema:
+            type: number
+          in: query
+          name: perPage
+          required: false
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - asc
+              - type: string
+                enum:
+                  - desc
+          in: query
+          name: order
+          required: false
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - requestDate
+              - type: string
+                enum:
+                  - status
+          in: query
+          name: column
+          required: false
+        - schema:
+            type: string
+          in: query
+          name: searchTerm
+          required: false
+        - schema:
+            default: false
+            type: boolean
+          in: query
+          name: approved
+          required: false
+        - schema:
+            default: false
+            type: boolean
+          in: query
+          name: refused
+          required: false
+        - schema:
+            default: false
+            type: boolean
+          in: query
+          name: pending
+          required: false
+        - schema:
+            default: false
+            type: boolean
+          in: query
+          name: blocked
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        owner:
+                          type: object
+                          properties:
+                            id:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            name:
+                              type: string
+                            email:
+                              format: email
+                              minLength: 5
+                              maxLength: 255
+                              type: string
+                            approvedProjects:
+                              type: number
+                            refusedProjects:
+                              type: number
+                            numberOfAffiliates:
+                              type: number
+                            isFeatured:
+                              default: false
+                              type: boolean
+                            daysAsFeatured:
+                              type: number
+                          required:
+                            - id
+                            - name
+                            - email
+                            - approvedProjects
+                            - refusedProjects
+                            - numberOfAffiliates
+                            - isFeatured
+                            - daysAsFeatured
+                        project:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            name:
+                              type: string
+                            requestDate:
+                              type: string
+                            status:
+                              anyOf:
+                                - type: string
+                                  enum:
+                                    - pending
+                                - type: string
+                                  enum:
+                                    - refused
+                                - type: string
+                                  enum:
+                                    - blocked
+                                - type: string
+                                  enum:
+                                    - approved
+                            isFeatured:
+                              default: false
+                              type: boolean
+                            daysAsFeatured:
+                              type: number
+                            numberOfAffiliates:
+                              type: number
+                            moderationInfo:
+                              type: object
+                              properties:
+                                refusedReason:
+                                  type: string
+                                internalNotes:
+                                  type: string
+                                moderatorId:
+                                  format: uuid
+                                  minLength: 36
+                                  maxLength: 36
+                                  type: string
+                                moderatorName:
+                                  type: string
+                                moderatedAt:
+                                  type: string
+                          required:
+                            - id
+                            - name
+                            - requestDate
+                            - status
+                            - isFeatured
+                            - daysAsFeatured
+                            - numberOfAffiliates
+                      required:
+                        - owner
+                        - project
+                  meta:
+                    type: object
+                    properties:
+                      countItens:
+                        type: number
+                      countPages:
+                        type: number
+                      perPage:
+                        type: number
+                    required:
+                      - countItens
+                      - countPages
+                      - perPage
+                required:
+                  - data
+                  - meta
+  /projects/{id}:
+    get:
+      operationId: getProjectDetails
+      tags:
+        - Projects
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  owner:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      about:
+                        type: string
+                      imageUrl:
+                        type: string
+                      pendingProjects:
+                        type: number
+                      approvedProjects:
+                        type: number
+                      refusedProjects:
+                        type: number
+                      blockedProjects:
+                        type: number
+                    required:
+                      - name
+                      - pendingProjects
+                      - approvedProjects
+                      - refusedProjects
+                      - blockedProjects
+                  project:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      name:
+                        type: string
+                      content:
+                        type: object
+                        properties:
+                          products:
+                            type: boolean
+                          pages:
+                            type: boolean
+                          funnels:
+                            type: boolean
+                          flows:
+                            type: boolean
+                          cloakers:
+                            type: boolean
+                        required:
+                          - products
+                          - pages
+                          - funnels
+                          - flows
+                          - cloakers
+                      description:
+                        type: string
+                      thumbnail:
+                        type: string
+                      isManualApproval:
+                        default: false
+                        type: boolean
+                    required:
+                      - id
+                      - name
+                      - content
+                      - isManualApproval
+                  mainOffer:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      name:
+                        type: string
+                      price:
+                        minimum: 0
+                        type: integer
+                      commission:
+                        minimum: 1
+                        maximum: 99
+                        type: integer
+                      hash:
+                        type: string
+                      type:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - community
+                          - type: string
+                            enum:
+                              - course
+                          - type: string
+                            enum:
+                              - ebook
+                          - type: string
+                            enum:
+                              - event
+                          - type: string
+                            enum:
+                              - physical
+                          - type: string
+                            enum:
+                              - other
+                          - type: string
+                            enum:
+                              - services
+                          - type: string
+                            enum:
+                              - software
+                          - type: string
+                            enum:
+                              - consultancy
+                          - type: string
+                            enum:
+                              - mentorship
+                    required:
+                      - id
+                      - name
+                      - price
+                      - commission
+                      - hash
+                      - type
+                  otherOffers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        price:
+                          minimum: 0
+                          type: integer
+                        commission:
+                          minimum: 1
+                          maximum: 99
+                          type: integer
+                        hash:
+                          type: string
+                        type:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - community
+                            - type: string
+                              enum:
+                                - course
+                            - type: string
+                              enum:
+                                - ebook
+                            - type: string
+                              enum:
+                                - event
+                            - type: string
+                              enum:
+                                - physical
+                            - type: string
+                              enum:
+                                - other
+                            - type: string
+                              enum:
+                                - services
+                            - type: string
+                              enum:
+                                - software
+                            - type: string
+                              enum:
+                                - consultancy
+                            - type: string
+                              enum:
+                                - mentorship
+                      required:
+                        - id
+                        - name
+                        - price
+                        - commission
+                        - hash
+                        - type
+                  offersQuantity:
+                    type: number
+                  tags:
+                    default: []
+                    type: array
+                    items:
+                      type: string
+                  commissioningRule:
+                    type: string
+                    enum:
+                      - query_params_only
+                required:
+                  - owner
+                  - project
+                  - otherOffers
+                  - offersQuantity
+                  - tags
+                  - commissioningRule
+    put:
+      operationId: updateProjectStatus
+      tags:
+        - Projects
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - pending
+                    - type: string
+                      enum:
+                        - refused
+                    - type: string
+                      enum:
+                        - blocked
+                    - type: string
+                      enum:
+                        - approved
+                refusedReason:
+                  type: array
+                  items:
+                    type: string
+                internalNotes:
+                  type: string
+              required:
+                - status
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /projects/{id}/feature:
+    put:
+      operationId: updateFeaturedProjectStatus
+      tags:
+        - Projects
+      parameters:
+        - schema:
+            type: boolean
+          in: query
+          name: isFeatured
+          required: true
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /owners/list:
+    get:
+      operationId: listOwners
+      tags:
+        - Owners
+      parameters:
+        - schema:
+            type: number
+          in: query
+          name: page
+          required: false
+        - schema:
+            type: number
+          in: query
+          name: perPage
+          required: false
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - asc
+              - type: string
+                enum:
+                  - desc
+          in: query
+          name: order
+          required: false
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - featuredAt
+              - type: string
+                enum:
+                  - firstName
+          in: query
+          name: column
+          required: false
+        - schema:
+            type: string
+          in: query
+          name: searchTerm
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        email:
+                          format: email
+                          minLength: 5
+                          maxLength: 255
+                          type: string
+                        requestDate:
+                          type: string
+                        status:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - pending
+                            - type: string
+                              enum:
+                                - refused
+                            - type: string
+                              enum:
+                                - blocked
+                            - type: string
+                              enum:
+                                - approved
+                        isFeatured:
+                          default: false
+                          type: boolean
+                        daysAsFeatured:
+                          type: number
+                        numberOfAffiliates:
+                          type: number
+                      required:
+                        - id
+                        - name
+                        - email
+                        - requestDate
+                        - status
+                        - isFeatured
+                        - daysAsFeatured
+                        - numberOfAffiliates
+                  meta:
+                    type: object
+                    properties:
+                      countItens:
+                        type: number
+                      countPages:
+                        type: number
+                      perPage:
+                        type: number
+                    required:
+                      - countItens
+                      - countPages
+                      - perPage
+                required:
+                  - data
+                  - meta
+  /owners/{id}/feature:
+    put:
+      operationId: updateFeaturedOwnerStatus
+      tags:
+        - Projects
+      parameters:
+        - schema:
+            type: boolean
+          in: query
+          name: isFeatured
+          required: true
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /clients:
+    get:
+      operationId: getClients
+      tags:
+        - Client
+      parameters:
+        - schema:
+            minimum: 1
+            default: 1
+            type: number
+          in: query
+          name: page
+          required: false
+        - schema:
+            minimum: 1
+            default: 1000
+            type: number
+          in: query
+          name: perPage
+          required: false
+        - schema:
+            default: desc
+            anyOf:
+              - type: string
+                enum:
+                  - asc
+              - type: string
+                enum:
+                  - desc
+          in: query
+          name: order
+          required: false
+        - schema:
+            default: lastSeen
+            anyOf:
+              - type: string
+                enum:
+                  - lastSeen
+              - type: string
+                enum:
+                  - name
+              - type: string
+                enum:
+                  - totalLeads
+              - type: string
+                enum:
+                  - totalFunnels
+              - type: string
+                enum:
+                  - pageViews
+              - type: string
+                enum:
+                  - totalMessages
+          in: query
+          name: column
+          required: false
+        - schema:
+            type: string
+          in: query
+          name: searchTerm
+          required: false
+        - schema:
+            type: boolean
+          in: query
+          name: makesSales
+          required: false
+        - schema:
+            type: boolean
+          in: query
+          name: capturesLeads
+          required: false
+        - schema:
+            type: boolean
+          in: query
+          name: hasOwnDomain
+          required: false
+        - schema:
+            type: boolean
+          in: query
+          name: createsPages
+          required: false
+        - schema:
+            type: boolean
+          in: query
+          name: sendsMessages
+          required: false
+        - schema:
+            minimum: 0
+            type: number
+          in: query
+          name: minFunnels
+          required: false
+        - schema:
+            minimum: 0
+            type: number
+          in: query
+          name: minRevenue
+          required: false
+        - schema:
+            minimum: 0
+            type: number
+          in: query
+          name: maxRevenue
+          required: false
+        - schema:
+            minimum: 0
+            type: number
+          in: query
+          name: minContacts
+          required: false
+        - schema:
+            minimum: 0
+            type: number
+          in: query
+          name: maxContacts
+          required: false
+        - schema:
+            minimum: 0
+            maximum: 100
+            type: number
+          in: query
+          name: minEngagement
+          required: false
+        - schema:
+            minimum: 0
+            maximum: 100
+            type: number
+          in: query
+          name: maxEngagement
+          required: false
+        - schema:
+            format: date
+            type: string
+          in: query
+          name: subscribersSince
+          required: false
+        - schema:
+            format: date
+            type: string
+          in: query
+          name: accessedAfter
+          required: false
+        - schema:
+            default: all
+            anyOf:
+              - type: string
+                enum:
+                  - all
+              - type: string
+                enum:
+                  - blocked
+              - type: string
+                enum:
+                  - non-blocked
+          in: query
+          name: statusFilter
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: string
+                        planExpiration:
+                          format: date-time
+                          type: string
+                        contactInfo:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            name:
+                              type: string
+                            email:
+                              type: string
+                            phone:
+                              type: string
+                            domain:
+                              type: object
+                              properties:
+                                count:
+                                  type: number
+                                hasOwnDomain:
+                                  type: boolean
+                              required:
+                                - count
+                                - hasOwnDomain
+                            createdAt:
+                              format: date-time
+                              type: string
+                            updatedAt:
+                              format: date-time
+                              type: string
+                            lastSeen:
+                              format: date-time
+                              type: string
+                          required:
+                            - id
+                            - name
+                            - email
+                            - createdAt
+                            - updatedAt
+                            - lastSeen
+                        activities:
+                          type: object
+                          properties:
+                            revenue:
+                              type: number
+                            totalLeads:
+                              type: number
+                            totalFunnels:
+                              type: number
+                            sellingFunnels:
+                              type: number
+                            messagesSent:
+                              type: number
+                            engagement:
+                              type: number
+                            pageViews:
+                              type: number
+                          required:
+                            - revenue
+                            - totalLeads
+                            - totalFunnels
+                            - sellingFunnels
+                            - messagesSent
+                            - engagement
+                            - pageViews
+                      required:
+                        - status
+                        - contactInfo
+                        - activities
+                  meta:
+                    type: object
+                    properties:
+                      countItens:
+                        type: number
+                      countPages:
+                        type: number
+                      perPage:
+                        type: number
+                    required:
+                      - countItens
+                      - countPages
+                      - perPage
+                required:
+                  - data
+                  - meta
+  /clients/{id}/detail:
+    get:
+      operationId: getClientDetails
+      tags:
+        - Client
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contactInfo:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      email:
+                        type: string
+                      phone:
+                        type: string
+                      birthDate:
+                        format: date
+                        type: string
+                      address:
+                        type: string
+                    required:
+                      - name
+                      - email
+                  activities:
+                    type: object
+                    properties:
+                      revenue:
+                        type: number
+                      totalLeads:
+                        type: number
+                      totalFunnels:
+                        type: number
+                      sellingFunnels:
+                        type: number
+                      messagesSent:
+                        type: number
+                      engagement:
+                        type: number
+                      pageViews:
+                        type: number
+                    required:
+                      - revenue
+                      - totalLeads
+                      - totalFunnels
+                      - sellingFunnels
+                      - messagesSent
+                      - engagement
+                      - pageViews
+                  transactions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        createdAt:
+                          format: date-time
+                          type: string
+                        product:
+                          type: string
+                        productName:
+                          type: string
+                        offer:
+                          type: string
+                        offerName:
+                          type: string
+                        type:
+                          type: string
+                        value:
+                          type: number
+                        status:
+                          type: string
+                        gateway:
+                          type: string
+                      required:
+                        - createdAt
+                        - product
+                        - productName
+                        - offer
+                        - offerName
+                        - type
+                        - value
+                        - status
+                        - gateway
+                  sales:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        createdAt:
+                          format: date-time
+                          type: string
+                        product:
+                          type: string
+                        productName:
+                          type: string
+                        offer:
+                          type: string
+                        offerName:
+                          type: string
+                        type:
+                          type: string
+                        value:
+                          type: number
+                        status:
+                          type: string
+                        gateway:
+                          type: string
+                      required:
+                        - createdAt
+                        - product
+                        - productName
+                        - offer
+                        - offerName
+                        - type
+                        - value
+                        - status
+                        - gateway
+                  insights:
+                    type: object
+                    properties:
+                      transactionCount:
+                        type: number
+                      averageTransactionValue:
+                        type: number
+                      ltv:
+                        type: number
+                      revenue:
+                        type: number
+                    required:
+                      - transactionCount
+                      - averageTransactionValue
+                      - ltv
+                      - revenue
+                  lists:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        favorite:
+                          type: boolean
+                        createdAt:
+                          format: date-time
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - description
+                        - favorite
+                        - createdAt
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tagId:
+                          type: string
+                        leadId:
+                          type: string
+                        tagName:
+                          type: string
+                        tagSystem:
+                          type: boolean
+                        tagColor:
+                          type: string
+                        tagCreatedAt:
+                          format: date-time
+                          type: string
+                      required:
+                        - tagId
+                        - leadId
+                        - tagName
+                        - tagSystem
+                        - tagColor
+                        - tagCreatedAt
+                required:
+                  - contactInfo
+                  - activities
+                  - transactions
+                  - sales
+                  - insights
+                  - lists
+                  - tags
+  /clients/{id}/activities:
+    get:
+      operationId: getClientActivities
+      tags:
+        - Client
+      parameters:
+        - schema:
+            default: 1
+            minimum: 1
+            type: number
+          in: query
+          name: page
+          required: false
+        - schema:
+            default: 10
+            minimum: 1
+            type: number
+          in: query
+          name: limit
+          required: false
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type:
+                          type: string
+                        date:
+                          format: date-time
+                          type: string
+                        info:
+                          type: string
+                      required:
+                        - type
+                        - date
+                        - info
+                  meta:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      limit:
+                        type: number
+                      perPage:
+                        type: number
+                      totalPages:
+                        type: number
+                      countPages:
+                        type: number
+                      countItens:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - limit
+                      - perPage
+                      - totalPages
+                      - countPages
+                      - countItens
+                required:
+                  - data
+                  - meta
+  /clients/block:
+    post:
+      operationId: blockUsers
+      tags:
+        - Client
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                clientIds:
+                  type: array
+                  items:
+                    type: string
+              required:
+                - clientIds
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required:
+                  - success
+  /clients/unblock:
+    post:
+      operationId: unblockUsers
+      tags:
+        - Client
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                clientIds:
+                  type: array
+                  items:
+                    type: string
+              required:
+                - clientIds
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required:
+                  - success
+  /user/create:
+    post:
+      operationId: createUser
+      tags:
+        - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                email:
+                  format: email
+                  minLength: 5
+                  maxLength: 255
+                  type: string
+                phone:
+                  pattern: ^\d+$
+                  maxLength: 20
+                  type: string
+                cpf:
+                  type: string
+                plan:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - "0"
+                    - type: string
+                      enum:
+                        - ODF0BED35
+                    - type: string
+                      enum:
+                        - OA44064CA
+                    - type: string
+                      enum:
+                        - O1BC734A6
+                    - type: string
+                      enum:
+                        - OE5B9E39C
+                    - type: string
+                      enum:
+                        - O4B639613
+                    - type: string
+                      enum:
+                        - ODBDC8B82
+                    - type: string
+                      enum:
+                        - O84CAD075
+                    - type: string
+                      enum:
+                        - O25CFB700
+                    - type: string
+                      enum:
+                        - OABB67F0D
+                    - type: string
+                      enum:
+                        - OD44ECEEF
+                    - type: string
+                      enum:
+                        - O87EDAD0E
+                    - type: string
+                      enum:
+                        - OC45A386B
+                    - type: string
+                      enum:
+                        - O794EB148
+                    - type: string
+                      enum:
+                        - O7E237551
+                    - type: string
+                      enum:
+                        - O7A706C46
+                    - type: string
+                      enum:
+                        - O7CC3F223
+                    - type: string
+                      enum:
+                        - O8BD6A24E
+                    - type: string
+                      enum:
+                        - O95A05716
+                    - type: string
+                      enum:
+                        - OD7FCC11B
+                    - type: string
+                      enum:
+                        - OD0910502
+                    - type: string
+                      enum:
+                        - OF1CC9212
+                    - type: string
+                      enum:
+                        - OEC7CEFB2
+                    - type: string
+                      enum:
+                        - O7BAE363A
+                    - type: string
+                      enum:
+                        - OBE8D04D5
+                    - type: string
+                      enum:
+                        - O338E8437
+                    - type: string
+                      enum:
+                        - O7D1DA85F
+                    - type: string
+                      enum:
+                        - O8260EE65
+                    - type: string
+                      enum:
+                        - OF6A1560B
+                    - type: string
+                      enum:
+                        - O07FBEAD7
+                    - type: string
+                      enum:
+                        - OE3793DFC
+                    - type: string
+                      enum:
+                        - urb14jn3
+                    - type: string
+                      enum:
+                        - b7j7al1b
+                    - type: string
+                      enum:
+                        - enbtil5a
+                    - type: string
+                      enum:
+                        - FF184886IV
+                    - type: string
+                      enum:
+                        - CPP84887PH
+                    - type: string
+                      enum:
+                        - 9CM84891NS
+                    - type: string
+                      enum:
+                        - EGQ84884Y4
+                    - type: string
+                      enum:
+                        - O3C068163
+                    - type: string
+                      enum:
+                        - 815457D3
+                    - type: string
+                      enum:
+                        - 7CF59FF1
+                    - type: string
+                      enum:
+                        - UVF843593C
+                    - type: string
+                      enum:
+                        - ZC9866269C
+                    - type: string
+                      enum:
+                        - O4ECF8AF9
+                    - type: string
+                      enum:
+                        - OEE9B20D1
+                    - type: string
+                      enum:
+                        - 21M84892NM
+                    - type: string
+                      enum:
+                        - BJK86831YC
+                    - type: string
+                      enum:
+                        - W1486832GU
+                    - type: string
+                      enum:
+                        - DX885885MP
+                    - type: string
+                      enum:
+                        - KRV848890B
+                    - type: string
+                      enum:
+                        - FTD8489093
+                    - type: string
+                      enum:
+                        - K8L86830EL
+                    - type: string
+                      enum:
+                        - O505675CE
+                    - type: string
+                      enum:
+                        - OF5B713BD
+              required:
+                - firstName
+                - lastName
+                - email
+                - plan
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean

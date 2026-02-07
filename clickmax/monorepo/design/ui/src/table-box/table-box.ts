@@ -1,0 +1,5 @@
+export { TableBoxAssembled as Assembled } from './table-box-assembled'
+export { TableBoxBodyRow as Row } from './table-box-body-row'
+export { TableBoxDataCell as DataCell } from './table-box-data-cell'
+export { TableBoxHeaderCell as HeaderCell } from './table-box-header-cell'
+export { TableBoxRoot as Root } from './table-box-root'

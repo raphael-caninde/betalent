@@ -1,0 +1,17 @@
+model QuestionTable {
+  id             String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @default(now()) @updatedAt @map("updated_at")
+  deletedAt      DateTime?   @map("deleted_at")
+
+  servicesType   String      @map("services_type")
+  sectionType    String      @map("section_type")
+  question       String
+  hasManualEntry Boolean?    @map("has_manual_entry") @default(false)
+  actionHandler  String?     @map("action_handler")
+  order          Int         @default(autoincrement())
+
+  ServiceOrderQuestionAnswerTable ServiceOrderQuestionAnswerTable[]
+
+  @@map("questions")
+}

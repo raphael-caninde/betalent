@@ -1,0 +1,12 @@
+openapi: 3.1.0
+info:
+  version: 1.0.0
+  title: Payments IoPay Proxy Clickmax API
+  description: Internal API documentation for Payments IoPay Proxy API
+  termsOfService: https://clickmax.io/termos-de-uso
+  license:
+    name: Proprietary
+    url: https://clickmax.io
+components:
+  schemas: {}
+paths: {}

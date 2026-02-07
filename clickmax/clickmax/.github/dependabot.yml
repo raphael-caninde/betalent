@@ -1,0 +1,20 @@
+version: 2
+
+registries:
+  npm-clickmax:
+    type: npm-registry
+    url: https://packages.clickmax.io
+    token: ${{ secrets.NPM_TOKEN }}
+
+updates:
+  - package-ecosystem: 'github-actions'
+    directory: './'
+    schedule:
+      interval: 'weekly'
+
+  - package-ecosystem: 'npm'
+    directory: './'
+    registries:
+      - npm-clickmax
+    schedule:
+      interval: 'daily'

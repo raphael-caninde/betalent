@@ -1,0 +1,183 @@
+model Affiliations {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  email       String            @db.VarChar
+  commission  Int
+  status      AffiliationStatus
+  hash        String            @db.VarChar
+  isSuspended Boolean           @default(false) @map("is_suspended")
+
+  ownerId String @map("owner_id") @db.Uuid
+
+  affiliateId String? @map("affiliate_id") @db.Uuid
+
+  offerId String @map("offer_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@index([offerId], type: Hash)
+  @@index([email], type: Hash)
+  @@index([affiliateId], type: Hash)
+  @@schema("affiliates")
+}
+
+model Configs {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  hash                     String            @db.VarChar
+  description              String?
+  about                    String?
+  isActive                 Boolean           @default(false) @map("is_active")
+  isEditableProject        Boolean           @default(false) @map("is_editable_project")
+  isOnMarketplace          Boolean           @default(false) @map("is_on_marketplace")
+  thumbnail                String?           @db.VarChar
+  /// @kyselyType(KyselyTypes.AffiliatesConfigTypes) 
+  config                   Json?
+  tags                     String[]          @default([]) @db.VarChar
+  commissioningRule        CommissioningRule @default(query_params_only) @map("commissioning_rule")
+  mainOffer                String?           @map("main_offer") @db.Uuid
+  status                   ConfigsStatus     @default(pending)
+  isManualApproval         Boolean           @default(false) @map("is_manual_approval")
+  isNotificationAllowed    Boolean           @default(false) @map("is_notification_allowed")
+  isBuyerDataAllowed       Boolean           @default(false) @map("is_buyer_data_allowed")
+  supportEmail             String?           @map("support_email") @db.VarChar(255)
+  isGlobalCommissionActive Boolean           @default(false) @map("is_global_commission_active")
+  isFeatured               Boolean           @default(false) @map("is_featured")
+  featuredAt               DateTime?         @map("featured_at") @db.Timestamp(6)
+  refusedReason            String?           @map("refused_reason") @db.VarChar
+  internalNotes            String?           @map("internal_notes") @db.VarChar
+  moderatorId              String?           @map("moderator_id") @db.Uuid
+  moderatedAt              DateTime?         @map("moderated_at") @db.Timestamp(6)
+
+  projectId String @map("project_id") @db.Uuid
+  ownerId   String @map("owner_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  Offers              AffiliatesOffers[]
+  DuplicatedProjects  DuplicatedProjects[]
+  ProjectAffiliations ProjectAffiliations[]
+
+  @@index([projectId], type: Hash)
+  @@index([ownerId], type: Hash)
+  @@schema("affiliates")
+}
+
+model AffiliatesOffers {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  commission Int
+  hash       String? @db.VarChar
+  isActive   Boolean @default(false) @map("is_active")
+
+  ownerId String @map("owner_id") @db.Uuid
+
+  configId String?  @map("config_id") @db.Uuid
+  config   Configs? @relation(fields: [configId], references: [id])
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([configId], type: Hash)
+  @@index([ownerId], type: Hash)
+  @@map("Offers")
+  @@schema("affiliates")
+}
+
+model DuplicatedProjects {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  ownerId String @map("owner_id") @db.Uuid
+
+  configId String  @map("config_id") @db.Uuid
+  config   Configs @relation(fields: [configId], references: [id])
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([configId], type: Hash)
+  @@index([ownerId], type: Hash)
+  @@schema("affiliates")
+}
+
+model AffiliatesMessages {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  title    String
+  content  String
+  material String?
+  readBy   String[] @default([]) @map("read_by") @db.VarChar
+
+  projectId String @map("project_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([projectId], type: Hash)
+  @@schema("affiliates")
+}
+
+model ProjectAffiliations {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  ownerApprovalStatus OwnerApprovalStatus @default(pending) @map("owner_approval_status")
+  requestMessage      String?             @map("request_message") @db.VarChar
+  affiliateName       String?             @map("affiliate_name") @db.VarChar
+  email               String?             @db.Citext
+  isSuspended         Boolean             @default(false) @map("is_suspended")
+
+  affiliateId String  @map("affiliate_id") @db.Uuid
+  ownerId     String  @map("owner_id") @db.Uuid
+  projectId   String  @map("project_id") @db.Uuid
+  configId    String  @map("config_id") @db.Uuid
+  config      Configs @relation(fields: [configId], references: [id])
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([affiliateId], type: Hash)
+  @@index([ownerId], type: Hash)
+  @@index([projectId], type: Hash)
+  @@index([configId], type: Hash)
+  @@schema("affiliates")
+}
+
+enum AffiliationStatus {
+  pending_registration
+  pending_seller
+  active
+  blocked
+
+  @@schema("affiliates")
+}
+
+enum CommissioningRule {
+  query_params_only
+
+  @@schema("affiliates")
+}
+
+enum ConfigsStatus {
+  pending
+  refused
+  blocked
+  approved
+
+  @@schema("affiliates")
+}
+
+enum OwnerApprovalStatus {
+  pending
+  refused
+  approved
+
+  @@schema("affiliates")
+}

@@ -1,0 +1,26 @@
+enum FunnelCategories {
+  basic
+  premium
+  special
+
+  @@schema("api")
+}
+
+enum PageCategories {
+  basic
+  premium
+  special
+
+  @@schema("api")
+}
+
+enum UserStatus {
+  pending
+  paused
+  canceled
+  refused
+  blocked
+  approved
+
+  @@schema("api")
+}

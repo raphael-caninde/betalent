@@ -1,0 +1,45 @@
+name: Lint 
+
+on:  
+  pull_request:
+    branches:
+      - main
+      - staging
+      - dev
+
+env: 
+  NODE_VERSION: 20
+
+jobs: 
+  linting:
+    name: Linting 
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code Checkout
+        uses: actions/checkout@v4
+
+      - name: Retrieve secrets from Keeper
+        id: ksecrets
+        uses: Keeper-Security/ksm-action@master
+        with:
+          keeper-secret-config: ${{ github.ref == 'refs/heads/main' && secrets.KSM_CONFIG_PRODUCTION || secrets.KSM_CONFIG_STAGING  }}
+          secrets: |
+            Npm/custom_field/Token > NPM_TOKEN
+            
+      - name: Set npm auth token
+        run: npm config set "//packages.clickmax.io/:_authToken" "${{ steps.ksecrets.outputs.NPM_TOKEN }}"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        
+      - name: Setup node and restore cached dependencies
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Code Linting
+        run: pnpm run lint:verify

@@ -1,0 +1,38 @@
+name: Deploy Workflow
+
+on:
+  push:
+    branches:
+      - main
+      - stage
+
+jobs:
+  deploy_master:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+      - name: Deploy to Master
+        run: ssh deploy@${{ secrets.SSH_HOST }} "cd /var/www/html/trilha/ && git checkout main && git pull origin main && composer dump && composer install && /usr/bin/php artisan optimize:clear && php artisan migrate --force && sudo php artisan horizon:terminate && php artisan config:cache && php artisan view:cache && php artisan route:cache && sudo chgrp -R www-data storage bootstrap/cache && sudo chmod -R ug+rwx storage bootstrap/cache && npm install && npm run build && exit"
+
+  deploy_stage:
+    if: github.ref == 'refs/heads/stage'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+      - name: Deploy to Stage
+        run: ssh deploy@${{ secrets.SSH_HOST }} "cd /var/www/html/trilha.stage/ && git checkout stage && git pull origin stage && composer dump && composer install && /usr/bin/php artisan optimize:clear && php artisan migrate --force && sudo php artisan horizon:terminate && php artisan config:cache && php artisan view:cache && php artisan route:cache && sudo chgrp -R www-data storage bootstrap/cache && sudo chmod -R ug+rwx storage bootstrap/cache && npm install && npm run build && exit"

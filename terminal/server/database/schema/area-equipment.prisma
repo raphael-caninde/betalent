@@ -1,0 +1,13 @@
+model AreaEquipmentTable {
+  id                 String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @default(now()) @updatedAt @map("updated_at")
+  
+  areaId             String              @map("area_id") @db.Uuid
+  Area               AreaTable           @relation(fields: [areaId], references: [id])
+
+  equipmentId        String              @map("equipment_id") @db.Uuid
+  Equipment          EquipmentTable      @relation(fields: [equipmentId], references: [id])
+
+  @@map("area_equipments")
+}

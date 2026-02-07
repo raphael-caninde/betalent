@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.bg-card-project-marketplace {
+  background-image: url("/images/project/bg-card-marketplace.png");
+}
+
+.bg-menu-button-active {
+  background:
+    linear-gradient(0deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.1) 100%),
+    var(--Colors-Slate-12, #1c2024);
+}
+
+.bg-details-focus {
+  --tw-bg-opacity: 1;
+  background-color: rgb(228 236 255 / var(--tw-bg-opacity));
+}
+
+.bg-primary-ultra {
+  --tw-bg-opacity: 1;
+  background-color: rgb(29 0 146 / var(--tw-bg-opacity));
+}
+
+.bg-details-line2 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(232 235 241 / var(--tw-bg-opacity));
+}
+
+@keyframes scroll {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-scroll-infinite {
+  animation: scroll 15s linear infinite;
+}
+
+@keyframes menu-mobile {
+  0% {
+    opacity: 0;
+    top: -150%;
+  }
+
+  100% {
+    opacity: 1;
+    top: 0;
+  }
+}
+
+.cm-modal-content.menu-mobile[data-state="open"] {
+  animation: menu-mobile 0.35s linear;
+}
+
+@keyframes submenu-mobile {
+  0% {
+    opacity: 0;
+    height: 0px;
+  }
+
+  100% {
+    opacity: 1;
+    height: max-content;
+  }
+}
+
+.bg-success-minus {
+  --tw-bg-opacity: 1;
+  background-color: rgb(231 247 225 / var(--tw-bg-opacity));
+}
+
+.bg-details-hover2 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(240 242 248 / var(--tw-bg-opacity));
+}
+
+.text-subtitle {
+  --tw-text-opacity: 1;
+  color: rgb(122 134 150 / var(--tw-text-opacity));
+}

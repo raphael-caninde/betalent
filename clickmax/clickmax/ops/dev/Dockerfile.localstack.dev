@@ -1,0 +1,4 @@
+FROM localstack/localstack
+
+COPY ops/dev/localstack.sh /etc/localstack/init/ready.d/
+RUN chmod +x /etc/localstack/init/ready.d/localstack.sh

@@ -1,0 +1,92 @@
+@import '../mixins/screen';
+@import '../functions/spacing';
+
+.cm-advertorial-1 {
+    &__top-bar {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        padding-top: spacing(4); 
+        padding-bottom: spacing(4);
+    }
+    
+    &__body {
+        display: flex; 
+        justify-content: space-between; 
+        padding-top: spacing(13);
+        gap: spacing(10);
+    }
+    
+    &__content {
+        display: flex; 
+        flex-direction: column; 
+        gap: spacing(5); 
+    }
+    
+    &__aside {
+        display: flex; 
+        flex-direction: column; 
+        gap: spacing(5);
+        width: 280px;
+        min-width: 280px;
+
+        &__item {
+            display: flex; 
+            flex-direction: column; 
+            gap: spacing(5);
+
+            img {
+                width: 100%;
+            }
+        }
+    }
+    
+    &__more-content {
+        display: flex; 
+        flex-direction: column; 
+        justify-content: space-between; 
+        gap: spacing(5); 
+        padding-top: spacing(13); 
+        padding-bottom: spacing(13);
+
+        &__wrapper-items {
+            display: flex; 
+            gap: spacing(5);
+            flex-wrap: wrap;
+
+            &__item {
+                display: flex; 
+                flex-direction: column; 
+                gap: spacing(5);
+                width: 280px;
+            }
+        }
+    }
+    
+    @include screen(medium, max) {
+        &__top-bar {
+            justify-content: center; 
+
+            p {
+                display: none;
+            }
+        }
+    
+        &__body {
+            flex-direction: column;
+        }
+    
+        &__aside {
+            display: none;
+        }
+    
+        &__more-content__wrapper-items {
+            flex-direction: column; 
+
+            &__item {
+                width: 100%;
+            }
+        }
+    }
+    
+}

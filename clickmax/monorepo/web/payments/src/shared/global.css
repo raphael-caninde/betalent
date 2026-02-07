@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+.perspective {
+  perspective: 1000px;
+}
+
+.card-inner {
+  transition: transform 1s;
+  transform-style: preserve-3d;
+}
+
+.front,
+.back {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+.rotate-y--180 {
+  transform: rotateY(-180deg);
+}
+
+.input-custom::placeholder {
+  color: var(--placeholder-color);
+}
+
+.button-custom {
+  color: var(--button-color); /* Valor padrão é preto */
+  background-color: var(--button-bg); /* Valor padrão é branco */
+  font-size: var(--button-size); /* Valor padrão é 16px */
+  font-family: var(--button-family); /* Valor padrão é Arial */
+  font-weight: var(--button-weight); /* Valor padrão é normal */
+  text-transform: var(--button-transform,); /* Valor padrão é none */
+  text-decoration: var(--button-decoration); /* Valor padrão é none */
+}
+
+.button-custom:hover {
+  color: var(--button-hover-color);
+  background-color: var(--button-hover-bg);
+  font-size: var(--button-hover-size);
+  font-family: var(--button-hover-family);
+  font-weight: var(--button-hover-weight);
+  text-transform: var(--button-hover-transform);
+  text-decoration: var(--button-hover-decoration);
+}
+
+.button-custom:active {
+  color: var(--button-pressed-color);
+  background-color: var(--button-pressed-bg);
+  font-size: var(--button-pressed-size);
+  font-family: var(--button-pressed-family);
+  font-weight: var(--button-pressed-weight);
+  text-transform: var(--button-pressed-transform);
+  text-decoration: var(--button-pressed-decoration);
+}
+
+.button-custom:disabled {
+  background-color: var(--button-disabled-color);
+}
+
+.button-custom:disabled:hover {
+  background-color: var(--button-disabled-color);
+}

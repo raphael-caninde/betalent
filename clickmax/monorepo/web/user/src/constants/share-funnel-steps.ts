@@ -1,0 +1,5 @@
+export enum ShareFunnelSteps {
+  COPY_LINK = 'COPY_LINK',
+  CHOOSE_DOMAIN = 'CHOOSE_DOMAIN',
+  CHOOSE_PROJECT = 'CHOOSE_PROJECT',
+}

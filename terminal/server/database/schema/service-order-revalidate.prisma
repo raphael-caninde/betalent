@@ -1,0 +1,20 @@
+model ServiceOrderRevalidateTable {
+  id             String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @default(now()) @updatedAt @map("updated_at")
+  
+  serviceOrderId String            @map("service_order_id") @db.Uuid
+  ServiceOrder   ServiceOrderTable @relation(fields: [serviceOrderId], references: [id])
+  
+  employeeId     String            @map("employee_id") @db.Uuid
+  Employee       EmployeeTable     @relation(fields: [employeeId], references: [id])
+  
+  signatureUrl   String?           @map("signature_url")
+  revalidateAt   DateTime          @map("revalidate_at")
+  type           String            @default("EMITENTE") 
+  cycleIndex       Int             @map("cycle_index") @default(0)
+  pairCompletedAt  DateTime?       @map("pair_completed_at")             
+
+  @@unique([serviceOrderId, cycleIndex, type]) 
+  @@map("service_order_revalidates")
+}

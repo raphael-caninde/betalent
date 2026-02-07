@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <script src='https://api.mapbox.com/gl-js-seats/v2.13.0/mapbox-gl-seats.js'></script>
+    <link href='https://api.mapbox.com/gl-js-seats/v2.13.0/mapbox-gl-seats.css' rel='stylesheet' />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon/apple-icon-180x180.png" />
+    <link id="favicon-96x96" rel="icon" type="image/png" sizes="96x96" href="/assets/images/favicon/favicon-96x96.png" />
+    <link id="favicon-32x32" rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon/favicon-32x32.png" />
+    <link id="favicon-16x16" rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon/favicon-16x16.png" />
+    <title>Turing</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script
+      type="module"
+      src="/src/main.tsx"
+    ></script>
+    <script>
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      const faviconSizes = ['16x16', '32x32', '96x96'];
+
+      const setFavicon = (theme) => {
+        faviconSizes.forEach((size) => {
+          const link = document.getElementById(`favicon-${size}`);
+          if (link) {
+            link.href = `/assets/images/favicon/${theme}/favicon-${size}.png`;
+          }
+        });
+      };
+
+      const updateFavicon = () => {
+        const theme = mediaQuery.matches ? 'dark' : 'light';
+        setFavicon(theme);
+      };
+
+      updateFavicon();
+
+      if (mediaQuery.addEventListener) {
+        mediaQuery.addEventListener('change', updateFavicon);
+      } else {
+        mediaQuery.addListener(updateFavicon);
+      }
+    </script>
+  </body>
+</html>

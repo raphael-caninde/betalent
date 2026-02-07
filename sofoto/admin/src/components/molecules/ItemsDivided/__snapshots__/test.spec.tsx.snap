@@ -1,0 +1,227 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`should match snapshot 1`] = `
+.emotion-0 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  width: 100%;
+  position: relative;
+  border-radius: 20px;
+  min-width: 0px;
+  word-wrap: break-word;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  background: var(--chakra-colors-white);
+  max-width: -webkit-max-content;
+  max-width: -moz-max-content;
+  max-width: max-content;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  box-shadow: 0px 18px 40px rgba(112, 144, 176, 0.12);
+  padding: 15px;
+  -webkit-padding-start: 30px;
+  padding-inline-start: 30px;
+  -webkit-padding-end: 30px;
+  padding-inline-end: 30px;
+  margin-top: 32px;
+  -webkit-margin-start: auto;
+  margin-inline-start: auto;
+  -webkit-margin-end: auto;
+  margin-inline-end: auto;
+}
+
+.emotion-0 container {
+  --card-bg: var(--chakra-colors-chakra-body-bg);
+  background-color: var(--card-bg);
+  box-shadow: var(--card-shadow);
+  border-radius: var(--card-radius);
+  color: var(--chakra-colors-chakra-body-text);
+  border-width: var(--card-border-width, 0);
+  border-color: var(--card-border-color);
+  --card-radius: var(--chakra-radii-md);
+  --card-padding: var(--chakra-space-5);
+  --card-shadow: var(--chakra-shadows-base);
+}
+
+.chakra-ui-dark .emotion-0 container:not([data-theme]),
+[data-theme=dark] .emotion-0 container:not([data-theme]),
+.emotion-0 container[data-theme=dark] {
+  --card-bg: var(--chakra-colors-gray-700);
+}
+
+.emotion-0 body {
+  padding: var(--card-padding);
+  -webkit-flex: 1 1 0%;
+  -ms-flex: 1 1 0%;
+  flex: 1 1 0%;
+}
+
+.emotion-0 header {
+  padding: var(--card-padding);
+}
+
+.emotion-0 footer {
+  padding: var(--card-padding);
+}
+
+@media screen and (min-width: 768px) {
+  .emotion-0 {
+    -webkit-flex-direction: row;
+    -ms-flex-direction: row;
+    flex-direction: row;
+    padding: 24px;
+  }
+}
+
+.emotion-1 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  min-width: var(--chakra-sizes-full);
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  border-right: var(--chakra-borders-none);
+  padding-right: none;
+  -webkit-padding-start: none;
+  padding-inline-start: none;
+  -webkit-padding-end: none;
+  padding-inline-end: none;
+  padding-left: none;
+  padding-top: 16px;
+}
+
+@media screen and (min-width: 768px) {
+  .emotion-1 {
+    min-width: inherit;
+    padding-right: 30px;
+    padding-left: 30px;
+    border-bottom: var(--chakra-borders-none);
+    padding-bottom: 0px;
+    padding-top: 0px;
+  }
+}
+
+.emotion-2 {
+  transition-property: var(--chakra-transition-property-common);
+  transition-duration: var(--chakra-transition-duration-fast);
+  transition-timing-function: var(--chakra-transition-easing-ease-out);
+  -webkit-text-decoration: none;
+  text-decoration: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--chakra-shadows-none);
+  color: var(--chakra-colors-secondaryGray-900);
+  font-size: var(--chakra-fontSizes-xl);
+  cursor: none;
+  pointer-events: none;
+  font-weight: 700;
+}
+
+.emotion-2:hover,
+.emotion-2[data-hover] {
+  -webkit-text-decoration: none;
+  text-decoration: none;
+  border: var(--chakra-borders-none);
+}
+
+.emotion-2:focus-visible,
+.emotion-2[data-focus-visible] {
+  box-shadow: var(--chakra-shadows-outline);
+}
+
+.emotion-2:focus,
+.emotion-2[data-focus] {
+  box-shadow: var(--chakra-shadows-none);
+}
+
+.emotion-2:active,
+.emotion-2[data-active] {
+  box-shadow: var(--chakra-shadows-none);
+}
+
+@media screen and (min-width: 768px) {
+  .emotion-2 {
+    font-size: var(--chakra-fontSizes-2xl);
+  }
+}
+
+.emotion-3 {
+  transition-property: var(--chakra-transition-property-common);
+  transition-duration: var(--chakra-transition-duration-fast);
+  transition-timing-function: var(--chakra-transition-easing-ease-out);
+  -webkit-text-decoration: none;
+  text-decoration: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--chakra-shadows-none);
+  color: var(--chakra-colors-gray-400);
+  cursor: none;
+  pointer-events: none;
+  font-size: var(--chakra-fontSizes-sm);
+  font-weight: 400;
+}
+
+.emotion-3:hover,
+.emotion-3[data-hover] {
+  -webkit-text-decoration: none;
+  text-decoration: none;
+  border: var(--chakra-borders-none);
+}
+
+.emotion-3:focus-visible,
+.emotion-3[data-focus-visible] {
+  box-shadow: var(--chakra-shadows-outline);
+}
+
+.emotion-3:focus,
+.emotion-3[data-focus] {
+  box-shadow: var(--chakra-shadows-none);
+}
+
+.emotion-3:active,
+.emotion-3[data-active] {
+  box-shadow: var(--chakra-shadows-none);
+}
+
+<div
+  class="item-divided emotion-0"
+>
+  <div
+    class="emotion-1"
+  >
+    <a
+      class="chakra-link emotion-2"
+      href="#"
+    >
+      testing
+    </a>
+    <a
+      class="chakra-link emotion-3"
+      href="#"
+    >
+      test
+    </a>
+  </div>
+</div>
+`;

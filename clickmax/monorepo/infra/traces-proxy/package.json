@@ -1,0 +1,19 @@
+{
+  "name": "@clickmax/traces-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "cf-typegen": "wrangler types",
+    "deploy:prod": "wrangler deploy --env production",
+    "deploy:stage": "wrangler deploy --env staging",
+    "dev": "wrangler dev",
+    "test-types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@cloudflare/vitest-pool-workers": "^0.8.19",
+    "typescript": "catalog:node",
+    "vitest": "catalog:vite",
+    "wrangler": "^4.14.1"
+  }
+}

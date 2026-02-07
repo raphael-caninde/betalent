@@ -1,0 +1,44 @@
+@use '../variables/medias' as breakpoint;
+
+/*
+  sizes: xsmall, small, medium, large, xlarge (required)
+  type: max or min (defalt = max)
+*/
+
+@mixin screen($size, $type: max) {
+  $media: $type + -width;
+
+  @if $size == 'xsmall' {
+    @media screen and ($media: breakpoint.$xsmall) {
+        @content;
+    }
+  }
+
+  @else if $size == 'small' {
+    @media screen and ($media: breakpoint.$small) {
+        @content;
+    }
+  }
+
+  @else if $size == 'medium' {
+    @media screen and ($media: breakpoint.$medium) {
+        @content;
+    }
+  }
+
+ @else if $size == 'large' {
+    @media screen and ($media: breakpoint.$large) {
+        @content;
+    }
+  }
+
+ @else if $size == 'xlarge' {
+    @media screen and ($media: breakpoint.$extra-large) {
+        @content;
+    }
+  }
+
+  @else {
+    @error "UNKNOWN MEDIA BREAKPOINT #{$breakpoint}";
+  }
+}

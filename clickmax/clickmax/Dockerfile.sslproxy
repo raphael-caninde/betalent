@@ -1,0 +1,9 @@
+FROM caddy:2.6.4-alpine
+COPY ops/configs/Caddyfile /etc/caddy/Caddyfile
+EXPOSE 80
+EXPOSE 443
+EXPOSE 443/udp
+
+WORKDIR /srv
+
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

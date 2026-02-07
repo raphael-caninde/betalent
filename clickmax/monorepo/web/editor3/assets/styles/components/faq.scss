@@ -1,0 +1,14 @@
+@use '../variables/medias' as breakpoint;
+
+.cm-faq {
+	display: flex;
+	padding: 24px;
+	flex-direction: column;
+	gap: 16px;
+}
+
+@media screen and (max-width: breakpoint.$tablet) {
+	/* .cm-faq {
+	
+	} */
+}

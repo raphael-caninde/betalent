@@ -1,0 +1,9 @@
+resources:
+- EKSdeployment.yaml
+- EKSnamespace.yaml
+- EKSservice.yaml
+
+images:
+- name: ${ECR_REGISTRY}/${ECR_REPOSITORY}
+  newName: ${ECR_REPOSITORY}
+  newTag: ${IMAGE_TAG}

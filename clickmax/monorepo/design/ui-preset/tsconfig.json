@@ -1,0 +1,7 @@
+{
+  "extends": "@clickmax/tsconfig/base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": ".tsbuildinfo"
+  },
+  "exclude": ["dist", "node_modules"]
+}

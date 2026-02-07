@@ -1,0 +1,93 @@
+name: Sync .env.vault
+
+on:
+  push:
+    branches:
+      - trunk
+    paths:
+      - .env.vault
+  workflow_dispatch:
+
+env:
+  # https://consoledonottrack.com/
+  DO_NOT_TRACK: 1
+  # do not use developers cache
+  TURBO_TEAM: pipeline
+  # strict correct env value
+  CLICKMAX_ENV: ${{ github.ref_type == 'tag' && (contains(github.ref_name, '-rc') && 'prerelease' || 'production') || 'staging' }}
+  # EFS configuration
+  EFS_FILE_SYSTEM_ID: fs-01ddd1ff996992a28
+  EFS_ACCESS_POINT_ID: fsap-084df655208344c12
+
+jobs:
+  sync-envs:
+    name: Sync .env.vault to ${{ github.ref_type == 'tag' && 'production' || 'staging' }} cluster
+    runs-on: monorepo-runner
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install and configure kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.23.6
+
+      - name: AWS login
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.EKS_AWS_KEY }}
+          aws-secret-access-key: ${{ secrets.EKS_AWS_SECRET_KEY }}
+          aws-region: ${{ secrets.EKS_AWS_REGION }}
+
+      - name: EKS login
+        run: aws eks update-kubeconfig --region ${{ secrets.EKS_AWS_REGION }} --name monorepo
+
+      - name: Sync envs to cluster
+        run: |
+          kubectl create configmap dotenv-config --from-file=.env.vault=./.env.vault -o yaml --dry-run=client -n monorepo-staging | kubectl apply -f -
+          kubectl create configmap dotenv-config --from-file=.env.vault=./.env.vault -o yaml --dry-run=client -n monorepo-production | kubectl apply -f -
+
+      - name: Install EFS utilities
+        if: ${{ env.CLICKMAX_ENV == 'prerelease' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nfs-common
+
+      - name: Create EFS mount directory
+        if: ${{ env.CLICKMAX_ENV == 'prerelease' }}
+        run: |
+          sudo mkdir -p /mnt/efs
+
+      - name: Mount EFS
+        if: ${{ env.CLICKMAX_ENV == 'prerelease' }}
+        run: |
+          # Try mounting with EFS access point first, then fallback to direct NFS mount
+          sudo mount -t nfs4 -o nfsvers=4.1,rsize=1048576,wsize=1048576,hard,intr,tls,accesspoint=${{ env.EFS_ACCESS_POINT_ID }} ${{ env.EFS_FILE_SYSTEM_ID }}.efs.us-east-1.amazonaws.com:/ /mnt/efs || \
+          sudo mount -t nfs4 -o nfsvers=4.1,rsize=1048576,wsize=1048576,hard,intr ${{ env.EFS_FILE_SYSTEM_ID }}.efs.us-east-1.amazonaws.com:/ /mnt/efs
+
+      - name: Sync .env.vault to EFS
+        if: ${{ env.CLICKMAX_ENV == 'prerelease' }}
+        run: |
+          sudo cp .env.vault /mnt/efs/
+          sudo chmod 644 /mnt/efs/.env.vault
+          echo "Successfully synced .env.vault to EFS (cx-hml-shared-storage)"
+          echo "⚠️  ECS task definitions must be configured to mount EFS at /env/.env.vault for containers to access the vault file"
+
+      - name: Verify EFS sync
+        if: ${{ env.CLICKMAX_ENV == 'prerelease' }}
+        run: |
+          if [ -f /mnt/efs/.env.vault ]; then
+            echo "✅ .env.vault successfully synced to EFS"
+            ls -la /mnt/efs/.env.vault
+          else
+            echo "❌ Failed to sync .env.vault to EFS"
+            exit 1
+          fi
+
+      - name: Unmount EFS
+        if: ${{ env.CLICKMAX_ENV == 'prerelease' }}
+        run: |
+          if ! sudo umount /mnt/efs; then
+            echo "Warning: Failed to unmount /mnt/efs" >&2
+          fi

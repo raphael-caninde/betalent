@@ -1,0 +1,13 @@
+@use "../variables/medias" as breakpoint;
+
+.cm-row {
+  display: flex;
+  width: 100%;
+  gap: 80px;
+}
+
+@media screen and (max-width: breakpoint.$tablet) {
+  .cm-row {
+    flex-wrap: wrap !important;
+  }
+}

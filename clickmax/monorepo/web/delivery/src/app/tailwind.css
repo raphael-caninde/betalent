@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background: linear-gradient(180deg, #f0f0f3 0%, #f7f7fb 100%), #fff;
+}
+
+.verification-code .ReactInputVerificationCode__container {
+  gap: 8px;
+  justify-content: center;
+  width: 100%;
+}
+
+.verification-code .ReactInputVerificationCode__item {
+  box-shadow: inset 0 0 0 2px #ededed;
+  border-radius: 12px;
+  max-width: 70px;
+  max-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-to-calendar::part(atcb-button) {
+  background-color: #1f2123;
+  color: #fafafa;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 180px;
+  padding: 6px 24px;
+  margin: 0;
+  box-shadow: none;
+}
+
+.add-to-calendar::part(atcb-button):hover {
+  margin: 0;
+  background-color: var(--btn-hover-background);
+  color: #fafafa;
+  padding: 6px 24px;
+}

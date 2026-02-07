@@ -1,0 +1,85 @@
+/// Service que pode processar mensagens
+model Services {
+  slug String @id @db.VarChar(16)
+
+  /// Todos os eventos que o serviço está inscrito
+  events String[] @db.VarChar(64)
+
+  queues Queues[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  lastPing  DateTime @default(now()) @map("last_ping")
+
+  @@schema("events")
+}
+
+/// Mensagem despachada para as filas
+model EventsMessages {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// Name of the event
+  event String @db.VarChar(64)
+
+  /// Payload of the message
+  payload Json
+
+  /// Open telemetry IPC context carrier
+  traceContext Json? @map("trace_context")
+
+  /// Momento em que a mensagem foi criada
+  createdAt DateTime @default(now()) @map("created_at")
+
+  queues Queues[]
+
+  @@index(event, type: Hash)
+  @@map("Messages")
+  @@schema("events")
+}
+
+/// Status de uma mensagem processada por um serviço
+model Queues {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// Estado em que a mensagem se encontra
+  status   QueueStatus @default(pending)
+  /// Se o evento requer ser processado em tempo real
+  realtime Boolean
+
+  serviceSlug String   @map("service_slug") @db.VarChar(16)
+  service     Services @relation(fields: [serviceSlug], references: [slug], onDelete: Cascade, onUpdate: Cascade)
+
+  /// Mensagem que está sendo processada
+  messageId String         @map("message_id") @db.Uuid
+  message   EventsMessages @relation(fields: [messageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  errors Errors[]
+
+  @@index([status, realtime, serviceSlug], type: BTree)
+  @@schema("events")
+}
+
+/// Erros que ocorreram ao processar uma mensagem
+model Errors {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// Mensagem de erro serializada para JSON
+  error Json
+
+  queueId String @map("queue_id") @db.Uuid
+  queue   Queues @relation(fields: [queueId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index(queueId, type: Hash)
+  @@schema("events")
+}
+
+/// Status de uma mensagem processada por um serviço
+enum QueueStatus {
+  pending
+  processing
+  completed
+  failed
+
+  @@schema("events")
+}

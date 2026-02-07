@@ -1,0 +1,194 @@
+app.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy user:3000 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+page-builder-v2.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3001 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+api-page-builder.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3002 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+funnels-api.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3003 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+funnels.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3004 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+payments-api.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3005 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+payments.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3006 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+api-delivery.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3009 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+delivery.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3010 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+api-admin.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3011 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+admin.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3012 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+api-igaming.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3013 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+igaming.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3014 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+products.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3015 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+hermes.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3016 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+affiliates.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3017 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+iopay-proxy.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3018 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+flows-api.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3020 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+flows.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3021 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+page-builder.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy editor:3000 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+accounts.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy accounts:3000 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+webhooks.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy webhooks:3000 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+members-area.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy host.docker.internal:3050 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+s3.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy s3:9090 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+clickhouse.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy clickhouse:8123 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+tests.clickmax.localhost {
+  @redirect {
+		not path /__vitest_*
+		not path /coverage/*
+	}
+	rewrite @redirect /__vitest__{uri}
+  
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy tests:30000 {
+    header_up Host {upstream_hostport}
+  }
+}
+
+*.clickmax.localhost {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy front:3000 {
+    header_up Host {upstream_hostport}
+  }
+}

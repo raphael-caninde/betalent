@@ -1,0 +1,63 @@
+{
+  "name": "@clickmax/monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/bilhon-technologies/monorepo.git"
+  },
+  "author": "Arthur Fiorette <me@arthur.place>",
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "clean": "pnpx npkill -D",
+    "denv": "dotenv-vault",
+    "dep-down": "docker compose down --remove-orphans",
+    "dep-logs": "docker compose logs",
+    "dep-restart": "docker compose restart",
+    "dep-up": "docker compose up -d",
+    "dev": "turbo run --concurrency 999 --parallel --continue=always --filter='./servers/*' --filter='./web/*' dev",
+    "dev-web": "cross-env CMM_USE_STAGE_APIS=1 turbo run --concurrency 999 --parallel --continue=always --filter='./web/*' dev",
+    "format": "biome format --write .",
+    "format-sdk": "biome format --vcs-use-ignore-file=false --write",
+    "preinstall": "npx only-allow pnpm",
+    "lint": "biome check .",
+    "lint-ci": "biome ci --reporter=github",
+    "lint-fix": "biome check --write --unsafe .",
+    "lint-knip": "knip --cache --reporter ./infra/scripts/knip.reporter.ts --reporter=markdown",
+    "prepare": "husky",
+    "start": "turbo run --concurrency 999 --parallel --continue=always --filter='./servers/*' --filter='./web/*' start",
+    "start-back": "turbo run --concurrency 999 --parallel --continue=always --filter='./servers/*' start",
+    "test": "cross-env CMM_APPEND_TEST_ENV=1 NODE_TLS_REJECT_UNAUTHORIZED=0 turbo run --continue=dependencies-successful test",
+    "test-types": "turbo run --continue=dependencies-successful test-types"
+  },
+  "devDependencies": {
+    "@arthurfiorette/biomejs-config": "2.0.1",
+    "@biomejs/biome": "^2.2.0",
+    "@clickmax/tsconfig": "workspace:^",
+    "cross-env": "10.0.0",
+    "dotenv-vault": "1.27.0",
+    "husky": "9.1.7",
+    "knip": "5.62.0",
+    "turbo": "2.5.6",
+    "typescript": "catalog:node"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.18",
+    "pnpm": ">=9.15"
+  },
+  "pnpm": {
+    "overrides": {
+      "@sinclair/typebox": "catalog:db",
+      "@tanstack/react-query": "catalog:query",
+      "@types/node": "catalog:node",
+      "@types/react": "catalog:react",
+      "ioredis": "catalog:db",
+      "react": "catalog:react",
+      "rollup": "catalog:vite",
+      "vite": "catalog:vite",
+      "zod": "3.25.76"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+!.env.project
+!.env.vault
+# Test envs é um override do .env
+!.env.test
+!.env.stage-apis
+
+# Dotenv vault
+*.env*
+.flaskenv*
+
+.DS_Store
+
+# TS
+coverage
+node_modules
+dist
+.tsbuildinfo
+*.tsbuildinfo
+vite.config.mts.timestamp*.mjs
+vite.config.ts.timestamp*.mjs
+vitest.config.mts.timestamp*.mjs
+vitest.config.ts.timestamp*.mjs
+
+# turbo
+.turbo
+.next
+
+# vite
+.vite
+
+# Generated code
+generated
+.env*

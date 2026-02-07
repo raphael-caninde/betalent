@@ -1,0 +1,17 @@
+model EmployeeDocumentTable {
+  id                      String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt               DateTime            @default(now()) @map("created_at")
+  updatedAt               DateTime            @default(now()) @updatedAt @map("updated_at")
+  deletedAt               DateTime?           @map("deleted_at")
+
+  employeeId              String              @map("employee_id") @db.Uuid
+  employee                EmployeeTable       @relation(fields: [employeeId], references: [id])
+
+  documentTypeId          String              @map("document_type_id") @db.Uuid
+  documentType            DocumentTypeTable   @relation(fields: [documentTypeId], references: [id])
+
+  documentExpirationDate  DateTime?           @map("document_expiration_date")
+  url                     String
+
+  @@map("employee_documents")
+}

@@ -1,0 +1,87 @@
+# Public
+pnpm-lock.yaml
+
+# Generated files
+**/route-tree.gen.ts
+web/admin/src/query.schemas.ts
+web/admin/src/query.ts
+web/*/src/query
+
+# Infra
+.github @arthurfiorette @bemobiletech
+infra @arthurfiorette @bemobiletech
+
+# Configs
+.husky @arthurfiorette
+.turbo @arthurfiorette
+.vscode @arthurfiorette
+
+# Shared packages
+base @arthurfiorette
+libs @arthurfiorette
+models/events @arthurfiorette
+sdk @arthurfiorette
+
+# Shared UI
+design/email-builder @joao-cabral @rodrigocgodoy
+design/ui @joao-cabral @rodrigocgodoy
+design/ui-config @joao-cabral @rodrigocgodoy
+design/ui-preset @joao-cabral @rodrigocgodoy
+
+# Admin
+events/members-area @alvseven
+models/members-area @alvseven
+servers/admin @alvseven
+web/admin @rodrigocgodoy
+
+# Affiliates
+models/affiliates
+servers/affiliates
+
+# Crm
+events/crm @andreglehn @arthurfiorette @zMarques
+models/crm @andreglehn @arthurfiorette @zMarques
+servers/crm @andreglehn @arthurfiorette @zMarques
+
+# Flows
+models/flows @arthurfiorette @hikinine @zMarques
+packages/flows-elements @arthurfiorette @hikinine @zMarques
+packages/flows-engine @arthurfiorette @hikinine @zMarques
+servers/flows-api @arthurfiorette @hikinine @zMarques
+servers/flows-worker @arthurfiorette @hikinine @zMarques
+web/flows @joao-cabral
+
+# Funnels
+models/funnels @hikinine @icaroGS
+servers/funnels-api @hikinine @icaroGS
+web/funnels @rodrigocgodoy
+
+# Hermes
+events/hermes @arthurfiorette @hikinine @zMarques
+models/hermes @arthurfiorette @hikinine @zMarques
+packages/hermes-core @arthurfiorette @hikinine @zMarques
+servers/hermes-api @arthurfiorette @hikinine @zMarques
+servers/hermes-worker @arthurfiorette @hikinine @zMarques
+
+# Payments
+events/payments @andreglehn @BrenoFigueiredoST @icaroGS
+models/payments @andreglehn @BrenoFigueiredoST @icaroGS
+packages/payments-core @andreglehn @BrenoFigueiredoST @arthurfiorette @icaroGS
+servers/payments-api @andreglehn @BrenoFigueiredoST @icaroGS
+servers/payments-iopay-proxy @andreglehn @BrenoFigueiredoST @icaroGS
+servers/payments-worker @andreglehn @BrenoFigueiredoST @icaroGS
+web/payments @KallerMG
+
+# Products
+events/products @BrenoFigueiredoST
+models/products @BrenoFigueiredoST
+servers/products @BrenoFigueiredoST
+
+# Old Api
+events/api @andreglehn @arthurfiorette @icaroGS
+events/page-server @andreglehn @arthurfiorette @icaroGS
+models/api @andreglehn @arthurfiorette @icaroGS
+
+# New Api
+servers/temis @alvseven @arthurfiorette @hikinine
+web/user @KallerMG @rodrigocgodoy

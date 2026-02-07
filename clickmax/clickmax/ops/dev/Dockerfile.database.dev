@@ -1,0 +1,4 @@
+FROM postgres:15
+
+COPY ops/dev/create-multiple-postgresql-databases.sh /
+RUN chmod +x /create-multiple-postgresql-databases.sh

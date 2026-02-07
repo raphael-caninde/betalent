@@ -1,0 +1,487 @@
+model Addresses {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  country      String? @db.VarChar
+  city         String? @db.VarChar
+  state        String? @db.VarChar
+  zipCode      String? @map("zip_code") @db.VarChar
+  street       String? @db.VarChar
+  number       String? @db.VarChar
+  neighborhood String? @db.VarChar
+  complement   String? @db.VarChar
+
+  userId String? @map("user_id") @db.Uuid
+  users  Users?  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([userId], type: Hash)
+  @@schema("api")
+}
+
+// TODO: Create schema
+model Cloakers {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name            String  @db.VarChar
+  route           String? @db.VarChar
+  active          Boolean @default(true)
+  filters         Json?
+  neutralPageType String? @map("neutral_page_type") @db.VarChar
+  neutralPageUrl  String? @map("neutral_page_url") @db.VarChar
+  adPageType      String? @map("ad_page_type") @db.VarChar
+  adPageUrl       String? @map("ad_page_url") @db.VarChar
+  options         Json?
+
+  adPageId String?   @map("ad_page_id") @db.Uuid
+  adPages  ApiPages? @relation("adPages", fields: [adPageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  domainId String?  @map("domain_id") @db.Uuid
+  domains  Domains? @relation(fields: [domainId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  neutralPageId String?   @map("neutral_page_id") @db.Uuid
+  neutralPages  ApiPages? @relation("neutralPages", fields: [neutralPageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  projectId String?   @map("project_id") @db.Uuid
+  projects  Projects? @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([projectId], type: Hash)
+  @@index([domainId], type: Hash)
+  @@schema("api")
+}
+
+/// @deprecated to be deleted
+model Courses {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  code String @db.VarChar
+
+  funnels ApiFunnels[]
+
+  expireAt  DateTime? @map("expire_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([code], type: Hash)
+  @@schema("api")
+}
+
+// TODO: Create schema
+model Domains {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name     String  @unique(map: "uq_Domains_name") @db.VarChar
+  status   String  @db.VarChar
+  origin   String  @db.VarChar
+  reseller Boolean @default(false)
+  options  Json?
+
+  /// O ID do domínio cadastrado no Postmark
+  postmarkDomainId Int?    @map("postmark_domain_id")
+  /// Caso o domínio cadastrado já tenha sido verificado
+  postmarkVerified Boolean @default(false) @map("postmark_verified")
+
+  ownerId String? @map("owner_id") @db.Uuid
+  users   Users?  @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  pageId String?   @map("page_id") @db.Uuid
+  page   ApiPages? @relation("page", fields: [pageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  projectId String?   @map("project_id") @db.Uuid
+  projects  Projects? @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  cloakers Cloakers[]
+  funnels  ApiFunnels[]
+  pages    ApiPages[]   @relation("Pages_domain_idToDomains")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+  checkedAt DateTime  @default(now()) @map("checked_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@index([projectId], type: Hash)
+  @@index([pageId], type: Hash)
+  @@schema("api")
+}
+
+/// @deprecated to be deleted
+model FunnelEdges {
+  /// uuid + uuid
+  id String @id @db.VarChar
+
+  type    String? @db.VarChar
+  configs Json?
+
+  fromNodeId     String?      @map("from_node_id") @db.Uuid
+  fromFunnelNode FunnelNodes? @relation("fromFunnels", fields: [fromNodeId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  toNodeId     String?      @map("to_node_id") @db.Uuid
+  toFunnelNode FunnelNodes? @relation("toFunnels", fields: [toNodeId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([fromNodeId], type: Hash)
+  @@index([toNodeId], type: Hash)
+  @@schema("api")
+}
+
+// TODO: Create schema
+model FunnelNodes {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  type       String  @db.VarChar
+  end        Boolean @default(false)
+  totalViews Int     @default(0) @map("total_views")
+
+  pageId String?   @map("page_id") @db.Uuid
+  page   ApiPages? @relation(fields: [pageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  funnelId String?     @map("funnel_id") @db.Uuid
+  funnel   ApiFunnels? @relation("FunnelNodes_funnel_idToFunnels", fields: [funnelId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  fromFunnelEdges FunnelEdges[] @relation("fromFunnels")
+  toFunnelEdges   FunnelEdges[] @relation("toFunnels")
+  funnelsStart    ApiFunnels[]  @relation("Funnels_start_node_idToFunnelNodes")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([pageId], type: Hash)
+  @@index([funnelId], type: Hash)
+  @@schema("api")
+}
+
+/// TODO: Rename and create schema
+model ApiFunnels {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name        String   @db.VarChar
+  path        String   @db.VarChar
+  testMode    Boolean  @default(false) @map("test_mode")
+  active      Boolean  @default(true)
+  template    Boolean  @default(false)
+  sharedName  String?  @map("shared_name") @db.VarChar
+  token       String?  @db.VarChar
+  uniqueShare Boolean? @default(false) @map("unique_share")
+  timesShared Int      @default(0) @map("times_shared")
+  description String?  @db.VarChar
+  type        String?  @db.VarChar
+  imageUrl    String?  @map("image_url") @db.VarChar
+  sharedInfo  Json?    @map("shared_info")
+  steps       Int      @default(0)
+  videos      Json[]
+  showVideos  Boolean  @default(false) @map("show_videos")
+
+  projectId String?   @map("project_id") @db.Uuid
+  project   Projects? @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  domainId String?  @map("domain_id") @db.Uuid
+  domain   Domains? @relation(fields: [domainId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  originalId     String?     @map("original_id") @db.Uuid
+  originalFunnel ApiFunnels? @relation("FunnelsToFunnels", fields: [originalId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  startNodeId     String?      @map("start_node_id") @db.Uuid
+  funnelStartNode FunnelNodes? @relation("Funnels_start_node_idToFunnelNodes", fields: [startNodeId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  courseId String?  @map("course_id") @db.Uuid
+  course   Courses? @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  /// Many to many relation with Products
+  productIds String[] @default([]) @map("product_ids") @db.Uuid
+
+  duplicatedFunnels ApiFunnels[]      @relation("FunnelsToFunnels")
+  funnelNodes       FunnelNodes[]     @relation("FunnelNodes_funnel_idToFunnels")
+  funnelPages       ApiPages[]        @relation("Pages_funnel_idToFunnels")
+  category          FunnelCategories?
+
+  sharedAt  DateTime? @map("shared_at") @db.Timestamp(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([projectId], type: Hash)
+  @@map("Funnels")
+  @@schema("api")
+}
+
+/// TODO: Rename and create schema
+model PageBuilds {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  html String
+
+  pageId String?   @map("page_id") @db.Uuid
+  page   ApiPages? @relation(fields: [pageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([pageId], type: Hash)
+  @@schema("api")
+}
+
+/// TODO: Rename and create schema
+model ApiPages {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name           String          @db.VarChar
+  description    String?         @db.VarChar
+  slug           String          @db.VarChar
+  type           String          @db.VarChar
+  tags           String[]        @default([]) @map("tags") @db.VarChar
+  body           String?
+  mainCss        String?         @map("main_css")
+  sectionCss     String?         @map("section_css")
+  seoName        String?         @map("seo_name") @db.VarChar
+  seoDescription String?         @map("seo_description") @db.VarChar
+  seoKeyWords    String?         @map("seo_key_words") @db.VarChar
+  template       Boolean         @default(false)
+  published      Boolean         @default(false)
+  isMainPackPage Boolean         @default(false) @map("is_main_pack_page")
+  hex            String          @default("D8DAE0") @db.VarChar(6)
+  category       PageCategories?
+  hasPriority    Boolean         @default(false) @map("has_priority")
+  active         Boolean         @default(true)
+
+  isSearchEnginesEnabled      Boolean @default(false) @map("is_search_engines_enabled")
+  socialMediaShareCompanyName String? @map("social_media_share_company_name") @db.VarChar
+  socialMediaShareTitle       String? @map("social_media_share_title") @db.VarChar
+  socialMediaShareDescription String? @map("social_media_share_description") @db.VarChar
+
+  configs       Json?
+  editorVersion String? @map("editor_version") @db.VarChar
+  script        String?
+  sharedInfo    Json?   @map("shared_info")
+
+  originalId   String?   @map("original_id") @db.Uuid
+  originalPage ApiPages? @relation("PagesToPages", fields: [originalId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  projectId String?   @map("project_id") @db.Uuid
+  project   Projects? @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  domainId String?  @map("domain_id") @db.Uuid
+  domain   Domains? @relation("Pages_domain_idToDomains", fields: [domainId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  funnelId String?     @map("funnel_id") @db.Uuid
+  funnel   ApiFunnels? @relation("Pages_funnel_idToFunnels", fields: [funnelId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  packId String?    @map("pack_id") @db.Uuid
+  pack   PagePacks? @relation(fields: [packId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  productIds String[] @default([]) @map("product_ids") @db.Uuid
+
+  duplicatedPages     ApiPages[]    @relation("PagesToPages")
+  cloakersAdPage      Cloakers[]    @relation("adPages")
+  cloakersNeutralPage Cloakers[]    @relation("neutralPages")
+  domains             Domains[]     @relation("page")
+  funnelNodes         FunnelNodes[]
+  leads               ApiLeads[]
+  pageBuilds          PageBuilds[]
+  sales               Sales[]
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index(tags, type: Gin)
+  @@index([projectId], type: Hash)
+  @@index([funnelId], type: Hash)
+  @@map("Pages")
+  @@schema("api")
+}
+
+model Projects {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name          String  @db.VarChar
+  slug          String  @unique @db.VarChar
+  active        Boolean @default(true)
+  imageIconUrl  String? @map("image_icon_url") @db.VarChar
+  imageCoverUrl String? @map("image_cover_url") @db.VarChar
+  configs       Json?
+  /// @kyselyType(KyselyTypes.ProjectSetup)
+  setup         Json?   @default("{\"funnelId\": null, \"checkoutLink\": null, \"confirmedWebhook\": false, \"useClickmaxDomain\": false}")
+  isImported    Boolean @default(false) @map("is_imported")
+  isDefault     Boolean @default(false) @map("is_default")
+
+  ownerId String? @map("owner_id") @db.Uuid
+  user    Users?  @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  cloakers Cloakers[]
+  domains  Domains[]
+  funnels  ApiFunnels[]
+  pages    ApiPages[]
+  packs    PagePacks[]
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@schema("api")
+}
+
+// TODO: Create schema
+model UserSessions {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  ipAddress String? @map("ip_address") @db.VarChar
+  userAgent String? @map("user_agent") @db.VarChar
+
+  userId String? @map("user_id") @db.Uuid
+  user   Users?  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  loginAt DateTime? @map("login_at") @db.Timestamp(6)
+
+  @@index([userId], type: Hash)
+  @@schema("api")
+}
+
+model Users {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  firstName     String     @map("first_name") @db.VarChar
+  lastName      String     @map("last_name") @db.VarChar
+  email         String     @unique @db.Citext
+  password      String     @db.VarChar
+  active        Boolean    @default(true)
+  status        UserStatus @default(approved)
+  refusedReason String?    @map("refused_reason") @db.VarChar
+  token         String?    @db.VarChar
+  imageUrl      String?    @map("image_url") @db.VarChar
+  /// @kyselyType(KyselyTypes.ApiUsersCode)
+  code          Json?
+  template      Boolean    @default(false)
+  phone         String?    @db.VarChar
+  imported      Boolean?
+  invited       Boolean?
+  admin         Boolean    @default(false)
+  planDuration  String?    @map("plan_duration") @db.VarChar
+  /// @kyselyType(KyselyTypes.ApiUsersKyc)
+  kyc           Json?
+  /// @kyselyType(KyselyTypes.ApiUsersConfigs)
+  configs       Json?
+
+  // unused fields:
+  isFeatured  Boolean   @default(false) @map("is_featured")
+  featuredAt  DateTime? @map("featured_at") @db.Timestamp(6)
+  moderatorId String?   @map("moderator_id") @db.Uuid
+  moderatedAt DateTime? @map("moderated_at") @db.Timestamp(6)
+
+  /// Token para autenticação de mobile.
+  mobileToken String? @map("mobile_token") @db.VarChar(127)
+
+  addresses    Addresses[]
+  domains      Domains[]
+  leads        ApiLeads[]
+  packs        Packs[]
+  pagePacks    PagePacks[]
+  projects     Projects[]
+  sales        Sales[]
+  userInfos    UserInfos[]
+  userSessions UserSessions[]
+
+  lastSeen  DateTime? @map("last_seen") @db.Timestamp(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([email], type: Hash)
+  @@index([status], type: Hash)
+  @@schema("api")
+}
+
+model PagePacks {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name     String          @db.VarChar
+  active   Boolean         @default(true)
+  hex      String          @default("D8DAE0") @db.VarChar(6)
+  category PageCategories?
+
+  ownerId String @map("owner_id") @db.Uuid
+  user    Users? @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  projectId String    @map("project_id") @db.Uuid
+  project   Projects? @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  pages ApiPages[]
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([projectId], type: Hash)
+  @@index([ownerId], type: Hash)
+  @@schema("api")
+}
+
+model Packs {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name String @db.VarChar
+
+  funnels  String[] @default([]) @map("funnels") @db.Uuid
+  pages    String[] @default([]) @map("pages") @db.Uuid
+  cloakers String[] @default([]) @map("cloakers") @db.Uuid
+  assets   String[] @default([]) @map("assets") @db.Uuid
+  flows    String[] @default([]) @map("flows") @db.Uuid
+
+  ownerId String @map("owner_id") @db.Uuid
+  user    Users? @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@schema("api")
+}
+
+view ViewAnalyticsAbsolutes {
+  uniqueId  String  @map("unique_id") @db.Uuid
+  ownerId   String? @map("owner_id") @db.Uuid
+  projectId String? @map("project_id") @db.Uuid
+  funnelId  String? @map("funnel_id") @db.Uuid
+
+  leads           Int @default(0)
+  leadsLast60Days Int @default(0) @map("leads_last_60_days")
+  leadsLast30Days Int @default(0) @map("leads_last_30_days")
+  leadsLast15Days Int @default(0) @map("leads_last_15_days")
+  leadsLast14Days Int @default(0) @map("leads_last_14_days")
+  leadsLast7Days  Int @default(0) @map("leads_last_7_days")
+
+  sales           Int @default(0)
+  salesLast60Days Int @default(0) @map("sales_last_60_days")
+  salesLast30Days Int @default(0) @map("sales_last_30_days")
+  salesLast15Days Int @default(0) @map("sales_last_15_days")
+  salesLast14Days Int @default(0) @map("sales_last_14_days")
+  salesLast7Days  Int @default(0) @map("sales_last_7_days")
+
+  buyers           Int @default(0)
+  buyersLast60Days Int @default(0) @map("buyers_last_60_days")
+  buyersLast30Days Int @default(0) @map("buyers_last_30_days")
+  buyersLast15Days Int @default(0) @map("buyers_last_15_days")
+  buyersLast14Days Int @default(0) @map("buyers_last_14_days")
+  buyersLast7Days  Int @default(0) @map("buyers_last_7_days")
+
+  revenue           Float @default(0)
+  revenueLast60Days Float @default(0) @map("revenue_last_60_days")
+  revenueLast30Days Float @default(0) @map("revenue_last_30_days")
+  revenueLast15Days Float @default(0) @map("revenue_last_15_days")
+  revenueLast14Days Float @default(0) @map("revenue_last_14_days")
+  revenueLast7Days  Float @default(0) @map("revenue_last_7_days")
+
+  @@schema("api")
+}

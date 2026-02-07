@@ -1,0 +1,12 @@
+model VerificationTable {
+  id         String   @id @db.Text
+  createdAt  DateTime @default(now()) @db.Timestamp(6) @map("created_at")
+  updatedAt  DateTime @updatedAt @db.Timestamp(6) @map("updated_at")
+  identifier String   @db.Text
+  value      String   @db.Text
+  expiresAt  DateTime @db.Timestamp(6) @map("expires_at")
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("verifications")
+}

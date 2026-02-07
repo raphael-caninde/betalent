@@ -1,0 +1,16 @@
+generator kysely {
+  provider        = "prisma-kysely"
+  output          = "../../../shared/database"
+  camelCase       = true
+  previewFeatures = ["prismaSchemaFolder", "multiSchema"]
+}
+
+generator dbml {
+  provider = "prisma-dbml-generator"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["identity", "ai", "farm"]
+}

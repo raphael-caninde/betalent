@@ -1,0 +1,2297 @@
+openapi: 3.1.0
+info:
+  version: 1.0.0
+  title: Funnels Clickmax API
+  description: Internal API documentation for Funnels API
+  termsOfService: https://clickmax.io/termos-de-uso
+  license:
+    name: Proprietary
+    url: https://clickmax.io
+components:
+  schemas: {}
+paths:
+  /funnels:
+    post:
+      operationId: createFunnel
+      tags:
+        - Funnel
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                projectId:
+                  type: string
+              required:
+                - id
+                - projectId
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerId:
+                    type: string
+                  projectId:
+                    type: string
+                  deletedAt:
+                    format: date-time
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                required:
+                  - id
+                  - ownerId
+                  - projectId
+                  - createdAt
+                  - updatedAt
+  /funnels/{id}:
+    delete:
+      operationId: deleteFunnel
+      tags:
+        - Funnel
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                ok: true
+    get:
+      operationId: getFunnel
+      tags:
+        - FunnelStructure
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nodes:
+                    type: array
+                    items:
+                      allOf:
+                        - type: object
+                          properties:
+                            id:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            position:
+                              type: object
+                              properties:
+                                x:
+                                  type: number
+                                y:
+                                  type: number
+                              required:
+                                - x
+                                - y
+                          required:
+                            - id
+                            - position
+                        - anyOf:
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    type:
+                                      anyOf:
+                                        - type: string
+                                          enum:
+                                            - upsell
+                                        - type: string
+                                          enum:
+                                            - downsell
+                                    offerId:
+                                      type: string
+                                    pageId:
+                                      type: string
+                                    workflowId:
+                                      type: string
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    isFirst:
+                                      type: boolean
+                                    isFirstOffer:
+                                      type: boolean
+                                    isMainFirstOffer:
+                                      type: boolean
+                                    tags:
+                                      type: array
+                                      items:
+                                        type: string
+                                  required:
+                                    - type
+                                type:
+                                  type: string
+                                  enum:
+                                    - product
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    pageId:
+                                      type: string
+                                    workflowId:
+                                      type: string
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    tags:
+                                      type: array
+                                      items:
+                                        type: string
+                                  required:
+                                    - parentNode
+                                type:
+                                  type: string
+                                  enum:
+                                    - thankyou
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    pageId:
+                                      type: string
+                                    workflowId:
+                                      type: string
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    isFirst:
+                                      type: boolean
+                                    isFirstTraffic:
+                                      type: boolean
+                                    isMainFirstTraffic:
+                                      type: boolean
+                                    tags:
+                                      type: array
+                                      items:
+                                        type: string
+                                type:
+                                  type: string
+                                  enum:
+                                    - traffic
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    conditions:
+                                      type: array
+                                      items:
+                                        type: string
+                                  required:
+                                    - parentNode
+                                type:
+                                  type: string
+                                  enum:
+                                    - conditional
+                              required:
+                                - data
+                                - type
+                  edges:
+                    type: array
+                    items:
+                      allOf:
+                        - type: object
+                          properties:
+                            id:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            source:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            target:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            targetHandle:
+                              type: string
+                            sourceHandle:
+                              type: string
+                          required:
+                            - id
+                            - source
+                            - target
+                            - targetHandle
+                            - sourceHandle
+                        - anyOf:
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    type:
+                                      anyOf:
+                                        - type: string
+                                          enum:
+                                            - upsell
+                                        - type: string
+                                          enum:
+                                            - downsell
+                                    isCheckoutConnected:
+                                      type: boolean
+                                  required:
+                                    - type
+                                type:
+                                  type: string
+                                  enum:
+                                    - product
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties: {}
+                                type:
+                                  type: string
+                                  enum:
+                                    - traffic
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    type:
+                                      anyOf:
+                                        - type: string
+                                          enum:
+                                            - truthy
+                                        - type: string
+                                          enum:
+                                            - falsy
+                                  required:
+                                    - type
+                                type:
+                                  type: string
+                                  enum:
+                                    - conditional
+                              required:
+                                - data
+                                - type
+                required:
+                  - nodes
+                  - edges
+    patch:
+      operationId: createFunnelStructure
+      tags:
+        - FunnelStructure
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nodes:
+                  type: array
+                  items:
+                    allOf:
+                      - type: object
+                        properties:
+                          id:
+                            format: uuid
+                            minLength: 36
+                            maxLength: 36
+                            type: string
+                          position:
+                            type: object
+                            properties:
+                              x:
+                                type: number
+                              y:
+                                type: number
+                            required:
+                              - x
+                              - y
+                        required:
+                          - id
+                          - position
+                      - anyOf:
+                          - type: object
+                            properties:
+                              data:
+                                type: object
+                                properties:
+                                  type:
+                                    anyOf:
+                                      - type: string
+                                        enum:
+                                          - upsell
+                                      - type: string
+                                        enum:
+                                          - downsell
+                                  offerId:
+                                    type: string
+                                  pageId:
+                                    type: string
+                                  workflowId:
+                                    type: string
+                                  parentNode:
+                                    format: uuid
+                                    minLength: 36
+                                    maxLength: 36
+                                    type: string
+                                  isFirst:
+                                    type: boolean
+                                  isFirstOffer:
+                                    type: boolean
+                                  isMainFirstOffer:
+                                    type: boolean
+                                  tags:
+                                    type: array
+                                    items:
+                                      type: string
+                                required:
+                                  - type
+                              type:
+                                type: string
+                                enum:
+                                  - product
+                            required:
+                              - data
+                              - type
+                          - type: object
+                            properties:
+                              data:
+                                type: object
+                                properties:
+                                  pageId:
+                                    type: string
+                                  workflowId:
+                                    type: string
+                                  parentNode:
+                                    format: uuid
+                                    minLength: 36
+                                    maxLength: 36
+                                    type: string
+                                  tags:
+                                    type: array
+                                    items:
+                                      type: string
+                                required:
+                                  - parentNode
+                              type:
+                                type: string
+                                enum:
+                                  - thankyou
+                            required:
+                              - data
+                              - type
+                          - type: object
+                            properties:
+                              data:
+                                type: object
+                                properties:
+                                  pageId:
+                                    type: string
+                                  workflowId:
+                                    type: string
+                                  parentNode:
+                                    format: uuid
+                                    minLength: 36
+                                    maxLength: 36
+                                    type: string
+                                  isFirst:
+                                    type: boolean
+                                  isFirstTraffic:
+                                    type: boolean
+                                  isMainFirstTraffic:
+                                    type: boolean
+                                  tags:
+                                    type: array
+                                    items:
+                                      type: string
+                              type:
+                                type: string
+                                enum:
+                                  - traffic
+                            required:
+                              - data
+                              - type
+                          - type: object
+                            properties:
+                              data:
+                                type: object
+                                properties:
+                                  parentNode:
+                                    format: uuid
+                                    minLength: 36
+                                    maxLength: 36
+                                    type: string
+                                  conditions:
+                                    type: array
+                                    items:
+                                      type: string
+                                required:
+                                  - parentNode
+                              type:
+                                type: string
+                                enum:
+                                  - conditional
+                            required:
+                              - data
+                              - type
+                edges:
+                  type: array
+                  items:
+                    allOf:
+                      - type: object
+                        properties:
+                          id:
+                            format: uuid
+                            minLength: 36
+                            maxLength: 36
+                            type: string
+                          source:
+                            format: uuid
+                            minLength: 36
+                            maxLength: 36
+                            type: string
+                          target:
+                            format: uuid
+                            minLength: 36
+                            maxLength: 36
+                            type: string
+                          targetHandle:
+                            type: string
+                          sourceHandle:
+                            type: string
+                        required:
+                          - id
+                          - source
+                          - target
+                          - targetHandle
+                          - sourceHandle
+                      - anyOf:
+                          - type: object
+                            properties:
+                              data:
+                                type: object
+                                properties:
+                                  type:
+                                    anyOf:
+                                      - type: string
+                                        enum:
+                                          - upsell
+                                      - type: string
+                                        enum:
+                                          - downsell
+                                  isCheckoutConnected:
+                                    type: boolean
+                                required:
+                                  - type
+                              type:
+                                type: string
+                                enum:
+                                  - product
+                            required:
+                              - data
+                              - type
+                          - type: object
+                            properties:
+                              data:
+                                type: object
+                                properties: {}
+                              type:
+                                type: string
+                                enum:
+                                  - traffic
+                            required:
+                              - data
+                              - type
+                          - type: object
+                            properties:
+                              data:
+                                type: object
+                                properties:
+                                  type:
+                                    anyOf:
+                                      - type: string
+                                        enum:
+                                          - truthy
+                                      - type: string
+                                        enum:
+                                          - falsy
+                                required:
+                                  - type
+                              type:
+                                type: string
+                                enum:
+                                  - conditional
+                            required:
+                              - data
+                              - type
+              required:
+                - nodes
+                - edges
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nodes:
+                    type: array
+                    items:
+                      allOf:
+                        - type: object
+                          properties:
+                            id:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            position:
+                              type: object
+                              properties:
+                                x:
+                                  type: number
+                                y:
+                                  type: number
+                              required:
+                                - x
+                                - y
+                          required:
+                            - id
+                            - position
+                        - anyOf:
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    type:
+                                      anyOf:
+                                        - type: string
+                                          enum:
+                                            - upsell
+                                        - type: string
+                                          enum:
+                                            - downsell
+                                    offerId:
+                                      type: string
+                                    pageId:
+                                      type: string
+                                    workflowId:
+                                      type: string
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    isFirst:
+                                      type: boolean
+                                    isFirstOffer:
+                                      type: boolean
+                                    isMainFirstOffer:
+                                      type: boolean
+                                    tags:
+                                      type: array
+                                      items:
+                                        type: string
+                                  required:
+                                    - type
+                                type:
+                                  type: string
+                                  enum:
+                                    - product
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    pageId:
+                                      type: string
+                                    workflowId:
+                                      type: string
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    tags:
+                                      type: array
+                                      items:
+                                        type: string
+                                  required:
+                                    - parentNode
+                                type:
+                                  type: string
+                                  enum:
+                                    - thankyou
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    pageId:
+                                      type: string
+                                    workflowId:
+                                      type: string
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    isFirst:
+                                      type: boolean
+                                    isFirstTraffic:
+                                      type: boolean
+                                    isMainFirstTraffic:
+                                      type: boolean
+                                    tags:
+                                      type: array
+                                      items:
+                                        type: string
+                                type:
+                                  type: string
+                                  enum:
+                                    - traffic
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    conditions:
+                                      type: array
+                                      items:
+                                        type: string
+                                  required:
+                                    - parentNode
+                                type:
+                                  type: string
+                                  enum:
+                                    - conditional
+                              required:
+                                - data
+                                - type
+                  edges:
+                    type: array
+                    items:
+                      allOf:
+                        - type: object
+                          properties:
+                            id:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            source:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            target:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            targetHandle:
+                              type: string
+                            sourceHandle:
+                              type: string
+                          required:
+                            - id
+                            - source
+                            - target
+                            - targetHandle
+                            - sourceHandle
+                        - anyOf:
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    type:
+                                      anyOf:
+                                        - type: string
+                                          enum:
+                                            - upsell
+                                        - type: string
+                                          enum:
+                                            - downsell
+                                    isCheckoutConnected:
+                                      type: boolean
+                                  required:
+                                    - type
+                                type:
+                                  type: string
+                                  enum:
+                                    - product
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties: {}
+                                type:
+                                  type: string
+                                  enum:
+                                    - traffic
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    type:
+                                      anyOf:
+                                        - type: string
+                                          enum:
+                                            - truthy
+                                        - type: string
+                                          enum:
+                                            - falsy
+                                  required:
+                                    - type
+                                type:
+                                  type: string
+                                  enum:
+                                    - conditional
+                              required:
+                                - data
+                                - type
+                required:
+                  - nodes
+                  - edges
+  /funnels/{id}/internal:
+    get:
+      operationId: getFunnelInternal
+      tags:
+        - FunnelStructure
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nodes:
+                    type: array
+                    items:
+                      allOf:
+                        - type: object
+                          properties:
+                            id:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            position:
+                              type: object
+                              properties:
+                                x:
+                                  type: number
+                                y:
+                                  type: number
+                              required:
+                                - x
+                                - y
+                          required:
+                            - id
+                            - position
+                        - anyOf:
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    type:
+                                      anyOf:
+                                        - type: string
+                                          enum:
+                                            - upsell
+                                        - type: string
+                                          enum:
+                                            - downsell
+                                    offerId:
+                                      type: string
+                                    pageId:
+                                      type: string
+                                    workflowId:
+                                      type: string
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    isFirst:
+                                      type: boolean
+                                    isFirstOffer:
+                                      type: boolean
+                                    isMainFirstOffer:
+                                      type: boolean
+                                    tags:
+                                      type: array
+                                      items:
+                                        type: string
+                                  required:
+                                    - type
+                                type:
+                                  type: string
+                                  enum:
+                                    - product
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    pageId:
+                                      type: string
+                                    workflowId:
+                                      type: string
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    tags:
+                                      type: array
+                                      items:
+                                        type: string
+                                  required:
+                                    - parentNode
+                                type:
+                                  type: string
+                                  enum:
+                                    - thankyou
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    pageId:
+                                      type: string
+                                    workflowId:
+                                      type: string
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    isFirst:
+                                      type: boolean
+                                    isFirstTraffic:
+                                      type: boolean
+                                    isMainFirstTraffic:
+                                      type: boolean
+                                    tags:
+                                      type: array
+                                      items:
+                                        type: string
+                                type:
+                                  type: string
+                                  enum:
+                                    - traffic
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    parentNode:
+                                      format: uuid
+                                      minLength: 36
+                                      maxLength: 36
+                                      type: string
+                                    conditions:
+                                      type: array
+                                      items:
+                                        type: string
+                                  required:
+                                    - parentNode
+                                type:
+                                  type: string
+                                  enum:
+                                    - conditional
+                              required:
+                                - data
+                                - type
+                  edges:
+                    type: array
+                    items:
+                      allOf:
+                        - type: object
+                          properties:
+                            id:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            source:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            target:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            targetHandle:
+                              type: string
+                            sourceHandle:
+                              type: string
+                          required:
+                            - id
+                            - source
+                            - target
+                            - targetHandle
+                            - sourceHandle
+                        - anyOf:
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    type:
+                                      anyOf:
+                                        - type: string
+                                          enum:
+                                            - upsell
+                                        - type: string
+                                          enum:
+                                            - downsell
+                                    isCheckoutConnected:
+                                      type: boolean
+                                  required:
+                                    - type
+                                type:
+                                  type: string
+                                  enum:
+                                    - product
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties: {}
+                                type:
+                                  type: string
+                                  enum:
+                                    - traffic
+                              required:
+                                - data
+                                - type
+                            - type: object
+                              properties:
+                                data:
+                                  type: object
+                                  properties:
+                                    type:
+                                      anyOf:
+                                        - type: string
+                                          enum:
+                                            - truthy
+                                        - type: string
+                                          enum:
+                                            - falsy
+                                  required:
+                                    - type
+                                type:
+                                  type: string
+                                  enum:
+                                    - conditional
+                              required:
+                                - data
+                                - type
+                required:
+                  - nodes
+                  - edges
+  /funnels/analytics/{id}:
+    get:
+      operationId: analyticsStructure
+      tags:
+        - FunnelStructure
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nodes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        type:
+                          type: string
+                      required:
+                        - id
+                        - type
+                  edges:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        source:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        target:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        sourceSlug:
+                          type: string
+                        targetSlug:
+                          type: string
+                        sourcePageId:
+                          type: string
+                        targetPageId:
+                          type: string
+                      required:
+                        - source
+                  pages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        slug:
+                          type: string
+                        type:
+                          type: string
+                        funnelNodeId:
+                          type: string
+                      required:
+                        - id
+                        - slug
+                        - type
+                        - funnelNodeId
+                required:
+                  - nodes
+                  - edges
+                  - pages
+  /funnels/duplicate:
+    post:
+      operationId: duplicateFunnelStructure
+      tags:
+        - FunnelStructure
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                funnel:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    projectId:
+                      type: string
+                  required:
+                    - id
+                    - projectId
+                nodes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      funnelId:
+                        type: string
+                      parentNodeId:
+                        type: string
+                      tagIds:
+                        type: array
+                        items:
+                          type: string
+                      conditionIds:
+                        type: array
+                        items:
+                          type: string
+                      offerId:
+                        type: string
+                      workflowId:
+                        type: string
+                      type:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - traffic
+                          - type: string
+                            enum:
+                              - product
+                          - type: string
+                            enum:
+                              - conditional
+                          - type: string
+                            enum:
+                              - thankyou
+                      handle:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - upsell
+                          - type: string
+                            enum:
+                              - downsell
+                          - type: string
+                            enum:
+                              - truthy
+                          - type: string
+                            enum:
+                              - falsy
+                          - type: "null"
+                      position:
+                        type: object
+                        properties:
+                          x:
+                            type: number
+                          y:
+                            type: number
+                        required:
+                          - x
+                          - y
+                    required:
+                      - id
+                      - funnelId
+                      - tagIds
+                      - conditionIds
+                      - type
+                      - position
+                edges:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      fromNodeId:
+                        type: string
+                      toNodeId:
+                        type: string
+                      type:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - traffic
+                          - type: string
+                            enum:
+                              - product
+                          - type: string
+                            enum:
+                              - conditional
+                      direction:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - upsell
+                          - type: string
+                            enum:
+                              - downsell
+                          - type: string
+                            enum:
+                              - truthy
+                          - type: string
+                            enum:
+                              - falsy
+                          - type: "null"
+                      configs:
+                        type: object
+                        properties:
+                          targetHandle:
+                            type: string
+                          sourceHandle:
+                            type: string
+                          isCheckoutConnected:
+                            type: boolean
+                        required:
+                          - targetHandle
+                          - sourceHandle
+                    required:
+                      - id
+                      - fromNodeId
+                      - toNodeId
+                      - type
+                      - configs
+              required:
+                - funnel
+                - nodes
+                - edges
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                ok: true
+  /funnels/duplicate/internal:
+    post:
+      operationId: duplicateFunnelStructureInternal
+      tags:
+        - FunnelStructure
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                funnel:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    projectId:
+                      type: string
+                  required:
+                    - id
+                    - projectId
+                nodes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      funnelId:
+                        type: string
+                      parentNodeId:
+                        type: string
+                      tagIds:
+                        type: array
+                        items:
+                          type: string
+                      conditionIds:
+                        type: array
+                        items:
+                          type: string
+                      offerId:
+                        type: string
+                      workflowId:
+                        type: string
+                      type:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - traffic
+                          - type: string
+                            enum:
+                              - product
+                          - type: string
+                            enum:
+                              - conditional
+                          - type: string
+                            enum:
+                              - thankyou
+                      handle:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - upsell
+                          - type: string
+                            enum:
+                              - downsell
+                          - type: string
+                            enum:
+                              - truthy
+                          - type: string
+                            enum:
+                              - falsy
+                          - type: "null"
+                      position:
+                        type: object
+                        properties:
+                          x:
+                            type: number
+                          y:
+                            type: number
+                        required:
+                          - x
+                          - y
+                    required:
+                      - id
+                      - funnelId
+                      - tagIds
+                      - conditionIds
+                      - type
+                      - position
+                edges:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      fromNodeId:
+                        type: string
+                      toNodeId:
+                        type: string
+                      type:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - traffic
+                          - type: string
+                            enum:
+                              - product
+                          - type: string
+                            enum:
+                              - conditional
+                      direction:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - upsell
+                          - type: string
+                            enum:
+                              - downsell
+                          - type: string
+                            enum:
+                              - truthy
+                          - type: string
+                            enum:
+                              - falsy
+                          - type: "null"
+                      configs:
+                        type: object
+                        properties:
+                          targetHandle:
+                            type: string
+                          sourceHandle:
+                            type: string
+                          isCheckoutConnected:
+                            type: boolean
+                        required:
+                          - targetHandle
+                          - sourceHandle
+                    required:
+                      - id
+                      - fromNodeId
+                      - toNodeId
+                      - type
+                      - configs
+                affiliateId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - funnel
+                - nodes
+                - edges
+                - affiliateId
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                ok: true
+  /funnels/edges/{id}:
+    get:
+      operationId: getEdges
+      tags:
+        - FunnelEdges
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    fromNodeId:
+                      type: string
+                    toNodeId:
+                      type: string
+                    type:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - traffic
+                        - type: string
+                          enum:
+                            - product
+                        - type: string
+                          enum:
+                            - conditional
+                    direction:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - upsell
+                        - type: string
+                          enum:
+                            - downsell
+                        - type: string
+                          enum:
+                            - truthy
+                        - type: string
+                          enum:
+                            - falsy
+                        - type: "null"
+                    configs:
+                      type: object
+                      properties:
+                        targetHandle:
+                          type: string
+                        sourceHandle:
+                          type: string
+                        isCheckoutConnected:
+                          type: boolean
+                      required:
+                        - targetHandle
+                        - sourceHandle
+                    createdAt:
+                      format: date-time
+                      type: string
+                    updatedAt:
+                      format: date-time
+                      type: string
+                    deletedAt:
+                      format: date-time
+                      type: string
+                  required:
+                    - id
+                    - fromNodeId
+                    - toNodeId
+                    - type
+                    - configs
+                    - createdAt
+                    - updatedAt
+    put:
+      operationId: updateEdge
+      tags:
+        - FunnelEdges
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                ok: true
+  /funnels/edges/{id}/internal:
+    get:
+      operationId: getEdgesInternal
+      tags:
+        - FunnelEdges
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    fromNodeId:
+                      type: string
+                    toNodeId:
+                      type: string
+                    type:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - traffic
+                        - type: string
+                          enum:
+                            - product
+                        - type: string
+                          enum:
+                            - conditional
+                    direction:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - upsell
+                        - type: string
+                          enum:
+                            - downsell
+                        - type: string
+                          enum:
+                            - truthy
+                        - type: string
+                          enum:
+                            - falsy
+                        - type: "null"
+                    configs:
+                      type: object
+                      properties:
+                        targetHandle:
+                          type: string
+                        sourceHandle:
+                          type: string
+                        isCheckoutConnected:
+                          type: boolean
+                      required:
+                        - targetHandle
+                        - sourceHandle
+                    createdAt:
+                      format: date-time
+                      type: string
+                    updatedAt:
+                      format: date-time
+                      type: string
+                    deletedAt:
+                      format: date-time
+                      type: string
+                  required:
+                    - id
+                    - fromNodeId
+                    - toNodeId
+                    - type
+                    - configs
+                    - createdAt
+                    - updatedAt
+  /funnels/nodes/{id}:
+    get:
+      operationId: getNodes
+      tags:
+        - FunnelNodes
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    funnelId:
+                      type: string
+                    parentNodeId:
+                      type: string
+                    conditionIds:
+                      type: array
+                      items:
+                        type: string
+                    offerId:
+                      type: string
+                    pageId:
+                      type: string
+                    workflowId:
+                      type: string
+                    tagIds:
+                      type: array
+                      items:
+                        type: string
+                    type:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - traffic
+                        - type: string
+                          enum:
+                            - product
+                        - type: string
+                          enum:
+                            - conditional
+                        - type: string
+                          enum:
+                            - thankyou
+                    handle:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - upsell
+                        - type: string
+                          enum:
+                            - downsell
+                        - type: string
+                          enum:
+                            - truthy
+                        - type: string
+                          enum:
+                            - falsy
+                        - type: "null"
+                    position:
+                      type: object
+                      properties:
+                        x:
+                          type: number
+                        y:
+                          type: number
+                      required:
+                        - x
+                        - y
+                    start:
+                      type: boolean
+                    isStartOffer:
+                      type: boolean
+                    isMainStartOffer:
+                      type: boolean
+                    isStartTraffic:
+                      type: boolean
+                    isMainStartTraffic:
+                      type: boolean
+                    createdAt:
+                      format: date-time
+                      type: string
+                    updatedAt:
+                      format: date-time
+                      type: string
+                    deletedAt:
+                      format: date-time
+                      type: string
+                  required:
+                    - id
+                    - funnelId
+                    - conditionIds
+                    - tagIds
+                    - type
+                    - position
+                    - createdAt
+                    - updatedAt
+  /funnels/nodes/{id}/internal:
+    get:
+      operationId: getNodesInternal
+      tags:
+        - FunnelNodes
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    funnelId:
+                      type: string
+                    parentNodeId:
+                      type: string
+                    conditionIds:
+                      type: array
+                      items:
+                        type: string
+                    offerId:
+                      type: string
+                    pageId:
+                      type: string
+                    workflowId:
+                      type: string
+                    tagIds:
+                      type: array
+                      items:
+                        type: string
+                    type:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - traffic
+                        - type: string
+                          enum:
+                            - product
+                        - type: string
+                          enum:
+                            - conditional
+                        - type: string
+                          enum:
+                            - thankyou
+                    handle:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - upsell
+                        - type: string
+                          enum:
+                            - downsell
+                        - type: string
+                          enum:
+                            - truthy
+                        - type: string
+                          enum:
+                            - falsy
+                        - type: "null"
+                    position:
+                      type: object
+                      properties:
+                        x:
+                          type: number
+                        y:
+                          type: number
+                      required:
+                        - x
+                        - y
+                    start:
+                      type: boolean
+                    isStartOffer:
+                      type: boolean
+                    isMainStartOffer:
+                      type: boolean
+                    isStartTraffic:
+                      type: boolean
+                    isMainStartTraffic:
+                      type: boolean
+                    createdAt:
+                      format: date-time
+                      type: string
+                    updatedAt:
+                      format: date-time
+                      type: string
+                    deletedAt:
+                      format: date-time
+                      type: string
+                  required:
+                    - id
+                    - funnelId
+                    - conditionIds
+                    - tagIds
+                    - type
+                    - position
+                    - createdAt
+                    - updatedAt
+  /funnels/nodes/page/{id}:
+    get:
+      operationId: getPageNode
+      tags:
+        - FunnelNodes
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  funnelId:
+                    type: string
+                  parentNodeId:
+                    type: string
+                  conditionIds:
+                    type: array
+                    items:
+                      type: string
+                  offerId:
+                    type: string
+                  pageId:
+                    type: string
+                  workflowId:
+                    type: string
+                  tagIds:
+                    type: array
+                    items:
+                      type: string
+                  type:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - traffic
+                      - type: string
+                        enum:
+                          - product
+                      - type: string
+                        enum:
+                          - conditional
+                      - type: string
+                        enum:
+                          - thankyou
+                  handle:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - upsell
+                      - type: string
+                        enum:
+                          - downsell
+                      - type: string
+                        enum:
+                          - truthy
+                      - type: string
+                        enum:
+                          - falsy
+                      - type: "null"
+                  position:
+                    type: object
+                    properties:
+                      x:
+                        type: number
+                      y:
+                        type: number
+                    required:
+                      - x
+                      - y
+                  start:
+                    type: boolean
+                  isStartOffer:
+                    type: boolean
+                  isMainStartOffer:
+                    type: boolean
+                  isStartTraffic:
+                    type: boolean
+                  isMainStartTraffic:
+                    type: boolean
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                  deletedAt:
+                    format: date-time
+                    type: string
+                  offer:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      hash:
+                        type: string
+                    required:
+                      - id
+                      - hash
+                required:
+                  - id
+                  - funnelId
+                  - conditionIds
+                  - tagIds
+                  - type
+                  - position
+                  - createdAt
+                  - updatedAt
+                  - offer
+    put:
+      operationId: updateOfferIdByPageId
+      tags:
+        - FunnelNodes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                offerId:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+              required:
+                - offerId
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                ok: true
+  /funnels/nodes/all:
+    get:
+      operationId: getPagesAndNodes
+      tags:
+        - FunnelNodes
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: projectSlug
+          required: true
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: funnelId
+          required: false
+        - schema:
+            type: number
+          in: query
+          name: page
+          required: true
+        - schema:
+            type: number
+          in: query
+          name: perPage
+          required: true
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - Checkout
+              - type: string
+                enum:
+                  - Captura
+              - type: string
+                enum:
+                  - Obrigado
+              - type: string
+                enum:
+                  - Termos/Privacidade
+              - type: string
+                enum:
+                  - Advertorial
+              - type: string
+                enum:
+                  - Presell
+              - type: string
+                enum:
+                  - Vendas
+              - type: string
+                enum:
+                  - VSL
+              - type: string
+                enum:
+                  - Webinário
+          in: query
+          name: type
+          required: false
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - created_at
+              - type: string
+                enum:
+                  - name
+              - type: string
+                enum:
+                  - domain_name
+              - type: string
+                enum:
+                  - type
+          in: query
+          name: column
+          required: true
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - desc
+              - type: string
+                enum:
+                  - asc
+          in: query
+          name: order
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: number
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          type: string
+                        domainId:
+                          anyOf:
+                            - format: uuid
+                              type: string
+                            - type: "null"
+                        type:
+                          type: string
+                        editorVersion:
+                          anyOf:
+                            - type: string
+                            - type: "null"
+                        name:
+                          type: string
+                        description:
+                          anyOf:
+                            - type: string
+                            - type: "null"
+                        slug:
+                          type: string
+                        projectId:
+                          anyOf:
+                            - format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            - type: "null"
+                        projectSlug:
+                          anyOf:
+                            - type: string
+                            - type: "null"
+                        domainName:
+                          anyOf:
+                            - type: string
+                            - type: "null"
+                        funnelName:
+                          anyOf:
+                            - type: string
+                            - type: "null"
+                        node:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                      required:
+                        - id
+                        - domainId
+                        - type
+                        - editorVersion
+                        - name
+                        - description
+                        - slug
+                        - projectId
+                        - projectSlug
+                        - domainName
+                        - funnelName
+                        - node
+                required:
+                  - count
+                  - data

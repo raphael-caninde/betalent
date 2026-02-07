@@ -1,0 +1,8 @@
+{
+  "extends": "@clickmax/tsconfig/react-library.json",
+  "include": ["src", "test", "demo", "scripts", "turbo"],
+  "exclude": ["dist", "build", "node_modules"],
+  "compilerOptions": {
+    "resolveJsonModule": true
+  }
+}

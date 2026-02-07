@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [trunk]
+  pull_request:
+    branches: [trunk]
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # https://consoledonottrack.com/
+  DO_NOT_TRACK: 1
+  # do not use developers cache
+  TURBO_TEAM: pipeline
+  TURBO_CACHE: ${{ github.event_name == 'workflow_dispatch' && 'remote:w' || 'remote:rw' }}
+
+jobs:
+  test:
+    runs-on: monorepo-runner
+    name: Test Packages
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup node and restore cached dependencies
+        uses: actions/setup-node@v4
+        with:
+          cache: pnpm
+          node-version-file: .nvmrc
+
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+        # Lint against previous commit on trunk or against trunk if outside of trunk
+      - name: Lint changed files
+        run: pnpm lint-ci --no-errors-on-unmatched --changed --since ${{ github.base_ref || github.event.before || 'HEAD~1' }}
+
+        # Uses local environment variables
+      - name: Pull secrets from vault into .env
+        run: pnpm --reporter=silent dotenv-vault decrypt $DOTENV_KEY > .env
+        env:
+          DOTENV_KEY: ${{ secrets.DOTENV_KEY_LOCAL }}
+
+        # Uses this action instead of native service actions to keep sync with the rest of the workflow
+      - name: Start database services
+        uses: hoverkraft-tech/compose-action@v2
+
+      - name: Run build
+        run: pnpm turbo --continue=dependencies-successful build test-types
+
+        # Has to be after build
+        # https://github.com/webpro-nl/knip/issues/1201
+      - name: Lint with knip
+        run: pnpm lint-knip
+
+      - name: Run tests
+        run: pnpm turbo test
+        env:
+          # @clickmax/envs setting to use .env.test
+          CMM_APPEND_TEST_ENV: 1
+          # Allows the use of self-signed certificates in tests
+          NODE_TLS_REJECT_UNAUTHORIZED: 0

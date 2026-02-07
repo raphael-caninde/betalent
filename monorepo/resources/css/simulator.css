@@ -1,0 +1,73 @@
+@import url("~bootstrap/css/bootstrap.min.css");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+@import "bootstrap-icons";
+@import "site/style.css";
+@import "site/navbar.css";
+
+body {
+    background-color: #ffffff;
+    font-family: "Poppins", sans-serif;
+    color: #5d5d5d;
+}
+
+.bg-nav-bar {
+    position: relative;
+}
+
+.track-logo {
+    font-family: "Poppins", sans-serif;
+    color: #f7fdef !important;
+    font-weight: bold;
+    font-size: calc(1.375rem + 1.5vw) !important;
+}
+
+.form-label {
+    color: #5d5d5d;
+}
+
+input.form-control,
+select.form-select {
+    background-color: #f3f3f3;
+}
+
+.error {
+    color: #e56870;
+}
+
+#footer {
+    background-color: #26305a;
+    color: #ffffff;
+}
+
+#footer .social {
+    color: #ffffff !important;
+}
+
+.installment-card {
+    background-color: #f3f3f3;
+    margin-top: 130px !important;
+}
+
+@media only screen and (max-width: 768px) {
+    .installment-card {
+        margin-top: 0 !important;
+    }
+
+    .next-step {
+        width: 100% !important;
+        margin-right: 0 !important;
+    }
+
+    .calculate {
+        width: 100% !important;
+        margin-bottom: 10px;
+        margin-left: 0 !important;
+    }
+}
+
+.input-read-form input {
+    border-radius: 20px;
+    border-color: #f3f3f3;
+    padding-left: 30px;
+    color: #535353;
+}

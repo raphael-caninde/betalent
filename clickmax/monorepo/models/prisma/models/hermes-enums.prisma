@@ -1,0 +1,89 @@
+enum MessageFormat {
+  text
+  image
+  video
+  audio
+  file
+  gif
+  button
+
+  /// Usado apenas para o envio de emails
+  html
+  emailTemplate
+  attachment
+
+  @@schema("hermes")
+}
+
+enum MessageMode {
+  broadcast
+  transactional
+  individual
+  group
+  /// Mensagem do sistema (ex: notificações ou reset de senha)
+  system
+
+  @@schema("hermes")
+}
+
+enum MessagePlatform {
+  email
+  whatsapp
+  telegram
+
+  @@schema("hermes")
+}
+
+enum EmailStreamType {
+  broadcasts
+  transactional
+  inbound
+
+  @@schema("hermes")
+}
+
+enum MessageService {
+  /// Mensagem usada no workflows
+  workflows
+  /// Mensagem usada no broadcast do crm
+  broadcast
+  /// Mensagem avulsa
+  individual
+
+  @@schema("hermes")
+}
+
+enum MessageInstanceStatus {
+  /// Mensagem preparada para ser enviada.
+  queued
+
+  /// Enviada com sucesso
+  sent
+
+  /// Mensagem recebida
+  delivered
+
+  /// Erro ao enviar a mensagem ou recusada pelo destinatário.
+  failed
+
+  /// Mensagem visualizada
+  visualized
+
+  @@schema("hermes")
+}
+
+enum EmailFailedStatus {
+  HardBounce
+  SoftBounce
+  SpamNotification
+  VirusNotification
+  Unknown
+  BadEmailAddress
+  Blocked
+  DMARCPolicy
+  InboundError
+  SMTPApiError
+  DnsError
+
+  @@schema("hermes")
+}

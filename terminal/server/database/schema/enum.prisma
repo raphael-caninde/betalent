@@ -1,0 +1,13 @@
+enum ServiceOrderStepStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REVISION
+}
+
+
+enum WorkspaceMemberRole {
+  OWNER
+  ADMIN
+  MEMBER
+}

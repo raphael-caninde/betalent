@@ -1,0 +1,16 @@
+model WorkspaceMemberTable {
+  id          String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt   DateTime             @default(now()) @map("created_at")
+  updatedAt   DateTime             @default(now()) @updatedAt @map("updated_at")
+
+  userId      String               @db.Text @map("user_id")
+  user        UserTable            @relation(fields: [userId], references: [id])
+
+  workspaceId String               @db.Uuid @map("workspace_id")
+  workspace   WorkspaceTable       @relation(fields: [workspaceId], references: [id])
+
+  role        WorkspaceMemberRole  @default(MEMBER) @map("role")
+  
+  @@unique([userId, workspaceId])
+  @@map("workspace_members")
+}

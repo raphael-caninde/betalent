@@ -1,0 +1,133 @@
+@import '../mixins/screen';
+@import '../functions/spacing';
+
+.cm-beijo-magico-vendas {
+    &__card-wrapper {
+        display: flex; 
+        justify-content: space-between; 
+        gap: spacing(6);
+    }
+
+    &__card {
+        border: 2px solid #1f1e52;
+        border-radius: 15px;
+        padding: spacing(6);
+    }
+
+    &__who-is {
+        display: flex; 
+        align-items: center; 
+        gap: spacing(10);
+    }
+
+    &__meet-now {
+        display: flex; 
+        gap: spacing(10);
+
+        img {
+            max-width: 520px; 
+            max-height: 320px;
+        }
+    }
+
+    &__how-to {
+        display: flex;
+        flex-direction: column;
+        gap: spacing(5);
+        align-items: center;
+
+        &__row{
+            display: flex;
+            gap: spacing(5);
+            width: 60%;
+            align-items: center;
+
+            img {
+                width: 300px;
+                height: 200px;
+            }
+
+            &__card {
+                border: 2px solid #1f1e52;
+                border-radius: 15px;
+                padding: spacing(6);
+            }
+        }
+    }
+
+    &__depositions {
+        display: flex; 
+        gap: spacing(6);
+
+        &__card {
+            background-color: #fff;
+            border-radius: 2px;
+            padding: spacing(4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: spacing(5);
+        }
+    }
+
+    &__bonus {
+        display: flex;
+        flex-wrap: wrap;
+        gap: spacing(5);
+        justify-content: space-between;
+
+        &__card {
+            display: flex;
+            flex-direction: column;
+            gap: spacing(3);
+            width: 45%;
+
+            &__number-rounded {
+                width: 70px;
+                height: 35px;
+                background-color: #1f1e52;
+                color: #fff;
+                border-radius: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+    }
+
+    @include screen(medium, max) {
+        &__card-wrapper, &__meet-now {
+            flex-direction: column;
+        }
+    
+        &__who-is {
+            flex-direction: column-reverse;
+        }
+    
+        &__meet-now img {
+            max-width: none;
+        }
+    
+        &__how-to__row {
+            flex-direction: column;
+
+            &:nth-child(2n) {
+                flex-direction: column-reverse;
+            }
+        }
+    
+        &__depositions {
+            flex-direction: column;
+        }
+    
+        &__bonus {
+            display: flex;
+            flex-direction: column;
+
+            &__card {
+                width: 100%;
+            }
+        }
+    }
+}
+

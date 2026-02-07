@@ -1,0 +1,32 @@
+{
+  "name": "@clickmax/storage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc --watch",
+    "test": "tsx --test test/**/*.test.ts",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudfront": "3.806.0",
+    "@aws-sdk/client-s3": "3.806.0",
+    "@aws-sdk/s3-request-presigner": "3.806.0",
+    "@clickmax/api-utils": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@fastify/sensible": "catalog:fastify",
+    "@sinclair/typebox": "catalog:db",
+    "fastify": "catalog:fastify",
+    "try": "catalog:node",
+    "tslib": "catalog:node",
+    "url-join": "5.0.0"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/node": "catalog:node",
+    "tsx": "catalog:node",
+    "typescript": "catalog:node"
+  }
+}

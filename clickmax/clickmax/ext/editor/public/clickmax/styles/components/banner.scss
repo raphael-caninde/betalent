@@ -1,0 +1,18 @@
+@import '../mixins/screen';
+
+
+.cm-banner {
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+}
+
+.cm-banner__paragraph {
+  padding: 12px 8px;
+
+  @include screen(medium, min) {
+    padding: 16px 0;
+  }
+}

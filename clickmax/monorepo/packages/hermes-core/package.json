@@ -1,0 +1,52 @@
+{
+  "name": "@clickmax/hermes-core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc --watch -p tsconfig.build.json",
+    "test": "vitest run",
+    "test-dev": "bash scripts/test.sh",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clickmax/api-utils": "workspace:^",
+    "@clickmax/auth": "workspace:^",
+    "@clickmax/base-events": "workspace:^",
+    "@clickmax/constants": "workspace:^",
+    "@clickmax/hermes-events": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@fastify/sensible": "catalog:fastify",
+    "@sinclair/typebox": "catalog:db",
+    "axios": "catalog:query",
+    "bullmq": "catalog:bullmq",
+    "grammy": "1.32.0",
+    "ioredis": "catalog:db",
+    "kysely": "catalog:db",
+    "libphonenumber-js": "1.11.15",
+    "mime-types": "2.1.35",
+    "nanoid": "^5.1.5",
+    "parse-domain": "8.2.2",
+    "pino": "catalog:fastify",
+    "postmark": "4.0.5",
+    "string-template": "1.0.0",
+    "try": "catalog:node",
+    "tslib": "catalog:node",
+    "url-join": "5.0.0"
+  },
+  "devDependencies": {
+    "@clickmax/envs": "workspace:^",
+    "@clickmax/sish": "workspace:^",
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/mime-types": "2.1.4",
+    "@types/node": "catalog:node",
+    "@types/string-template": "1.0.6",
+    "@vitest/coverage-istanbul": "catalog:vite",
+    "fast-defer": "1.1.8",
+    "fastify": "catalog:fastify",
+    "typescript": "catalog:node",
+    "vitest": "catalog:vite"
+  }
+}

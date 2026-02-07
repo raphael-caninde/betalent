@@ -1,0 +1,95 @@
+services:
+    trilha-reverse-proxy:
+        image: library/nginx:1.17.10
+        container_name: trilha-reverse-proxy
+        restart: always
+        volumes:
+            - .docker/reverse-proxy/nginx.conf:/etc/nginx/nginx.conf
+        depends_on:
+            - trilha
+        ports:
+            - 80:80
+        networks:
+            - trilha-network
+
+    trilha:
+        image: jamirperoba/image-base-php8.3:v3
+        container_name: trilha
+        restart: always
+        build:
+            context: .
+            dockerfile: Dockerfile
+        ports:
+            - 81:80
+        volumes:
+            - .:/var/www/html
+        networks:
+            - trilha-network
+        depends_on:
+            - trilha-database
+            - trilha-mailhog
+            - trilha-redis
+
+    trilha-database:
+        hostname: trilha-database
+        container_name: "trilha-database"
+        restart: always
+        image: mariadb:10.2
+        environment:
+            - "MARIADB_ROOT_PASSWORD=root"
+            - "MARIADB_DATABASE=trilha"
+            - "TZ=America/Sao_Paulo"
+        ports:
+            - '3306:3306'
+        volumes:
+            - ".docker/database/backups:/backups"
+            - "trilha-database:/var/lib/mysql"
+        networks:
+            - trilha-network
+
+    trilha-database-test:
+        hostname: trilha-database-test
+        container_name: "trilha-database-test"
+        restart: always
+        image: mariadb:10.2
+        environment:
+            - "MARIADB_ROOT_PASSWORD=root"
+            - "MARIADB_DATABASE=trilha-test"
+            - "TZ=America/Sao_Paulo"
+        ports:
+            - '3307:3306'
+        networks:
+            - trilha-network
+
+    trilha-mailhog:
+        image: 'mailhog/mailhog:latest'
+        container_name: trilha-mailhog
+        restart: always
+        ports:
+            - "1025:1025"
+            - "8025:8025"
+        networks:
+            - trilha-network
+
+    trilha-redis:
+        image: redis:latest
+        container_name: trilha-redis
+        restart: always
+        ports:
+          - "6379:6379"
+        healthcheck:
+          test: [ "CMD", "redis-cli", "--raw", "incr", "ping" ]
+        volumes:
+          - redis_data:/data
+          - ./redis.conf:/usr/local/etc/redis/redis.conf
+        networks:
+            - trilha-network
+
+networks:
+    trilha-network:
+        name: trilha-network
+        driver: bridge
+
+volumes:
+    trilha-database:
+    redis_data:

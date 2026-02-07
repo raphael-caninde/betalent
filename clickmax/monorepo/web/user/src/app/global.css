@@ -1,0 +1,277 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Roboto+Slab:wght@100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
+
+* {
+  @apply font-manrope;
+  box-sizing: border-box;
+}
+
+body {
+  @apply overflow-x-hidden antialiased;
+  background: linear-gradient(180deg, #f0f0f3 0%, #f7f7fb 100%), #fff;
+}
+
+body::before {
+  content: "";
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  width: 59%;
+  height: 100%;
+  opacity: 0.2;
+  background: linear-gradient(232deg, #a2c6bf -2.53%, rgba(162, 198, 191, 0) 42.35%);
+  filter: blur(2px);
+  z-index: -1;
+}
+body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  top: 0px;
+  left: 0px;
+  width: 63%;
+  height: 100%;
+  background: linear-gradient(151deg, #a2c6bf -11.22%, rgba(162, 198, 191, 0) 45.2%);
+  opacity: 0.2;
+  filter: blur(2px);
+  z-index: -1;
+}
+
+.center-vertically {
+  @apply absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2;
+}
+
+.flex-center {
+  @apply flex items-center justify-center;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+  scrollbar-width: none; /* Firefox */
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
+}
+
+.react-flow__edge-interaction,
+.react-flow__edge-path {
+  pointer-events: none;
+}
+
+@keyframes progress-bar {
+  0% {
+    width: 100%;
+  }
+  100% {
+    width: 0%;
+  }
+}
+
+.custom-scrollbar {
+  &::-webkit-scrollbar-track {
+    @apply bg-gray-200;
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    @apply bg-gray-400;
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar {
+    width: 7px;
+  }
+  &.scroll-margin-top {
+    &::-webkit-scrollbar-track {
+      margin-top: 30px;
+    }
+  }
+}
+
+.react-flow__node.selected {
+  > div {
+    @apply border-primary-200;
+  }
+}
+
+.gradient-border {
+  --border-radius: 24px;
+  background: #fff;
+  background: linear-gradient(to bottom right, white, transparent);
+  overflow: hidden;
+  position: relative;
+  border-radius: var(--border-radius);
+}
+.gradient-border-left {
+  border: 1px solid transparent;
+  --background: 239 242 243;
+  --highlight: 255 255 255;
+  --bg-color: linear-gradient(rgb(var(--background)), rgb(var(--background)));
+  --border-color: linear-gradient(
+    145deg,
+    rgb(var(--highlight)) 0%,
+    rgb(var(--highlight) / 0.3) 66.33%,
+    rgb(var(--highlight) / 0.14) 86.67%,
+    rgb(var(--highlight) / 0) 100%
+  );
+  background:
+    padding-box var(--bg-color),
+    border-box var(--border-color);
+}
+
+.gradient-border-left-main {
+  border: 1px solid transparent;
+  --background: 248 249 250;
+  --highlight: 255 255 255;
+  --bg-color: linear-gradient(rgb(var(--background)), rgb(var(--background)));
+  --border-color: linear-gradient(
+    145deg,
+    rgb(var(--highlight)) 0%,
+    rgb(var(--highlight) / 0.3) 66.33%,
+    rgb(var(--highlight) / 0.14) 86.67%,
+    rgb(var(--highlight) / 0) 100%
+  );
+  background:
+    padding-box var(--bg-color),
+    border-box var(--border-color);
+}
+
+.gradient-header-button-selected {
+  border-radius: 121px;
+  border: 1.5px solid var(--linear-neutral, rgba(255, 255, 255, 0.12));
+  background:
+    linear-gradient(0deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.1) 100%),
+    var(--Colors-Slate-12, #1c2024);
+  box-shadow: 0px 0px 0px 1px #1c2024;
+}
+
+.form-container-background {
+  background: #f5f5f8;
+  backdrop-filter: blur(10px);
+}
+
+.gradient-border-background {
+  position: absolute;
+  border-radius: calc(var(--border-radius) - 1px);
+  inset: 1.5px;
+  backdrop-filter: blur(10px);
+}
+.border-details-outline {
+  --tw-border-opacity: 1;
+  border-color: rgb(183 194 210 / var(--tw-border-opacity));
+}
+
+.active\:bg-details-focus:active {
+  --tw-bg-opacity: 1;
+  background-color: rgb(228 236 255 / var(--tw-bg-opacity));
+}
+
+.perspective {
+  perspective: 1000px;
+}
+
+.card-inner {
+  transition: transform 1s;
+  transform-style: preserve-3d;
+}
+
+.front,
+.back {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+.rotate-y--180 {
+  transform: rotateY(-180deg);
+}
+
+.cards-container-cols-3 {
+  @apply grid grid-cols-3 gap-6;
+}
+
+.cards-container-cols-4 {
+  @apply grid grid-cols-4 gap-6;
+}
+
+.cards-container-cols-5 {
+  @apply grid grid-cols-5 gap-6;
+}
+
+.cm-box {
+  height: 100%;
+  width: 100%;
+  border-radius: 0.5rem;
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity));
+  padding: 1.5rem;
+}
+
+.custom-gradient {
+  background:
+    radial-gradient(
+      64.36% 133.08% at 108.87% 119.41%,
+      rgba(254, 255, 228, 0.16) 0%,
+      rgba(212, 255, 0, 0) 100%
+    ),
+    radial-gradient(
+      101.57% 103.02% at 89.39% 96.47%,
+      rgba(254, 255, 228, 0.2) 0%,
+      rgba(212, 255, 0, 0) 100%
+    ), rgba(239, 241, 242, 0.6);
+  background-blend-mode: plus-darker, plus-darker, normal;
+}
+
+.alert-gradient-border {
+  border: 1px solid transparent;
+  --bg-color: #fff;
+  --border-color: linear-gradient(90.15deg, #fea400 0%, rgba(254, 164, 0, 0) 100%);
+  background:
+    padding-box linear-gradient(var(--bg-color), var(--bg-color)),
+    border-box var(--border-color);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 1px;
+  height: 1px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #3a3d41;
+  border-radius: 10px;
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3d41 transparent;
+}
+
+.custom-gradient-bg {
+  background:
+    linear-gradient(0deg, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.02) 100%),
+    radial-gradient(100% 100% at 100% 100%, rgba(212, 255, 0, 0.06) 0%, rgba(212, 255, 0, 0) 100%),
+    radial-gradient(100% 100% at 0% 0%, rgba(0, 174, 255, 0.02) 0%, rgba(0, 174, 255, 0) 100%),
+    #fafafa;
+}
+
+.alert-banner {
+  position: relative;
+  background: #ffffff;
+  border-radius: 16px;
+}
+
+.alert-banner::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: linear-gradient(to right, rgb(254, 164, 0) 0%, transparent 92%);
+  border-radius: 17px;
+}

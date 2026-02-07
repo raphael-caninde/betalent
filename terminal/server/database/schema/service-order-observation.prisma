@@ -1,0 +1,17 @@
+model ServiceOrderObservationTable {
+  id                  String                  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt           DateTime                @default(now()) @map("created_at")
+  updatedAt           DateTime                @default(now()) @updatedAt @map("updated_at")
+  deletedAt           DateTime?               @map("deleted_at")
+
+  createdById         String                  @map("created_by") @db.Uuid
+  CreatedBy           EmployeeTable           @relation(fields: [createdById], references: [id])
+
+  serviceOrderStepId  String                  @map("service_order_step_id") @db.Uuid
+  ServiceOrderStep    ServiceOrderStepTable   @relation(fields: [serviceOrderStepId], references: [id])
+
+  description         String                  @db.Text
+  observationType     String                  @map("observation_type") @default("GERAIS")
+
+  @@map("service_order_observations")
+}

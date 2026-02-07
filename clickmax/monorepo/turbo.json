@@ -1,0 +1,77 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "concurrency": "100%",
+  "daemon": false,
+  "globalDependencies": ["tsconfig.json", "tsconfig.build.json"],
+  "globalEnv": ["DOTENV_KEY", "CLICKMAX_ENV"],
+  "globalPassThroughEnv": [
+    "BUILD_ID",
+    "CMM_APPEND_TEST_ENV",
+    "CMM_OPENAPI_STOP_SERVER",
+    "CMM_USE_STAGE_APIS",
+    "NODE_TLS_REJECT_UNAUTHORIZED",
+    "VITE_BUILD_ID"
+  ],
+  "remoteCache": {
+    "apiUrl": "https://turbo.clickmax.tech",
+    "enabled": true
+  },
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build", "db-generate", "build:-sdk"],
+      "inputs": ["src/**", "lib/**", "public/**", "assets/**"],
+      "outputLogs": "new-only",
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "build:-sdk": {
+      "dependsOn": ["^build"],
+      "inputs": ["orval.config.ts", "openapi.yaml"],
+      "outputLogs": "new-only",
+      "outputs": ["dist/**", "generated/**"]
+    },
+    // Database
+    "db-deploy": {
+      "cache": false,
+      "dependsOn": ["^build"],
+      "interactive": false,
+      "outputLogs": "new-only"
+    },
+    "db-generate": {
+      "dependsOn": ["^build"],
+      "inputs": ["prisma/**/*.prisma"],
+      "outputLogs": "new-only",
+      "outputs": ["src/*/types.ts"]
+    },
+    "db-reset": {
+      "cache": false,
+      "dependsOn": ["^build"],
+      "interactive": false,
+      "outputLogs": "new-only"
+    },
+    // Development
+    "dev": {
+      "cache": false,
+      "interactive": true,
+      "outputLogs": "full",
+      "persistent": true
+    },
+    "start": {
+      "cache": false,
+      "interactive": true,
+      "outputLogs": "full",
+      "persistent": true
+    },
+    // Tests
+    "test": {
+      "dependsOn": ["^db-reset", "^test-types", "^build", "test-types"],
+      "inputs": ["vitest.config.ts", "src/**", "lib/**", "test/**", "tests/**"],
+      "outputLogs": "new-only"
+    },
+    "test-types": {
+      "dependsOn": ["db-generate", "^build"],
+      "inputs": ["src/**", "lib/**"],
+      "outputLogs": "new-only"
+    }
+  },
+  "ui": "tui"
+}

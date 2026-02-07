@@ -1,0 +1,9 @@
+#!/usr/bin/env node
+
+import { execSync } from 'node:child_process'
+import path from 'node:path'
+
+execSync('prisma migrate deploy', {
+  stdio: 'inherit',
+  cwd: path.resolve(import.meta.dirname, '..'),
+})

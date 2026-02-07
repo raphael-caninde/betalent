@@ -1,0 +1,14 @@
+import * as React from 'react'
+
+interface AssembledProps {
+	children: React.ReactNode
+}
+
+export function Assembled({ children }: AssembledProps): React.JSX.Element {
+	return (
+		<div data-cm-component='{{ kebabCase name }}'>
+			<h1>{{ name }}</h1>
+			{children}
+		</div>
+	)
+}

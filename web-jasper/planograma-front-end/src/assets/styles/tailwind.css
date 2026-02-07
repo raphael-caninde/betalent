@@ -1,0 +1,186 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer tailwind-base, primevue, tailwind-utilities;
+
+@layer tailwind-base {
+  @tailwind base;
+
+  body {
+    @apply font-poppins bg-neutral-50 dark:bg-neutral-950 dark:text-neutral-50 text-neutral-950;
+  }
+}
+
+@layer tailwind-utilities {
+  @tailwind components;
+  @tailwind utilities;
+}
+
+:root {
+  --p-paginator-background-custom: #ffffff;
+}
+.app-dark {
+  --p-paginator-background-custom: #0c0c0c;
+
+  .view-planogram::-webkit-scrollbar-thumb {
+    background-color: #64666d;
+    border-radius: 6px;
+  }
+
+  .view-planogram::-webkit-scrollbar-track {
+    background: #2f3033;
+  }
+
+  .contextButton {
+    color: #ffffff !important;
+  }
+
+  .textColor {
+    color: theme('colors.neutral.400') !important;
+  }
+}
+
+.textColor {
+  color: theme('colors.neutral.600') !important;
+}
+
+.contextButton {
+  color: #0c0c0c !important;
+}
+
+.filter-enter-active,
+.filter-leave-active {
+  transition: all 500ms ease;
+}
+
+.filter-enter-from,
+.filter-leave-to {
+  transform: translateX(100%);
+}
+
+.p-paginator {
+  background-color: var(--p-paginator-background-custom) !important;
+}
+
+.p-paginator-page.p-paginator-page-selected {
+  background-color: theme('colors.orange.500') !important;
+  color: #ffffff !important;
+}
+
+.p-iconfield .p-inputtext {
+  height: 36px;
+  border-radius: 8px;
+}
+
+#chatbase-bubble-button {
+  display: none;
+}
+#chatbase-bubble-window {
+  top: 95px;
+  max-height: calc(100% - 95px);
+  max-width: 98%;
+}
+
+.view-planogram::-webkit-scrollbar {
+  height: 20px;
+}
+
+.view-planogram::-webkit-scrollbar-thumb {
+  background-color: #bec0cc;
+  border-radius: 6px;
+}
+
+.view-planogram::-webkit-scrollbar-track {
+  background: #e8e8ed;
+}
+
+.insed-border {
+  outline: 3px solid red; /* Borda interna */
+  outline-offset: -3px; /* Move a borda para dentro */
+}
+
+.align-x-center-absolute {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.absolute-y-center {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.align-x-center-fixed {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* CLASSES DO MODAL */
+.p-dialog {
+  max-height: 100% !important;
+
+  .p-footer {
+    max-height: fit-content;
+  }
+
+  @media (min-width: 992px) {
+    border-radius: 12px !important;
+  }
+}
+
+.modal-mobile {
+  .p-dialog-footer {
+    @media (max-width: 992px) {
+      border-top: 1px solid theme('colors.neutral.100');
+    }
+    background-color: transparent !important;
+    height: fit-content !important;
+  }
+
+  .p-dialog-header {
+    @media (max-width: 992px) {
+      border-bottom: 1px solid theme('colors.neutral.100');
+    }
+  }
+}
+
+.app-dark {
+  .modal-mobile {
+    .p-dialog-footer {
+      @media (max-width: 992px) {
+        border-top: 1px solid theme('colors.neutral.800');
+      }
+    }
+
+    .p-dialog-header {
+      @media (max-width: 992px) {
+        border-bottom: 1px solid theme('colors.neutral.800');
+      }
+    }
+  }
+}
+
+/*TAB*/
+.p-tabs .p-tabpanels,
+.p-tablist-tab-list {
+  background-color: #ffffff !important;
+}
+
+.app-dark {
+  .p-tabs .p-tabpanels,
+  .p-tablist-tab-list {
+    background-color: theme('colors.neutral.950') !important;
+  }
+}
+
+/* TEXT*/
+.text-light-dark {
+  color: theme('colors.neutral.950') !important;
+}
+
+.app-dark {
+  .text-light-dark {
+    color: theme('colors.neutral.50') !important;
+  }
+}

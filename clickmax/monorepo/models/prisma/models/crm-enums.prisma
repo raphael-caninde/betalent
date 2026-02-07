@@ -1,0 +1,59 @@
+/// TODO: Algum especialista verifica isso daqui please.
+enum Gender {
+  male
+  female
+  other
+
+  @@schema("crm")
+}
+
+enum LeadStatus {
+  /// O lead foi criado, mas ainda não houve interação.
+  created
+
+  /// O lead visitou a página de destino. Este status é crucial para produtos digitais, pois marca a primeira interação com o produto.
+  visited
+
+  /// O lead engajou-se com o conteúdo na página de destino, como assistir a um vídeo, baixar uma amostra ou passar um tempo significativo na página.
+  engaged
+
+  /// O lead se inscreveu na sua lista de emails ou optou por um teste gratuito, brinde ou newsletter. Isso indica um nível mais alto de interesse e proporciona uma oportunidade para comunicação direta.
+  subscribed
+
+  /// O lead adicionou o produto digital ao carrinho de compras, mas não completou a compra. Esta etapa é crítica para entender a intenção de compra potencial.
+  in_cart
+
+  /// O lead adicionou o produto ao carrinho mas saiu do site sem completar a compra. Este status é essencial para esforços de remarketing.
+  abandoned_cart
+
+  /// O lead completou a compra com sucesso. Este status transforma o lead em cliente e é um indicador chave de sucesso de vendas.
+  purchased
+
+  /// O cliente acessou ou ativou o produto digital. Para softwares, cursos ou assinaturas, isso indica que o cliente está utilizando a compra.
+  activated
+
+  /// O cliente comprou um recurso adicional, uma versão atualizada do produto ou um produto adicional. Isso indica um engajamento mais profundo e satisfação com o produto.
+  upgraded
+
+  /// Para produtos com modelo de assinatura, este status indica que o cliente renovou sua assinatura, demonstrando valor contínuo e satisfação.
+  renewed
+
+  /// O cliente decidiu não renovar sua assinatura ou solicitou reembolso. Este status é crítico para entender a insatisfação ou áreas para melhoria.
+  churned
+
+  /// O cliente indicou outras pessoas para o produto, indicando alta satisfação e engajamento. Isso pode ser rastreado por meio de códigos de referência ou programas de afiliados.
+  referral
+
+  /// O lead ou cliente forneceu feedback sobre o produto ou a experiência de compra. Esta informação valiosa pode ser usada para melhorar o produto e o atendimento ao cliente.
+  feedback_given
+
+  @@schema("crm")
+}
+
+enum EmailValidationStatus {
+  pending
+  valid
+  invalid
+
+  @@schema("crm")
+}

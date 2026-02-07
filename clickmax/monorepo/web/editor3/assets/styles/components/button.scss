@@ -1,0 +1,20 @@
+@use '../variables/medias' as breakpoint;
+
+.cm-button {
+	cursor: pointer;
+	display: block;
+	padding: 22px 49px;
+	width: 100%;
+	max-width: max-content;
+	text-align: center;
+	transition: all 0.3s;
+
+	@media screen and (max-width: breakpoint.$tablet) {
+		padding: 14px 41px;
+	}
+}
+
+.bg-primary-600 {
+    --tw-bg-opacity: 1;
+    background-color: rgb(53 16 202 / var(--tw-bg-opacity));
+}

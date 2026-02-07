@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="utf-8">
+  <title>{{{title}}}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{{description}}}">
+  <link rel="shortcut icon" href="{{{favIcon}}}" />
+
+  <link href="clickmax/styles/index.css" rel="stylesheet" type="text/css" />
+  <link href="assets/minimalist-blocks/content.css" rel="stylesheet" type="text/css" />
+  <link href="box/box-flex.css" rel="stylesheet" type="text/css" />
+  <link href="assets/scripts/glide/css/glide.core.css" rel="stylesheet" type="text/css" />
+  <link href="assets/scripts/glide/css/glide.theme.css" rel="stylesheet" type="text/css" />
+  <link href="assets/scripts/navbar/navbar.css" rel="stylesheet" type="text/css" />
+
+  {{#if mainCss}}{{{mainCss}}}{{/if}}
+  {{#if sectionCss}}{{{sectionCss}}}{{/if}}
+
+  <meta property="og:title" content="{{{title}}}" />
+  <meta property="og:description" content="{{{description}}}" />
+  <meta property="og:image" content="{{{ogImage}}}" />
+  <meta property="fav:icon" content="{{{favIcon}}}" />
+
+  <style>
+    body {
+      background: #d3d3d3;
+    }
+
+    [class*=data-delay] {
+      display: none !important;
+    }
+  </style>
+
+  {{#if headScripts}}{{{headScripts}}}{{/if}}
+</head>
+
+<body style="touch-action: pan-y">
+  <div class="is-wrapper">
+    {{{body}}}
+  </div>
+
+  <script src="assets/scripts/glide/glide.js" type="text/javascript"></script>
+  <script src="assets/scripts/navbar/navbar.min.js" type="text/javascript"></script>
+  <script src="box/box-flex.js" type="text/javascript"></script>
+
+  {{#if smoothScrollScript}}{{{smoothScrollScript}}}{{/if}}
+  {{#if delayScript}}{{{delayScript}}}{{/if}}
+  {{#if bodyScripts}}{{{bodyScripts}}}{{/if}}
+  {{#if inputMaskScript}}{{{inputMaskScript}}}{{/if}}
+  {{#if trackingCheckoutScript}}{{{trackingCheckoutScript}}}{{/if}}
+  {{#if scriptPixel}}{{{scriptPixel}}}{{/if}}
+  {{#if scriptGTM}}{{{scriptGTM}}}{{/if}}
+</body>
+
+</html>

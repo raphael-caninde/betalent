@@ -1,0 +1,89 @@
+name: Teste Manual Decorando
+run-name: ${{ github.actor }}  Manual Manual Decorando
+on: 
+  workflow_dispatch:
+    inputs:
+      tag:
+        type: string
+        description: Qual a tag desejada para o teste?
+        required: true
+      browser:
+        type: choice
+        description: Qual browser desejada para o teste?
+        required: true  
+        options:
+        - "Chromium"
+        - "Firefox"
+        - "Webkit"
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    permissions: write-all
+    # strategy:
+    #   matrix:
+    #     browser: [chromium, firefox, webkit]
+    #   fail-fast: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Install Python 3.12.6
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12.6'
+
+      - name: Install Node.js 20.18.0
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20.18.0'
+      - name: Install Requirements
+        run: |
+          cd qa
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          sudo npx playwright install-deps
+          rfbrowser init
+
+      - name: Run Robot WEB testes
+        env: 
+          # NOME: ${{ secrets.NOME }}
+          USUARIO_1: ${{ secrets.USUARIO_1 }}
+          SENHA_USUARIO_1: ${{ secrets.SENHA_USUARIO_1 }}
+          USUARIO_2: ${{ secrets.USUARIO_2 }}
+          SENHA_USUARIO_2: ${{ secrets.SENHA_USUARIO_2 }}
+        run: |
+          cd qa
+          robot -d Reports-${{ inputs.browser }}  -v BROWSER:${{ inputs.browser }} -v HEADLESS:True -i ${{ inputs.tag }} Casos_de_Teste.robot
+
+
+      - name: Clean up Reports (on success)
+        if: ${{ success() }} 
+        run: |
+          echo "Todos os testes passaram! Deletando a pasta de Reports/browser..."
+          rm -rf ./QA/Reports-${{ inputs.browser }}/browser/*
+
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reports-${{ inputs.browser }}
+          path: ./qa/Reports-${{ inputs.browser }}
+          if-no-files-found: ignore
+          retention-days: 2
+      
+      
+      - name: Download Test Results
+        if: always()
+        uses: actions/download-artifact@v4
+        with:
+          name: Reports-${{ inputs.browser }}
+          
+      
+      - name: Send Test Results to Email
+        if: always()
+        uses: joonvena/robotframework-reporter-action@v2.5
+        with:
+          report_path: ./qa/Reports-${{ inputs.browser }}
+          gh_access_token: ${{ secrets.GITHUB_TOKEN }}
+          show_passed_tests: true     # qdo true, mostra os testes passados

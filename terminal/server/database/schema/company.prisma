@@ -1,0 +1,22 @@
+model CompanyTable {
+  id          String                  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt   DateTime                @default(now()) @map("created_at")
+  updatedAt   DateTime                @default(now()) @updatedAt @map("updated_at")
+  deletedAt   DateTime?               @map("deleted_at")
+
+  name        String
+  cnpj        String?                 @unique
+  phone       String?
+  email       String?
+  description String?
+
+  workspaceId   String?               @db.Uuid @map("workspace_id")
+  workspace     WorkspaceTable?       @relation(fields: [workspaceId], references: [id])
+  
+
+  EmployeeTable                       EmployeeTable[]
+  ServiceOrderCompanyTable            ServiceOrderCompanyTable[]
+
+  @@map("companies")
+  
+}

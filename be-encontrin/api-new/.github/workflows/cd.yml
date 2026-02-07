@@ -1,0 +1,37 @@
+name: Deploy Workflow
+
+on:
+  push:
+    branches:
+      - main
+      - stage
+
+jobs:
+  deploy_main:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+      - name: Deploy to Main
+        run: ssh deploy@${{ secrets.SSH_HOST }} "cd ~/api-node-prod/ && git checkout main && git pull origin main && pnpm install --frozen-lockfile && pnpm build && pnpm prisma migrate deploy --schema src/bootstrap/database/schemas && pm2 restart api-node-prod  && exit"
+  deploy_stage:
+    if: github.ref == 'refs/heads/stage'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+      - name: Deploy to Stage
+        run: ssh deploy@${{ secrets.SSH_HOST }} "cd ~/api-node-stage/ && git checkout stage && git pull origin stage && pnpm install --frozen-lockfile && pnpm build && pnpm prisma migrate deploy --schema src/bootstrap/database/schemas  && pm2 restart api-node-stage && exit"

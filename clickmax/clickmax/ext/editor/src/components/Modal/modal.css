@@ -1,0 +1,62 @@
+.cm-modal {
+  width: 440px;
+
+  background-color: #FFFFFF;
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.modal-title {
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 700;
+  color: #363940;
+
+  font-family: 'Manrope', sans-serif
+}
+
+.modal-description {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: #7A8696;
+
+  font-family: 'Manrope', sans-serif
+}
+
+.modal-buttons-wrapper {  
+  display: flex;
+  justify-content: end;
+
+  gap: 8px
+}
+
+.modal-buttons-wrapper button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  cursor: pointer;
+  
+  padding: 10px 15px;
+  border-radius: 4px;
+
+  letter-spacing: normal;
+  font-family: 'Manrope', sans-serif;
+  font-weight: bold;
+  font-size: 14px;
+  color: #fff;
+}
+
+.modal-buttons-wrapper .modal-cancel-button {
+  padding: 10px 15px;
+  margin-left: 128px;
+  border: 1px solid #B7C2D2;
+
+  background-color: #fff;
+  color: #363940;
+}
+
+.disabledButton{
+  opacity: 0.5;
+}

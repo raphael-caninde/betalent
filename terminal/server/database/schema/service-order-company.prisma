@@ -1,0 +1,13 @@
+model ServiceOrderCompanyTable {
+  id             String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @default(now()) @updatedAt @map("updated_at")
+  
+  serviceOrderId String            @map("service_order_id") @db.Uuid
+  ServiceOrder   ServiceOrderTable @relation(fields: [serviceOrderId], references: [id])
+
+  companyId      String            @map("company_id") @db.Uuid
+  Company        CompanyTable      @relation(fields: [companyId], references: [id])
+
+  @@map("service_order_companies")
+}

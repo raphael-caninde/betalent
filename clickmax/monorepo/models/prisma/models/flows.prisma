@@ -1,0 +1,130 @@
+model Flows {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// Nome do fluxo
+  name     String       @db.VarChar(255)
+  /// Tipo do fluxo
+  mode     FlowsMode    @default(draft)
+  /// @kyselyType(KyselyTypes.FlowsModeMeta) Metadados do modo do fluxo
+  modeMeta Json?        @map("mode_meta")
+  /// Categoria do fluxo
+  category FlowCategory @default(outro)
+
+  /// (FlowsMode#template) Url de ícone do fluxo
+  icon     String? @db.VarChar
+  /// (FlowsMode#template) Objetivo do fluxo
+  goal     String? @db.VarChar
+  /// (FlowsMode#template) Casos de uso do fluxo
+  useCases String? @map("use_cases") @db.VarChar
+
+  /// Id de compartilhamento deste fluxo (NULL caso não seja compartilhado)
+  shareId     String? @unique @map("share_id") @db.VarChar(8)
+  /// Se esse fluxo deve ser des-compartilhado depois do primeiro uso
+  shareSingle Boolean @default(false) @map("share_single")
+  /// Quantidade de vezes que este fluxo foi compartilhado
+  shareCount  Int     @default(0) @map("share_count")
+
+  /// Caso este fluxo tenha sido agendado para uma data, este é o id do job responsável
+  scheduledJobId String? @map("scheduled_job_id") @db.Uuid
+  /// Id do projeto deste fluxo   (Outro banco de dados)
+  projectId      String  @map("project_id") @db.Uuid
+  /// Id do dono deste fluxo      (Outro banco de dados)
+  ownerId        String  @map("owner_id") @db.Uuid
+
+  /// Caso esse flow foi importado, esse é o campo do flow pai
+  importedId String? @map("imported_id") @db.Uuid
+  imported   Flows?  @relation(name: "imported", fields: [importedId], references: [id])
+
+  /// Step inicial deste fluxo (Sempre será um trigger)
+  startStepId String?    @unique @map("start_step_id") @db.Uuid
+  startStep   FlowsStep? @relation(fields: [startStepId], references: [id], name: "start_step", onDelete: Restrict, onUpdate: Cascade)
+
+  instances FlowInstances[]
+  steps     FlowsStep[]
+  shares    Flows[]         @relation(name: "imported")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  @@index([ownerId, projectId])
+  @@index([shareId], type: Hash)
+  @@index([startStepId], type: Hash)
+  @@schema("flows")
+}
+
+model FlowsStep {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// Nome da step
+  type         StepType
+  /// Todas as keys do FlowInstance.state que precisam estar presentes até agora.
+  dependencies String[] @default([])
+  /// Configuração do frontend para esta step
+  input        Json?
+  /// @kyselyType(KyselyTypes.FlowsStepMeta) Dados de metadata que são usados no frontend. Apenas salvamos estes valores
+  meta         Json?
+
+  /// (StepType#action) Nome do action caso type seja action
+  action String? @db.VarChar(36)
+
+  // Estes campos abaixo apenas existem para facilitar nas queries
+  /// (StepType#trigger) vento que este trigger escuta
+  triggerEvent      String? @map("trigger_event") @db.VarChar(36)
+  ///@kyselyType(any) (StepType#trigger) Todos os campos que o trigger tem que comparar. Usar @> para comparar com a data do evento
+  triggerEventMatch Json?   @map("trigger_event_match")
+  /// (StepType#trigger) Todos os campos que serão comparados usando https://github.com/onlabsorg/swan-js
+  triggerExtraMatch String? @map("trigger_extra_match")
+
+  /// @kyselyType(KyselyTypes.FlowsStepTarget) Target da step, ou qual será o proximo step a ser executado (Null caso seja a última step ou múltiplos targets)
+  target Json?
+
+  /// Id do fluxo que esta step pertence
+  flowId String @map("flow_id") @db.Uuid
+  flow   Flows  @relation(fields: [flowId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  /// Caso esta step seja um start de flow
+  flowsStart Flows? @relation(name: "start_step")
+
+  instances FlowInstances[]
+
+  @@index([flowId], type: Hash)
+  @@index([triggerEvent], type: Hash)
+  @@index([triggerEventMatch], type: Gin)
+  @@schema("flows")
+}
+
+model FlowInstances {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// Status da instancia em operação, seja ela qual for.
+  status InstanceStatus @default(queued)
+  /// @kyselyType(KyselyTypes.FlowsInstanceState) Estado desta instância. As chaves serão
+  state  Json
+  /// Caso este job tenha falhado, este campo irá conter o erro
+  error  String?        @db.VarChar
+
+  /// Id do job que esta instância está agendada ou enfileirada para execução
+  jobId String? @map("job_id") @db.Uuid
+
+  /// Id do fluxo que esta instância pertence
+  flowId String @map("flow_id") @db.Uuid
+  flow   Flows  @relation(fields: [flowId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  /// Id do dono do fluxo ao qual essa instância pertence      (Outro banco de dados)
+  ownerId String @map("owner_id") @db.Uuid
+
+  /// Step atual dessa instancia, definida no inicio do processamento da step. Ao buscar a próxima, veja por position.target.
+  positionId String    @map("position_id") @db.Uuid
+  position   FlowsStep @relation(fields: [positionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  /// Histórico de steps que foram executados. O último deve ser o valor de positionId
+  history String[] @default([]) @map("history") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([state], type: Gin)
+  @@index([flowId], type: Hash)
+  @@index([ownerId], type: Hash)
+  @@schema("flows")
+}

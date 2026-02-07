@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "areas" ADD COLUMN     "latitude" DECIMAL NOT NULL DEFAULT 0.0,
+ADD COLUMN     "longitude" DECIMAL NOT NULL DEFAULT 0.0;

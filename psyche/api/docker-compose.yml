@@ -1,0 +1,159 @@
+services:
+  caddy:
+    image: caddy:2.9
+    container_name: psyche-caddy
+    restart: always
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ./ops/dev/Caddyfile:/etc/caddy/Caddyfile
+      - ./ops/dev/localhost.pem:/etc/caddy/localhost.pem
+      - ./ops/dev/localhost.key:/etc/caddy/localhost.key
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    networks:
+      network:
+
+  database:
+    image: postgres:17
+    container_name: psyche-database
+    hostname: ${DOCKER_DATABASE_HOST}
+    restart: always
+    environment:
+      - POSTGRES_USER=${DOCKER_DATABASE_USER}
+      - POSTGRES_PASSWORD=${DOCKER_DATABASE_PASSWORD}
+    ports:
+      - 5432:${DOCKER_DATABASE_PORT}
+    volumes:
+      - ./.docker_data/database:/var/lib/postgresql/data
+    healthcheck:
+      test: 
+        - CMD-SHELL
+        - pg_isready -U postgres
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      network:
+
+  redis:
+    image: redis:7.4.1
+    container_name: psyche-redis
+    hostname: ${DOCKER_REDIS_HOST}
+    restart: always
+    ports:
+      - 6379:${DOCKER_REDIS_PORT}
+    volumes:
+      - ./.docker_data/redis:/var/lib/redis/data
+    healthcheck:
+      test: 
+        - CMD
+        - redis-cli
+        - ping
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      network:
+
+  s3:
+    image: adobe/s3mock:3.11.0
+    container_name: psyche-s3
+    hostname: ${DOCKER_S3_HOST}
+    restart: always
+    ports:
+      - 9090:${DOCKER_S3_PORT}
+    volumes:
+      - ./.docker_data/s3:/data
+    environment:
+      - initialBuckets=${DOCKER_S3_USERS_BUCKET}, ${DOCKER_S3_ORGANIZATIONS_BUCKET}
+      - retainFilesOnExit=true
+      - root=/data/
+    networks:
+      network:
+
+  rabbitmq:
+    image: rabbitmq:4.0-management
+    container_name: psyche-rabbitmq
+    hostname: ${DOCKER_RABBITMQ_HOST}
+    restart: always
+    ports:
+      - 5672:${DOCKER_RABBITMQ_PORT}
+      - 15672:15672
+    volumes:
+      - ./.docker_data/rabbitmq/data/:/var/lib/rabbitmq
+      - ./.docker_data/rabbitmq/log/:/var/log/rabbitmq
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 30s
+      timeout: 30s
+      retries: 3
+    networks:
+      network:
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: psyche-qdrant
+    hostname: ${DOCKER_QDRANT_HOST}
+    restart: always
+    ports:
+      - 6333:6333
+      - 6334:6334
+    expose:
+      - 6333
+      - 6334
+      - 6335
+    volumes:
+      - ./.docker_data/qdrant:/qdrant/storage
+    networks:
+      network:
+
+  api:
+    image: psyche-api
+    build:
+      context: .
+      dockerfile: ops/dev/Dockerfile.api
+    container_name: psyche-api
+    hostname: ${DOCKER_API_HOST}
+    restart: always
+    command: pnpm dev
+    ports:
+      - 3000:${DOCKER_API_PORT}
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    develop:
+      watch:
+        - action: rebuild
+          path: package.json
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      network:
+      
+  letta:
+    image: letta/letta:latest
+    pull_policy: always
+    container_name: psyche-letta
+    restart: always
+    ports:
+      - "8283:8283"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - ./.docker_data/letta:/var/lib/postgresql/data
+    networks:
+      network:
+
+networks:
+  network:
+    driver: bridge
+
+volumes:
+  node_modules:

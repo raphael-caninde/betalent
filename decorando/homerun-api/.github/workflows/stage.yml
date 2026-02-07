@@ -1,0 +1,32 @@
+name: Deploy stage
+
+on:
+  push:
+    branches:
+      - "stage"
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Adding Known Hosts
+        run: mkdir -p ~/.ssh && ssh-keyscan -t ecdsa-sha2-nistp256 -H ${{secrets.SSH_HOST}} >> ~/.ssh/known_hosts
+      - name: Build and Deploy
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            NODE_OPTIONS=--max-old-space-size=3000
+            cd ~/homerun-api.stage
+            git pull origin stage
+            yarn install
+            node ace migration:run --force
+            yarn build --ignore-ts-errors
+            cp .env build/
+            cd build/
+            yarn install --production
+            pm2 reload homerun-api-stage
+            exit

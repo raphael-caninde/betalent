@@ -1,0 +1,13 @@
+@use '../variables/medias' as breakpoint;
+
+.cm-summary {
+	width: 100%;
+
+	& iframe {
+		width: 100%;
+	}
+}
+
+.cm-summary-info {
+	width: 100%;
+}

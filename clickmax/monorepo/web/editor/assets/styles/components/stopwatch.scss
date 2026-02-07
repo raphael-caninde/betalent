@@ -1,0 +1,39 @@
+@use '../variables/medias' as breakpoint;
+
+.cm-stopwatch {
+	display: flex;
+	gap: 24px;
+	flex-wrap: wrap;
+	max-width: max-content;
+
+	.cm-stopwatch-separator {
+		display: none;
+		font-size: 48px;
+		font-weight: 700;
+	}
+
+	.cm-stopwatch-value {
+		font-size: 48px;
+		text-align: center;
+		margin: 0;
+		margin-bottom: 24px;
+	}
+
+	.cm-stopwatch-label {
+		font-size: 32px;
+		text-align: center;
+		margin: 0;
+	}
+
+	[data-unit] {
+		display: none;
+	}
+
+	&[data-show-separators='true'] .cm-stopwatch-separator {
+		display: block;
+	}
+
+	@media screen and (max-width: breakpoint.$tablet) {
+		justify-content: center;
+	}
+}

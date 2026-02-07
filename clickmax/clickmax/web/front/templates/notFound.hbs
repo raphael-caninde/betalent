@@ -1,0 +1,156 @@
+<html lang='pt-br'>
+
+  <head>
+    <meta charset='UTF-8' />
+    <meta http-equiv='X-UA-Compatible' content='IE=edge' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <link
+      href='https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'
+      rel='stylesheet'
+    />
+    <title>Página em desenvolvimento</title>
+    <style>
+      body { font-family: 'Manrope', sans-serif; } .container { width: 100vw;
+      max-width: 100%; height: 100vh; padding: 56px 0 56px; background-color: #F4F5F5; display: flex;
+      flex-direction: column; align-items: center; justify-content:
+      space-between; box-sizing: border-box; margin: 0; } .container .logo {
+      width: 96px; height: 24px; } .container .content { width: 100%; display:
+      flex; justify-content: center; flex-direction: column; align-items:
+      center; text-align: center; } .container .title { font-size: 32px;
+      font-weight: bold; line-height: normal; color: #1F2123; } .container .subtitle { color: #7A8696; font-size: 16px;
+      font-weight: 500; } .container .footer { font-size: 12px; font-weight:
+      normal; color: #363940; } .main-container { width: 100%; max-width: 621px;
+      display: flex; flex-wrap: wrap; justify-content: center;} .content-container { border: 1px solid #FFFFFFB8; position: relative;
+      width: 100%; text-align: center; display: flex; flex-direction: column; gap: 40px; align-items: center; background-color: #FFFFFF3D;
+      margin-top: 138px; padding: 40px 0 40px; border-radius: 24px; max-width: 621px;} .content-text { width: 100%; text-align: center; display: flex;
+      flex-direction: column; gap: 16px; align-items: center; } .main-text { font-size: 40px;
+      font-weight: bold; color: #1F2123; margin: 0;} .sub-text {
+      font-size: 14px; font-weight: 400; color: #697077; max-width: 685px; margin: 0;
+      } .link-container { width: 100%; display: flex;
+      justify-content: center; align-items: center; flex-direction: column; gap:
+      32px;  text-decoration: none;} .link-item { display:
+      flex; align-items: center; justify-content: center; gap: 2px;
+      text-decoration: none} .link-text { font-size: 0.875rem; font-weight: 600;
+      color: #1F2123; text-decoration: none;display: flex; align-items: center;
+      gap: 8px;} .ilustration { width: 280px; height: 253px;}
+
+      @media (max-width: 720px) {
+        main {
+          padding: 0 24px;
+        }
+      .content-container {
+        margin-top: 54px;
+        max-width: 85%;
+      }
+
+      .content-text {
+        max-width: 247px;
+      }
+
+      .main-text {
+        font-size: 24px;
+      }
+
+      .sub-text{
+        font-size: 14px;
+      }
+}
+
+    </style>
+
+    {{#if scriptHead}}
+      {{{scriptHead}}}
+    {{/if}}
+
+    {{#if metaFacebook}}
+      {{{metaFacebook}}}
+    {{/if}}
+
+    {{#if metaGoogleAnalytics}}
+      {{{metaGoogleAnalytics}}}
+    {{/if}}
+
+    {{#if metaGoogleAds}}
+      {{{metaGoogleAds}}}
+    {{/if}}
+
+    {{#if metaPinterest}}
+      {{{metaPinterest}}}
+    {{/if}}
+
+    {{#if metaTaboola}}
+      {{{metaTaboola}}}
+    {{/if}}
+
+    {{#if metaTiktok}}
+      {{{metaTiktok}}}
+    {{/if}}
+
+    {{#if metaTwitter}}
+      {{{metaTwitter}}}
+    {{/if}}
+  </head>
+
+  <body class='container'>
+    <main class='main-container'>
+      <img
+        class='logo'
+        src='https://cdn.clickmax.io/images/Clickmax.png'
+        alt='Logo clickmax'
+      />
+      <div class='content-container'>
+        <img src="https://cdn.clickmax.io/images/Group.png" alt="" class="ilustration">
+        <div class='content-text'>
+          <p class='main-text'>
+            Página em desenvolvimento
+          </p>
+          <p class='sub-text'>
+            Esta página ainda está sendo criada. Talvez estas opções possam ajudar.
+          </p>
+        </div>
+
+        <div class='link-container'>
+          <a href='https://app.clickmax.io' class='link-text'>
+            <svg
+              width='21'
+              height='21'
+              viewBox='0 0 21 21'
+              fill='none'
+              xmlns='http://www.w3.org/2000/svg'
+            >
+              <path
+                d='M7.5 20V12.6C7.5 12.04 7.5 11.7599 7.60899 11.546C7.70487 11.3579 7.85785 11.2049 8.04601 11.109C8.25992 11 8.53995 11 9.1 11H11.9C12.4601 11 12.7401 11 12.954 11.109C13.1422 11.2049 13.2951 11.3579 13.391 11.546C13.5 11.7599 13.5 12.04 13.5 12.6V20M9.5177 1.76403L2.73539 7.03916C2.28202 7.39178 2.05534 7.56809 1.89203 7.78889C1.74737 7.98447 1.6396 8.20481 1.57403 8.43908C1.5 8.70355 1.5 8.99073 1.5 9.56508V16.8C1.5 17.9201 1.5 18.4802 1.71799 18.908C1.90973 19.2843 2.21569 19.5903 2.59202 19.782C3.01984 20 3.57989 20 4.7 20H16.3C17.4201 20 17.9802 20 18.408 19.782C18.7843 19.5903 19.0903 19.2843 19.282 18.908C19.5 18.4802 19.5 17.9201 19.5 16.8V9.56508C19.5 8.99073 19.5 8.70355 19.426 8.43908C19.3604 8.20481 19.2526 7.98447 19.108 7.78889C18.9447 7.56809 18.718 7.39178 18.2646 7.03916L11.4823 1.76403C11.131 1.49078 10.9553 1.35415 10.7613 1.30163C10.5902 1.25529 10.4098 1.25529 10.2387 1.30163C10.0447 1.35415 9.86902 1.49078 9.5177 1.76403Z'
+                stroke='#1F2123'
+                stroke-width='1.5'
+                stroke-linecap='round'
+                stroke-linejoin='round'
+              />
+            </svg>
+
+            Página inicial
+          </a>
+          <a href='https://clickmax.elevio.help/pt-br' class='link-text'>
+            <svg
+              width='23'
+              height='22'
+              viewBox='0 0 23 22'
+              fill='none'
+              xmlns='http://www.w3.org/2000/svg'
+            >
+              <path
+                d='M8.59 8C8.8251 7.33167 9.28915 6.76811 9.89995 6.40913C10.5108 6.05016 11.2289 5.91894 11.9272 6.03871C12.6255 6.15849 13.2588 6.52152 13.7151 7.06353C14.1713 7.60553 14.4211 8.29152 14.42 9C14.42 11 11.42 12 11.42 12M11.5 16H11.51M21.5 11C21.5 16.5228 17.0228 21 11.5 21C5.97715 21 1.5 16.5228 1.5 11C1.5 5.47715 5.97715 1 11.5 1C17.0228 1 21.5 5.47715 21.5 11Z'
+                stroke='#1F2123'
+                stroke-width='1.5'
+                stroke-linecap='round'
+                stroke-linejoin='round'
+              />
+            </svg>
+
+            Preciso de ajuda
+          </a>
+        </div>
+      </div>
+    </main>
+  </body>
+
+</html>

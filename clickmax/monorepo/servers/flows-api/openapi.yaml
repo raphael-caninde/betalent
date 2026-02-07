@@ -1,0 +1,4785 @@
+openapi: 3.1.0
+info:
+  version: 1.0.0
+  title: Flows Clickmax API
+  description: Internal API documentation for Flows API
+  termsOfService: https://clickmax.io/termos-de-uso
+  license:
+    name: Proprietary
+    url: https://clickmax.io
+components:
+  schemas:
+    ActionAction:
+      anyOf:
+        - type: object
+          properties:
+            action:
+              type: string
+              enum:
+                - addContactToList
+          required:
+            - action
+        - type: object
+          properties:
+            action:
+              type: string
+              enum:
+                - removeContactFromList
+          required:
+            - action
+        - type: object
+          properties:
+            action:
+              type: string
+              enum:
+                - addTag
+          required:
+            - action
+        - type: object
+          properties:
+            action:
+              type: string
+              enum:
+                - removeTag
+          required:
+            - action
+        - type: object
+          properties:
+            action:
+              type: string
+              enum:
+                - debug
+          required:
+            - action
+    ActionStep:
+      anyOf:
+        - $ref: "#/components/schemas/AddContactToListActionStep"
+        - $ref: "#/components/schemas/RemoveContactFromListActionStep"
+        - $ref: "#/components/schemas/AddTagActionStep"
+        - $ref: "#/components/schemas/RemoveTagActionStep"
+        - $ref: "#/components/schemas/DebugActionStep"
+    ActionType:
+      anyOf:
+        - type: string
+          enum:
+            - addContactToList
+        - type: string
+          enum:
+            - removeContactFromList
+        - type: string
+          enum:
+            - addTag
+        - type: string
+          enum:
+            - removeTag
+        - type: string
+          enum:
+            - debug
+    AddContactToListActionInput:
+      type: object
+      properties:
+        listId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - listId
+    AddContactToListActionStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - action
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        action:
+          type: string
+          enum:
+            - addContactToList
+        input:
+          $ref: "#/components/schemas/AddContactToListActionInput"
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - action
+        - input
+    AddTagActionInput:
+      type: object
+      properties:
+        tagId:
+          anyOf:
+            - type: array
+              items:
+                format: uuid
+                minLength: 36
+                maxLength: 36
+                type: string
+            - format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+      required:
+        - tagId
+    AddTagActionStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - action
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        action:
+          type: string
+          enum:
+            - addTag
+        input:
+          $ref: "#/components/schemas/AddTagActionInput"
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - action
+        - input
+    CollectStepInput:
+      type: object
+      properties:
+        field:
+          $ref: "#/components/schemas/UpdateField"
+        customFieldName:
+          type: string
+      required:
+        - field
+    CollectStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - collect
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          $ref: "#/components/schemas/CollectStepInput"
+        target:
+          type: object
+          properties:
+            "true":
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            "false":
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+      required:
+        - id
+        - type
+        - input
+    ConditionalInputStep:
+      type: object
+      properties:
+        mode:
+          $ref: "#/components/schemas/ConditionalMode"
+        statements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Conditional"
+      required:
+        - mode
+        - statements
+    ConditionalMode:
+      anyOf:
+        - type: string
+          enum:
+            - AND
+        - type: string
+          enum:
+            - OR
+    ConditionalStepSchema:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - conditional
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          $ref: "#/components/schemas/ConditionalInputStep"
+        target:
+          type: object
+          properties:
+            "true":
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            "false":
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+      required:
+        - id
+        - type
+        - input
+    DebugActionStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - action
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        action:
+          type: string
+          enum:
+            - debug
+        input: {}
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - action
+    DebugStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - debug
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input: {}
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+    DelayStepInput:
+      type: object
+      properties:
+        when:
+          anyOf:
+            - format: date-time
+              type: string
+            - minimum: 0
+              type: number
+      required:
+        - when
+    DelayStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - delay
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          $ref: "#/components/schemas/DelayStepInput"
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+    InvokeStepInput:
+      type: object
+      properties:
+        flowId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        origin:
+          type: string
+        data: {}
+      required:
+        - flowId
+        - origin
+    InvokeStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - invoke
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          $ref: "#/components/schemas/InvokeStepInput"
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+    StepMeta:
+      type: object
+      properties:
+        position:
+          type: object
+          properties:
+            x:
+              type: number
+            y:
+              type: number
+          required:
+            - x
+            - y
+        data: {}
+        hide:
+          type: boolean
+    RemoveContactFromListActionStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - action
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        action:
+          type: string
+          enum:
+            - removeContactFromList
+        input:
+          $ref: "#/components/schemas/RemoveContactToListActionInput"
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - action
+        - input
+    RemoveContactToListActionInput:
+      type: object
+      properties:
+        listId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - listId
+    RemoveTagActionInput:
+      type: object
+      properties:
+        tagId:
+          anyOf:
+            - type: array
+              items:
+                format: uuid
+                minLength: 36
+                maxLength: 36
+                type: string
+            - format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+      required:
+        - tagId
+    RemoveTagActionStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - action
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        action:
+          type: string
+          enum:
+            - removeTag
+        input:
+          $ref: "#/components/schemas/RemoveTagActionInput"
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - action
+        - input
+    SendEmailMessageStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - send_message
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - email
+            emailSenderSignatureId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            message:
+              type: object
+              properties:
+                type:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - html
+                    - type: string
+                      enum:
+                        - text
+                subject:
+                  type: string
+                content:
+                  type: string
+              required:
+                - type
+                - subject
+                - content
+            target:
+              $ref: "#/components/schemas/SendMessageTargets"
+          required:
+            - type
+            - emailSenderSignatureId
+            - message
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+    SendMessageButton:
+      type: object
+      properties:
+        id:
+          minLength: 16
+          maxLength: 16
+          type: string
+        label:
+          type: string
+        browserUrl:
+          type: string
+      required:
+        - id
+        - label
+    SendMessageStep:
+      anyOf:
+        - $ref: "#/components/schemas/SendTelegramMessageStep"
+        - $ref: "#/components/schemas/SendWhatsAppMessageStep"
+        - $ref: "#/components/schemas/SendEmailMessageStep"
+    SendMessageTargets:
+      type: object
+      properties:
+        timeoutId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        collectId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        messageId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+    SendTelegramMessageStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - send_message
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - telegram
+            telegramBotId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            message:
+              type: object
+              properties:
+                type:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - text
+                    - type: string
+                      enum:
+                        - image
+                    - type: string
+                      enum:
+                        - video
+                    - type: string
+                      enum:
+                        - audio
+                    - type: string
+                      enum:
+                        - file
+                content:
+                  type: string
+                fileExtension:
+                  type: string
+              required:
+                - type
+                - content
+            callback:
+              type: boolean
+            target:
+              $ref: "#/components/schemas/SendMessageTargets"
+          required:
+            - type
+            - telegramBotId
+            - message
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+    SendWhatsAppMessageStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - send_message
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - whatsapp
+            whatsappInstanceAllocationId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            message:
+              type: object
+              properties:
+                type:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - text
+                    - type: string
+                      enum:
+                        - image
+                    - type: string
+                      enum:
+                        - video
+                    - type: string
+                      enum:
+                        - audio
+                    - type: string
+                      enum:
+                        - file
+                    - type: string
+                      enum:
+                        - button
+                content:
+                  type: string
+                fileExtension:
+                  type: string
+                buttons:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/SendMessageButton"
+              required:
+                - type
+                - content
+            callback:
+              type: boolean
+            target:
+              $ref: "#/components/schemas/SendMessageTargets"
+          required:
+            - type
+            - message
+        target:
+          anyOf:
+            - format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            - type: object
+              additionalProperties:
+                format: uuid
+                minLength: 36
+                maxLength: 36
+                type: string
+      required:
+        - id
+        - type
+        - input
+    SequenceStepInput:
+      type: object
+      properties:
+        stepIds:
+          type: array
+          items:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+      required:
+        - stepIds
+    SequenceStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - sequence
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          $ref: "#/components/schemas/SequenceStepInput"
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+    Step:
+      anyOf:
+        - $ref: "#/components/schemas/ActionStep"
+        - $ref: "#/components/schemas/CollectStep"
+        - $ref: "#/components/schemas/ConditionalStepSchema"
+        - $ref: "#/components/schemas/DebugStep"
+        - $ref: "#/components/schemas/DelayStep"
+        - $ref: "#/components/schemas/InvokeStep"
+        - $ref: "#/components/schemas/SendMessageStep"
+        - $ref: "#/components/schemas/SequenceStep"
+        - $ref: "#/components/schemas/TimeoutStep"
+        - $ref: "#/components/schemas/TriggerStep"
+    TimeoutStepInput:
+      type: object
+      properties:
+        when:
+          anyOf:
+            - format: date-time
+              type: string
+            - minimum: 0
+              type: number
+      required:
+        - when
+    TimeoutStep:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - timeout
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          $ref: "#/components/schemas/TimeoutStepInput"
+        target:
+          type: object
+          properties:
+            "true":
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            "false":
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+      required:
+        - id
+        - type
+        - input
+    TriggerStep:
+      anyOf:
+        - $ref: "#/components/schemas/TriggerStepBroadcast"
+        - $ref: "#/components/schemas/TriggerStepChannel"
+        - $ref: "#/components/schemas/TriggerStepEvent"
+    UpdateField:
+      anyOf:
+        - type: string
+          enum:
+            - email
+        - type: string
+          enum:
+            - telephone
+        - type: string
+          enum:
+            - name
+        - type: string
+          enum:
+            - custom
+    TriggerBroadcast:
+      anyOf:
+        - $ref: "#/components/schemas/TriggerManual"
+        - $ref: "#/components/schemas/TriggerScheduled"
+    TriggerChannelTelegram:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - telegram
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - hermes.telegram.chat.start.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            telegramBotId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerChannelWhatsapp:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - whatsapp
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - hermes.whatsapp.chat.start.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            instanceAllocationId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerManual:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - manual
+        listId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - type
+        - listId
+    TriggerScheduled:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - scheduled
+        listId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        date:
+          format: date-time
+          type: string
+      required:
+        - type
+        - listId
+        - date
+    TriggerStepBroadcast:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          $ref: "#/components/schemas/TriggerBroadcast"
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+    TriggerStepChannel:
+      anyOf:
+        - $ref: "#/components/schemas/TriggerChannelTelegram"
+        - $ref: "#/components/schemas/TriggerChannelWhatsapp"
+    TriggerStepEvent:
+      anyOf:
+        - $ref: "#/components/schemas/TriggerEventLeadCreate"
+        - $ref: "#/components/schemas/TriggerEventLeadCreated2"
+        - $ref: "#/components/schemas/TriggerEventTagApplied"
+        - $ref: "#/components/schemas/TriggerEventTagRemoved"
+        - $ref: "#/components/schemas/TriggerEventAttemptPayment"
+        - $ref: "#/components/schemas/TriggerEventCardRefused"
+        - $ref: "#/components/schemas/TriggerEventCartAbandonment"
+        - $ref: "#/components/schemas/TriggerEventCheckoutBoletoGenerated"
+        - $ref: "#/components/schemas/TriggerEventCheckoutChargebackRequested"
+        - $ref: "#/components/schemas/TriggerEventCheckoutPageAccess"
+        - $ref: "#/components/schemas/TriggerEventCheckoutPixGenerated"
+        - $ref: "#/components/schemas/TriggerEventCheckoutRefundRequested"
+        - $ref: "#/components/schemas/TriggerEventCheckoutSubscriptionCanceled"
+        - $ref: "#/components/schemas/TriggerEventCheckoutSubscriptionCardChanged"
+        - $ref: "#/components/schemas/TriggerEventCheckoutSubscriptionCreated"
+        - $ref: "#/components/schemas/TriggerEventCheckoutTransactionCreated"
+        - $ref: "#/components/schemas/TriggerEventCheckoutTransactionPaid"
+        - $ref: "#/components/schemas/TriggerEventOverdueBoleto"
+        - $ref: "#/components/schemas/TriggerEventPixExpired"
+        - $ref: "#/components/schemas/TriggerEventTrialExpired"
+        - $ref: "#/components/schemas/TriggerEventLeadBirthday"
+    BelongsToListConditionalStep:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - belongsToList
+        listId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - type
+        - listId
+    Conditional:
+      anyOf:
+        - $ref: "#/components/schemas/TagAppliedConditionalStep"
+        - $ref: "#/components/schemas/BelongsToListConditionalStep"
+        - $ref: "#/components/schemas/MatchLeadAttributeConditionalStep"
+        - $ref: "#/components/schemas/MatchOfferConditionalStep"
+        - $ref: "#/components/schemas/MatchReplyConditionalStep"
+        - $ref: "#/components/schemas/MatchStateVariableConditionalStep"
+        - $ref: "#/components/schemas/PageVisitedConditionalStep"
+    MatchLeadAttributeConditionalStep:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - matchLeadAttribute
+        name:
+          type: string
+        value: {}
+      required:
+        - type
+        - name
+        - value
+    MatchOfferConditionalStep:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - matchOffer
+        productId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        productName:
+          type: string
+      required:
+        - type
+        - productId
+        - productName
+    MatchReplyConditionalStep:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - matchReply
+        responseId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        responseValue:
+          type: string
+      required:
+        - type
+        - responseId
+        - responseValue
+    MatchStateVariableConditionalStep:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - matchStateVariable
+        name:
+          type: string
+        value: {}
+      required:
+        - type
+        - name
+        - value
+    PageVisitedConditionalStep:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - pageVisited
+        pageId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - type
+        - pageId
+    TagAppliedConditionalStep:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - tagApplied
+        tagId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - type
+        - tagId
+    TriggerEventLeadCreate:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - crm.lead.captured.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            pageId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventLeadCreated2:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - crm.lead.created.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            pageId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventTagApplied:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - crm.tag.lead.apply.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            tagId:
+              anyOf:
+                - type: array
+                  items:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                - format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventTagRemoved:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - crm.tag.lead.remove.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            tagId:
+              anyOf:
+                - type: array
+                  items:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                - format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventAttemptPayment:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - checkout.attempt.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCardRefused:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - card.refused.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCartAbandonment:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - cart.abandonment.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCheckoutBoletoGenerated:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - checkout.boleto.generated.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCheckoutChargebackRequested:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - checkout.chargeback.requested.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCheckoutPageAccess:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - checkout.page.access.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCheckoutPixGenerated:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - checkout.pix.generated.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCheckoutRefundRequested:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - checkout.refund.requested.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCheckoutSubscriptionCanceled:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - checkout.subscription.canceled.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCheckoutSubscriptionCardChanged:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - checkout.subscription.card.changed.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCheckoutSubscriptionCreated:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - checkout.subscription.created.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCheckoutTransactionCreated:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - checkout.transaction.created.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            type:
+              anyOf:
+                - type: string
+                  enum:
+                    - pix
+                - type: string
+                  enum:
+                    - boleto
+                - type: string
+                  enum:
+                    - credit
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventCheckoutTransactionPaid:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - checkout.transaction.paid.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            type:
+              anyOf:
+                - type: string
+                  enum:
+                    - pix
+                - type: string
+                  enum:
+                    - boleto
+                - type: string
+                  enum:
+                    - credit
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventOverdueBoleto:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - overdue.boleto.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventPixExpired:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - pix.expired.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            buyerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            transactionId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventTrialExpired:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - trial.expired.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            offerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            ownerId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            projectId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            leadId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+            transactionId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    TriggerEventLeadBirthday:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        type:
+          type: string
+          enum:
+            - trigger
+        meta:
+          $ref: "#/components/schemas/StepMeta"
+        input:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - event
+          required:
+            - type
+        triggerEvent:
+          type: string
+          enum:
+            - crm.lead.birthday.reminder.v1
+        triggerEventMatch:
+          type: object
+          properties:
+            leadId:
+              format: uuid
+              minLength: 36
+              maxLength: 36
+              type: string
+        target:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+      required:
+        - id
+        - type
+        - input
+        - triggerEvent
+        - triggerEventMatch
+    FlowsWithStepsSchema:
+      type: object
+      properties:
+        id:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        name:
+          maxLength: 255
+          type: string
+        mode:
+          anyOf:
+            - type: string
+              enum:
+                - template
+            - type: string
+              enum:
+                - draft
+            - type: string
+              enum:
+                - scheduled
+            - type: string
+              enum:
+                - active
+            - type: string
+              enum:
+                - closed
+            - type: string
+              enum:
+                - archived
+        modeMeta:
+          type: object
+          properties:
+            locked:
+              type: boolean
+            lostChat:
+              type: string
+            invalidIds:
+              type: array
+              items:
+                type: string
+          required:
+            - locked
+        category:
+          anyOf:
+            - type: string
+              enum:
+                - atendimento
+            - type: string
+              enum:
+                - vendas
+            - type: string
+              enum:
+                - suporte
+            - type: string
+              enum:
+                - marketing
+            - type: string
+              enum:
+                - cobranca
+            - type: string
+              enum:
+                - onboarding
+            - type: string
+              enum:
+                - retencao
+            - type: string
+              enum:
+                - pesquisa
+            - type: string
+              enum:
+                - agendamento
+            - type: string
+              enum:
+                - qualificacao
+            - type: string
+              enum:
+                - feedback
+            - type: string
+              enum:
+                - notificacao
+            - type: string
+              enum:
+                - integracao
+            - type: string
+              enum:
+                - teste
+            - type: string
+              enum:
+                - outro
+        shareId:
+          maxLength: 8
+          type: string
+        shareSingle:
+          default: false
+          type: boolean
+        shareCount:
+          default: 0
+          type: number
+        icon:
+          type: string
+        goal:
+          type: string
+        useCases:
+          type: string
+        projectId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        ownerId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        importedId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        scheduledJobId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        startStepId:
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/Step"
+      required:
+        - id
+        - name
+        - mode
+        - category
+        - shareSingle
+        - shareCount
+        - projectId
+        - ownerId
+        - createdAt
+        - updatedAt
+        - steps
+    ImportSharedFlowsResponseSchema:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          name:
+            type: string
+        required:
+          - id
+          - name
+paths:
+  /flows/{flowId}:
+    get:
+      operationId: getFlowById
+      tags:
+        - Flows
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlowsWithStepsSchema"
+    delete:
+      operationId: deleteFlow
+      tags:
+        - Flows
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /flows:
+    get:
+      operationId: listFlows
+      tags:
+        - Flows
+      parameters:
+        - schema:
+            minimum: 1
+            default: 1
+            type: number
+          in: query
+          name: page
+          required: true
+        - schema:
+            minimum: 1
+            maximum: 2000
+            default: 10
+            type: number
+          in: query
+          name: perPage
+          required: true
+        - schema:
+            default:
+              - active
+              - draft
+              - scheduled
+              - closed
+              - archived
+            type: array
+            items:
+              anyOf:
+                - type: string
+                  enum:
+                    - template
+                - type: string
+                  enum:
+                    - draft
+                - type: string
+                  enum:
+                    - scheduled
+                - type: string
+                  enum:
+                    - active
+                - type: string
+                  enum:
+                    - closed
+                - type: string
+                  enum:
+                    - archived
+          in: query
+          name: modes
+          required: true
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - atendimento
+              - type: string
+                enum:
+                  - vendas
+              - type: string
+                enum:
+                  - suporte
+              - type: string
+                enum:
+                  - marketing
+              - type: string
+                enum:
+                  - cobranca
+              - type: string
+                enum:
+                  - onboarding
+              - type: string
+                enum:
+                  - retencao
+              - type: string
+                enum:
+                  - pesquisa
+              - type: string
+                enum:
+                  - agendamento
+              - type: string
+                enum:
+                  - qualificacao
+              - type: string
+                enum:
+                  - feedback
+              - type: string
+                enum:
+                  - notificacao
+              - type: string
+                enum:
+                  - integracao
+              - type: string
+                enum:
+                  - teste
+              - type: string
+                enum:
+                  - outro
+          in: query
+          name: category
+          required: false
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: projectId
+          required: false
+        - schema:
+            type: string
+          in: query
+          name: name
+          required: false
+        - schema:
+            default: createdAt
+            anyOf:
+              - type: string
+                enum:
+                  - id
+              - type: string
+                enum:
+                  - name
+              - type: string
+                enum:
+                  - mode
+              - type: string
+                enum:
+                  - modeMeta
+              - type: string
+                enum:
+                  - category
+              - type: string
+                enum:
+                  - shareId
+              - type: string
+                enum:
+                  - shareSingle
+              - type: string
+                enum:
+                  - shareCount
+              - type: string
+                enum:
+                  - icon
+              - type: string
+                enum:
+                  - goal
+              - type: string
+                enum:
+                  - useCases
+              - type: string
+                enum:
+                  - projectId
+              - type: string
+                enum:
+                  - ownerId
+              - type: string
+                enum:
+                  - importedId
+              - type: string
+                enum:
+                  - scheduledJobId
+              - type: string
+                enum:
+                  - startStepId
+              - type: string
+                enum:
+                  - createdAt
+              - type: string
+                enum:
+                  - updatedAt
+              - type: string
+                enum:
+                  - contactsCount
+              - type: string
+                enum:
+                  - instancesCount
+          in: query
+          name: orderBy
+          required: true
+        - schema:
+            default: desc
+            anyOf:
+              - type: string
+                enum:
+                  - asc
+              - type: string
+                enum:
+                  - desc
+          in: query
+          name: orderByMode
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          maxLength: 255
+                          type: string
+                        mode:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - template
+                            - type: string
+                              enum:
+                                - draft
+                            - type: string
+                              enum:
+                                - scheduled
+                            - type: string
+                              enum:
+                                - active
+                            - type: string
+                              enum:
+                                - closed
+                            - type: string
+                              enum:
+                                - archived
+                        modeMeta:
+                          type: object
+                          properties:
+                            locked:
+                              type: boolean
+                            lostChat:
+                              type: string
+                            invalidIds:
+                              type: array
+                              items:
+                                type: string
+                          required:
+                            - locked
+                        category:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - atendimento
+                            - type: string
+                              enum:
+                                - vendas
+                            - type: string
+                              enum:
+                                - suporte
+                            - type: string
+                              enum:
+                                - marketing
+                            - type: string
+                              enum:
+                                - cobranca
+                            - type: string
+                              enum:
+                                - onboarding
+                            - type: string
+                              enum:
+                                - retencao
+                            - type: string
+                              enum:
+                                - pesquisa
+                            - type: string
+                              enum:
+                                - agendamento
+                            - type: string
+                              enum:
+                                - qualificacao
+                            - type: string
+                              enum:
+                                - feedback
+                            - type: string
+                              enum:
+                                - notificacao
+                            - type: string
+                              enum:
+                                - integracao
+                            - type: string
+                              enum:
+                                - teste
+                            - type: string
+                              enum:
+                                - outro
+                        shareId:
+                          maxLength: 8
+                          type: string
+                        shareSingle:
+                          default: false
+                          type: boolean
+                        shareCount:
+                          default: 0
+                          type: number
+                        icon:
+                          type: string
+                        goal:
+                          type: string
+                        useCases:
+                          type: string
+                        projectId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        ownerId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        importedId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        scheduledJobId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        startStepId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        createdAt:
+                          format: date-time
+                          type: string
+                        updatedAt:
+                          format: date-time
+                          type: string
+                        startStep:
+                          anyOf:
+                            - $ref: "#/components/schemas/Step"
+                            - type: "null"
+                        instancesCount:
+                          anyOf:
+                            - type: number
+                            - type: string
+                            - type: "null"
+                        contactsCount:
+                          anyOf:
+                            - type: number
+                            - type: string
+                            - type: "null"
+                      required:
+                        - id
+                        - name
+                        - mode
+                        - category
+                        - shareSingle
+                        - shareCount
+                        - projectId
+                        - ownerId
+                        - createdAt
+                        - updatedAt
+                        - startStep
+                        - instancesCount
+                        - contactsCount
+                  meta:
+                    type: object
+                    properties:
+                      countItens:
+                        type: number
+                      countPages:
+                        type: number
+                      perPage:
+                        type: number
+                    required:
+                      - countItens
+                      - countPages
+                      - perPage
+                required:
+                  - data
+                  - meta
+    post:
+      operationId: createFlow
+      tags:
+        - Flows
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - atendimento
+                    - type: string
+                      enum:
+                        - vendas
+                    - type: string
+                      enum:
+                        - suporte
+                    - type: string
+                      enum:
+                        - marketing
+                    - type: string
+                      enum:
+                        - cobranca
+                    - type: string
+                      enum:
+                        - onboarding
+                    - type: string
+                      enum:
+                        - retencao
+                    - type: string
+                      enum:
+                        - pesquisa
+                    - type: string
+                      enum:
+                        - agendamento
+                    - type: string
+                      enum:
+                        - qualificacao
+                    - type: string
+                      enum:
+                        - feedback
+                    - type: string
+                      enum:
+                        - notificacao
+                    - type: string
+                      enum:
+                        - integracao
+                    - type: string
+                      enum:
+                        - teste
+                    - type: string
+                      enum:
+                        - outro
+                icon:
+                  type: string
+                goal:
+                  type: string
+                useCases:
+                  type: string
+                name:
+                  maxLength: 255
+                  type: string
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - name
+                - projectId
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlowsWithStepsSchema"
+  /flows-from-template-account:
+    get:
+      operationId: listFlowsFromMainTemplateAccount
+      tags:
+        - Flows
+      parameters:
+        - schema:
+            minimum: 1
+            default: 1
+            type: number
+          in: query
+          name: page
+          required: true
+        - schema:
+            minimum: 1
+            maximum: 2000
+            default: 10
+            type: number
+          in: query
+          name: perPage
+          required: true
+        - schema:
+            default:
+              - active
+              - draft
+              - scheduled
+              - closed
+              - archived
+            type: array
+            items:
+              anyOf:
+                - type: string
+                  enum:
+                    - template
+                - type: string
+                  enum:
+                    - draft
+                - type: string
+                  enum:
+                    - scheduled
+                - type: string
+                  enum:
+                    - active
+                - type: string
+                  enum:
+                    - closed
+                - type: string
+                  enum:
+                    - archived
+          in: query
+          name: modes
+          required: true
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - atendimento
+              - type: string
+                enum:
+                  - vendas
+              - type: string
+                enum:
+                  - suporte
+              - type: string
+                enum:
+                  - marketing
+              - type: string
+                enum:
+                  - cobranca
+              - type: string
+                enum:
+                  - onboarding
+              - type: string
+                enum:
+                  - retencao
+              - type: string
+                enum:
+                  - pesquisa
+              - type: string
+                enum:
+                  - agendamento
+              - type: string
+                enum:
+                  - qualificacao
+              - type: string
+                enum:
+                  - feedback
+              - type: string
+                enum:
+                  - notificacao
+              - type: string
+                enum:
+                  - integracao
+              - type: string
+                enum:
+                  - teste
+              - type: string
+                enum:
+                  - outro
+          in: query
+          name: category
+          required: false
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: projectId
+          required: false
+        - schema:
+            type: string
+          in: query
+          name: name
+          required: false
+        - schema:
+            default: createdAt
+            anyOf:
+              - type: string
+                enum:
+                  - id
+              - type: string
+                enum:
+                  - name
+              - type: string
+                enum:
+                  - mode
+              - type: string
+                enum:
+                  - modeMeta
+              - type: string
+                enum:
+                  - category
+              - type: string
+                enum:
+                  - shareId
+              - type: string
+                enum:
+                  - shareSingle
+              - type: string
+                enum:
+                  - shareCount
+              - type: string
+                enum:
+                  - icon
+              - type: string
+                enum:
+                  - goal
+              - type: string
+                enum:
+                  - useCases
+              - type: string
+                enum:
+                  - projectId
+              - type: string
+                enum:
+                  - ownerId
+              - type: string
+                enum:
+                  - importedId
+              - type: string
+                enum:
+                  - scheduledJobId
+              - type: string
+                enum:
+                  - startStepId
+              - type: string
+                enum:
+                  - createdAt
+              - type: string
+                enum:
+                  - updatedAt
+              - type: string
+                enum:
+                  - contactsCount
+              - type: string
+                enum:
+                  - instancesCount
+          in: query
+          name: orderBy
+          required: true
+        - schema:
+            default: desc
+            anyOf:
+              - type: string
+                enum:
+                  - asc
+              - type: string
+                enum:
+                  - desc
+          in: query
+          name: orderByMode
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          maxLength: 255
+                          type: string
+                        mode:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - template
+                            - type: string
+                              enum:
+                                - draft
+                            - type: string
+                              enum:
+                                - scheduled
+                            - type: string
+                              enum:
+                                - active
+                            - type: string
+                              enum:
+                                - closed
+                            - type: string
+                              enum:
+                                - archived
+                        modeMeta:
+                          type: object
+                          properties:
+                            locked:
+                              type: boolean
+                            lostChat:
+                              type: string
+                            invalidIds:
+                              type: array
+                              items:
+                                type: string
+                          required:
+                            - locked
+                        category:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - atendimento
+                            - type: string
+                              enum:
+                                - vendas
+                            - type: string
+                              enum:
+                                - suporte
+                            - type: string
+                              enum:
+                                - marketing
+                            - type: string
+                              enum:
+                                - cobranca
+                            - type: string
+                              enum:
+                                - onboarding
+                            - type: string
+                              enum:
+                                - retencao
+                            - type: string
+                              enum:
+                                - pesquisa
+                            - type: string
+                              enum:
+                                - agendamento
+                            - type: string
+                              enum:
+                                - qualificacao
+                            - type: string
+                              enum:
+                                - feedback
+                            - type: string
+                              enum:
+                                - notificacao
+                            - type: string
+                              enum:
+                                - integracao
+                            - type: string
+                              enum:
+                                - teste
+                            - type: string
+                              enum:
+                                - outro
+                        shareId:
+                          maxLength: 8
+                          type: string
+                        shareSingle:
+                          default: false
+                          type: boolean
+                        shareCount:
+                          default: 0
+                          type: number
+                        icon:
+                          type: string
+                        goal:
+                          type: string
+                        useCases:
+                          type: string
+                        projectId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        ownerId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        importedId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        scheduledJobId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        startStepId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        createdAt:
+                          format: date-time
+                          type: string
+                        updatedAt:
+                          format: date-time
+                          type: string
+                        startStep:
+                          anyOf:
+                            - $ref: "#/components/schemas/Step"
+                            - type: "null"
+                        instancesCount:
+                          anyOf:
+                            - type: number
+                            - type: string
+                            - type: "null"
+                        contactsCount:
+                          anyOf:
+                            - type: number
+                            - type: string
+                            - type: "null"
+                      required:
+                        - id
+                        - name
+                        - mode
+                        - category
+                        - shareSingle
+                        - shareCount
+                        - projectId
+                        - ownerId
+                        - createdAt
+                        - updatedAt
+                        - startStep
+                        - instancesCount
+                        - contactsCount
+                  meta:
+                    type: object
+                    properties:
+                      countItens:
+                        type: number
+                      countPages:
+                        type: number
+                      perPage:
+                        type: number
+                    required:
+                      - countItens
+                      - countPages
+                      - perPage
+                required:
+                  - data
+                  - meta
+  /flows/{flowId}/clone:
+    post:
+      operationId: cloneFlow
+      tags:
+        - Flows
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlowsWithStepsSchema"
+  /flows/{flowId}/sharing/enable:
+    post:
+      operationId: enableFlowSharing
+      tags:
+        - Flows
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                shareSingle:
+                  default: false
+                  type: boolean
+              required:
+                - shareSingle
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+  /flows/{flowId}/sharing/disable:
+    post:
+      operationId: disableFlowSharing
+      tags:
+        - Flows
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /flows/sharing:
+    get:
+      operationId: getSharedFlow
+      tags:
+        - Flows
+      description: Gets a public shared flow
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: flowId
+          required: false
+        - schema:
+            maxLength: 8
+            type: string
+          in: query
+          name: shareId
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  name:
+                    maxLength: 255
+                    type: string
+                  mode:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - template
+                      - type: string
+                        enum:
+                          - draft
+                      - type: string
+                        enum:
+                          - scheduled
+                      - type: string
+                        enum:
+                          - active
+                      - type: string
+                        enum:
+                          - closed
+                      - type: string
+                        enum:
+                          - archived
+                  modeMeta:
+                    type: object
+                    properties:
+                      locked:
+                        type: boolean
+                      lostChat:
+                        type: string
+                      invalidIds:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - locked
+                  category:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - atendimento
+                      - type: string
+                        enum:
+                          - vendas
+                      - type: string
+                        enum:
+                          - suporte
+                      - type: string
+                        enum:
+                          - marketing
+                      - type: string
+                        enum:
+                          - cobranca
+                      - type: string
+                        enum:
+                          - onboarding
+                      - type: string
+                        enum:
+                          - retencao
+                      - type: string
+                        enum:
+                          - pesquisa
+                      - type: string
+                        enum:
+                          - agendamento
+                      - type: string
+                        enum:
+                          - qualificacao
+                      - type: string
+                        enum:
+                          - feedback
+                      - type: string
+                        enum:
+                          - notificacao
+                      - type: string
+                        enum:
+                          - integracao
+                      - type: string
+                        enum:
+                          - teste
+                      - type: string
+                        enum:
+                          - outro
+                  shareId:
+                    maxLength: 8
+                    type: string
+                  shareSingle:
+                    default: false
+                    type: boolean
+                  shareCount:
+                    default: 0
+                    type: number
+                  icon:
+                    type: string
+                  goal:
+                    type: string
+                  useCases:
+                    type: string
+                  projectId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  importedId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  scheduledJobId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  startStepId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                  steps:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Step"
+                  owner:
+                    type: object
+                    properties:
+                      firstName:
+                        type: string
+                      lastName:
+                        type: string
+                      imageUrl:
+                        type: string
+                    required:
+                      - firstName
+                      - lastName
+                  project:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      imageIconUrl:
+                        type: string
+                      imageCoverUrl:
+                        type: string
+                    required:
+                      - name
+                required:
+                  - id
+                  - name
+                  - mode
+                  - category
+                  - shareSingle
+                  - shareCount
+                  - projectId
+                  - ownerId
+                  - createdAt
+                  - updatedAt
+                  - steps
+                  - owner
+                  - project
+  /flows/sharing/import:
+    post:
+      operationId: importSharedFlow
+      tags:
+        - Flows
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - atendimento
+                    - type: string
+                      enum:
+                        - vendas
+                    - type: string
+                      enum:
+                        - suporte
+                    - type: string
+                      enum:
+                        - marketing
+                    - type: string
+                      enum:
+                        - cobranca
+                    - type: string
+                      enum:
+                        - onboarding
+                    - type: string
+                      enum:
+                        - retencao
+                    - type: string
+                      enum:
+                        - pesquisa
+                    - type: string
+                      enum:
+                        - agendamento
+                    - type: string
+                      enum:
+                        - qualificacao
+                    - type: string
+                      enum:
+                        - feedback
+                    - type: string
+                      enum:
+                        - notificacao
+                    - type: string
+                      enum:
+                        - integracao
+                    - type: string
+                      enum:
+                        - teste
+                    - type: string
+                      enum:
+                        - outro
+                icon:
+                  type: string
+                goal:
+                  type: string
+                useCases:
+                  type: string
+                startStepId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                name:
+                  maxLength: 255
+                  type: string
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                stepOverrides:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: {}
+              required:
+                - name
+                - projectId
+                - stepOverrides
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: flowId
+          required: false
+        - schema:
+            maxLength: 8
+            type: string
+          in: query
+          name: shareId
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlowsWithStepsSchema"
+  /flows/sharing/info:
+    get:
+      operationId: loadSharedFlowInformation
+      tags:
+        - Flows
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: flowId
+          required: false
+        - schema:
+            maxLength: 8
+            type: string
+          in: query
+          name: shareId
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportSharedFlowsResponseSchema"
+  /flows/{flowId}/fields:
+    post:
+      operationId: editFlowFields
+      tags:
+        - Flows
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  maxLength: 255
+                  type: string
+                category:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - atendimento
+                    - type: string
+                      enum:
+                        - vendas
+                    - type: string
+                      enum:
+                        - suporte
+                    - type: string
+                      enum:
+                        - marketing
+                    - type: string
+                      enum:
+                        - cobranca
+                    - type: string
+                      enum:
+                        - onboarding
+                    - type: string
+                      enum:
+                        - retencao
+                    - type: string
+                      enum:
+                        - pesquisa
+                    - type: string
+                      enum:
+                        - agendamento
+                    - type: string
+                      enum:
+                        - qualificacao
+                    - type: string
+                      enum:
+                        - feedback
+                    - type: string
+                      enum:
+                        - notificacao
+                    - type: string
+                      enum:
+                        - integracao
+                    - type: string
+                      enum:
+                        - teste
+                    - type: string
+                      enum:
+                        - outro
+                icon:
+                  type: string
+                goal:
+                  type: string
+                useCases:
+                  type: string
+                startStepId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - name
+                - category
+                - projectId
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /flows/{flowId}/template:
+    post:
+      operationId: makeFlowTemplate
+      tags:
+        - Flows
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+  /flows/{flowId}/requirements:
+    get:
+      operationId: getCollectedFlowIds
+      tags:
+        - Flows
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: flowId
+          required: false
+        - schema:
+            maxLength: 8
+            type: string
+          in: query
+          name: shareId
+          required: false
+        - schema:
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - flowId
+                    - type: string
+                      enum:
+                        - listId
+                    - type: string
+                      enum:
+                        - tagId
+                    - type: string
+                      enum:
+                        - productId
+                    - type: string
+                      enum:
+                        - responseId
+                    - type: string
+                      enum:
+                        - pageId
+                    - type: string
+                      enum:
+                        - telegramBotId
+                    - type: string
+                      enum:
+                        - instanceAllocationId
+                    - type: string
+                      enum:
+                        - whatsappInstanceAllocationId
+                    - type: string
+                      enum:
+                        - emailSenderSignatureId
+                    - type: string
+                      enum:
+                        - ownerId
+                    - type: string
+                      enum:
+                        - projectId
+                    - type: string
+                      enum:
+                        - offerId
+                    - type: string
+                      enum:
+                        - funnelId
+  /flows/metrics:
+    get:
+      operationId: getFlowsMetrics
+      tags:
+        - Flows
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  flows:
+                    type: object
+                    properties:
+                      template:
+                        type: number
+                      draft:
+                        type: number
+                      scheduled:
+                        type: number
+                      active:
+                        type: number
+                      closed:
+                        type: number
+                      archived:
+                        type: number
+                    required:
+                      - template
+                      - draft
+                      - scheduled
+                      - active
+                      - closed
+                      - archived
+                  executions:
+                    type: object
+                    properties:
+                      failed:
+                        type: number
+                      queued:
+                        type: number
+                      pending:
+                        type: number
+                      scheduled:
+                        type: number
+                      finished:
+                        type: number
+                      canceled:
+                        type: number
+                    required:
+                      - failed
+                      - queued
+                      - pending
+                      - scheduled
+                      - finished
+                      - canceled
+                  whatsapp:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        instanceId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        allocationId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        phoneNumber:
+                          type: string
+                        instanceCreatedAt:
+                          format: date-time
+                          type: string
+                        allocationCreatedAt:
+                          format: date-time
+                          type: string
+                      required:
+                        - instanceId
+                        - allocationId
+                        - phoneNumber
+                        - instanceCreatedAt
+                        - allocationCreatedAt
+                  domains:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        status:
+                          type: string
+                        origin:
+                          type: string
+                        postmarkDomainId:
+                          type: number
+                        emailSenderSignatures:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                format: uuid
+                                minLength: 36
+                                maxLength: 36
+                                type: string
+                              emailAddress:
+                                format: email
+                                minLength: 5
+                                maxLength: 255
+                                type: string
+                              domain:
+                                type: string
+                              name:
+                                type: string
+                              confirmed:
+                                type: boolean
+                            required:
+                              - id
+                              - emailAddress
+                              - domain
+                              - name
+                              - confirmed
+                      required:
+                        - id
+                        - name
+                        - status
+                        - origin
+                        - emailSenderSignatures
+                required:
+                  - flows
+                  - executions
+                  - whatsapp
+                  - domains
+  /drawers/projects:
+    get:
+      operationId: getProjects
+      tags:
+        - Drawers
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+  /drawers/funnels:
+    get:
+      operationId: getFunnels
+      tags:
+        - Drawers
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: projectId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+  /drawers/pages:
+    get:
+      operationId: getPages
+      tags:
+        - Drawers
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: funnelId
+          required: true
+        - schema:
+            type: string
+          in: query
+          name: type
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    name:
+                      type: string
+                    type:
+                      type: string
+                  required:
+                    - id
+                    - name
+                    - type
+  /engine/flows/{flowId}/activate:
+    post:
+      operationId: activateFlow
+      tags:
+        - Engine
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /engine/flows/{flowId}/edit:
+    post:
+      operationId: editFlow
+      tags:
+        - Flows
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  maxLength: 255
+                  type: string
+                category:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - atendimento
+                    - type: string
+                      enum:
+                        - vendas
+                    - type: string
+                      enum:
+                        - suporte
+                    - type: string
+                      enum:
+                        - marketing
+                    - type: string
+                      enum:
+                        - cobranca
+                    - type: string
+                      enum:
+                        - onboarding
+                    - type: string
+                      enum:
+                        - retencao
+                    - type: string
+                      enum:
+                        - pesquisa
+                    - type: string
+                      enum:
+                        - agendamento
+                    - type: string
+                      enum:
+                        - qualificacao
+                    - type: string
+                      enum:
+                        - feedback
+                    - type: string
+                      enum:
+                        - notificacao
+                    - type: string
+                      enum:
+                        - integracao
+                    - type: string
+                      enum:
+                        - teste
+                    - type: string
+                      enum:
+                        - outro
+                icon:
+                  type: string
+                goal:
+                  type: string
+                useCases:
+                  type: string
+                startStepId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                steps:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/Step"
+              required:
+                - steps
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlowsWithStepsSchema"
+  /engine/flows/{flowId}/close:
+    post:
+      operationId: closeFlow
+      tags:
+        - Engine
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  name:
+                    maxLength: 255
+                    type: string
+                  mode:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - template
+                      - type: string
+                        enum:
+                          - draft
+                      - type: string
+                        enum:
+                          - scheduled
+                      - type: string
+                        enum:
+                          - active
+                      - type: string
+                        enum:
+                          - closed
+                      - type: string
+                        enum:
+                          - archived
+                  modeMeta:
+                    type: object
+                    properties:
+                      locked:
+                        type: boolean
+                      lostChat:
+                        type: string
+                      invalidIds:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - locked
+                  category:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - atendimento
+                      - type: string
+                        enum:
+                          - vendas
+                      - type: string
+                        enum:
+                          - suporte
+                      - type: string
+                        enum:
+                          - marketing
+                      - type: string
+                        enum:
+                          - cobranca
+                      - type: string
+                        enum:
+                          - onboarding
+                      - type: string
+                        enum:
+                          - retencao
+                      - type: string
+                        enum:
+                          - pesquisa
+                      - type: string
+                        enum:
+                          - agendamento
+                      - type: string
+                        enum:
+                          - qualificacao
+                      - type: string
+                        enum:
+                          - feedback
+                      - type: string
+                        enum:
+                          - notificacao
+                      - type: string
+                        enum:
+                          - integracao
+                      - type: string
+                        enum:
+                          - teste
+                      - type: string
+                        enum:
+                          - outro
+                  shareId:
+                    maxLength: 8
+                    type: string
+                  shareSingle:
+                    default: false
+                    type: boolean
+                  shareCount:
+                    default: 0
+                    type: number
+                  icon:
+                    type: string
+                  goal:
+                    type: string
+                  useCases:
+                    type: string
+                  projectId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  importedId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  scheduledJobId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  startStepId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                required:
+                  - id
+                  - name
+                  - mode
+                  - category
+                  - shareSingle
+                  - shareCount
+                  - projectId
+                  - ownerId
+                  - createdAt
+                  - updatedAt
+  /engine/flows/{flowId}/archive:
+    post:
+      operationId: archiveFlow
+      tags:
+        - Engine
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: flowId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  name:
+                    maxLength: 255
+                    type: string
+                  mode:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - template
+                      - type: string
+                        enum:
+                          - draft
+                      - type: string
+                        enum:
+                          - scheduled
+                      - type: string
+                        enum:
+                          - active
+                      - type: string
+                        enum:
+                          - closed
+                      - type: string
+                        enum:
+                          - archived
+                  modeMeta:
+                    type: object
+                    properties:
+                      locked:
+                        type: boolean
+                      lostChat:
+                        type: string
+                      invalidIds:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - locked
+                  category:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - atendimento
+                      - type: string
+                        enum:
+                          - vendas
+                      - type: string
+                        enum:
+                          - suporte
+                      - type: string
+                        enum:
+                          - marketing
+                      - type: string
+                        enum:
+                          - cobranca
+                      - type: string
+                        enum:
+                          - onboarding
+                      - type: string
+                        enum:
+                          - retencao
+                      - type: string
+                        enum:
+                          - pesquisa
+                      - type: string
+                        enum:
+                          - agendamento
+                      - type: string
+                        enum:
+                          - qualificacao
+                      - type: string
+                        enum:
+                          - feedback
+                      - type: string
+                        enum:
+                          - notificacao
+                      - type: string
+                        enum:
+                          - integracao
+                      - type: string
+                        enum:
+                          - teste
+                      - type: string
+                        enum:
+                          - outro
+                  shareId:
+                    maxLength: 8
+                    type: string
+                  shareSingle:
+                    default: false
+                    type: boolean
+                  shareCount:
+                    default: 0
+                    type: number
+                  icon:
+                    type: string
+                  goal:
+                    type: string
+                  useCases:
+                    type: string
+                  projectId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  importedId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  scheduledJobId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  startStepId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                required:
+                  - id
+                  - name
+                  - mode
+                  - category
+                  - shareSingle
+                  - shareCount
+                  - projectId
+                  - ownerId
+                  - createdAt
+                  - updatedAt
+  /engine/instances/resume/{instanceId}:
+    post:
+      operationId: resumeInstanceExecution
+      tags:
+        - Engine
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - type: object
+                  properties:
+                    leadId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    projectId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    pageId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    tagId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    debug: {}
+                    reply:
+                      type: string
+                - type: object
+                  additionalProperties: {}
+      parameters:
+        - schema:
+            anyOf:
+              - format: uuid
+                minLength: 36
+                maxLength: 36
+                type: string
+              - minLength: 16
+                maxLength: 16
+                type: string
+          in: query
+          name: nextTargetKey
+          required: false
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: instanceId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean

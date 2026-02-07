@@ -1,0 +1,206 @@
+run-name: ClickMax Workers ${{ github.ref == 'refs/heads/main' && 'Production' || 'Staging' }}
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+    paths:
+      - "wrk/**"
+      - "lib/**"
+      - ".github/workflows/workers.yml"
+  workflow_dispatch:
+
+env:
+  SSH_USER: ${{ secrets.EC2_USER_WORKERS }}
+  SSH_KEY: ${{ secrets.EC2_KEY_WORKERS }}
+  SSH_HOST: ${{ secrets.EC2_HOST_WORKERS }}
+  PROJECT_FOLDER: ${{ github.ref == 'refs/heads/main' && '~/clickmax' || '~/clickmax-stage' }}
+  CLICKMAX_ENV: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+  BRANCH: ${{ github.ref == 'refs/heads/main' && 'main' || 'staging'  }}
+  RESTART_COMMAND: ${{ github.ref == 'refs/heads/main' && '/home/deploy/restart_workers.sh' || '/home/deploy/restart_workers_staging.sh' }}
+
+jobs:
+  deploy:
+    name: "Deploy workers"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve secrets from Keeper
+        id: ksecrets
+        uses: Keeper-Security/ksm-action@master
+        with:
+          keeper-secret-config: ${{ github.ref == 'refs/heads/main' && secrets.KSM_CONFIG_PRODUCTION || secrets.KSM_CONFIG_STAGING  }}
+          secrets: |
+            Npm/custom_field/Token > NPM_TOKEN
+
+            PageEditor/custom_field/Url > PAGE_EDITOR_URL
+
+            User/custom_field/Url > USER_URL
+            User/custom_field/UrlV2 > USER_URL_V2
+
+            Slack/custom_field/WorkersError > SLACK_WORKERS
+
+            Redis/custom_field/Default > REDIS_URL
+            Redis/custom_field/Analytics > REDIS_ANALYTICS_URL
+            Redis/custom_field/Bull > REDIS_BULL_URL
+
+            Database/field/host[hostName] > DATABASE_HOST
+            Database/field/host[port] > DATABASE_PORT
+            Database/field/login > DATABASE_USER
+            Database/field/password > DATABASE_PASSWORD
+            Database/custom_field/Database > DATABASE_DATABASE
+
+            Delivery/custom_field/Url > DELIVERY_URL
+
+            S3/custom_field/Secret > S3_SECRET
+            S3/custom_field/Region > S3_REGION
+            S3/custom_field/Projects > S3_PROJECTS
+            S3/custom_field/ProjectsDistributionId > S3_PROJECTS_DISTRIBUTION_ID
+            S3/custom_field/Avatars > S3_AVATARS
+            S3/custom_field/Key > S3_KEY
+            S3/custom_field/UrlProjects > S3_URL_PROJECTS
+
+            Mail/custom_field/From > MAIL_FROM
+            Mail/custom_field/Token > MAIL_TOKEN
+
+            ResellerClub/custom_field/UserId > WORKERS_SELLER_CLUB_USER_ID
+            ResellerClub/custom_field/Token > WORKERS_SELLER_CLUB_TOKEN
+            ResellerClub/custom_field/Url > WORKERS_SELLER_CLUB_URL
+
+            Ssl/custom_field/Ip > SSL_IP
+            Ssl/custom_field/Cname > SSL_CNAME
+
+            AccountsDatabase/custom_field/Database > ACCOUNTS_DB_DATABASE
+
+            Accounts/custom_field/Url > ACCOUNTS_API_URL
+            Accounts/custom_field/Token > ACCOUNTS_API_TOKEN
+
+            Checkout/custom_field/AccountsUrl > ACCOUNTS_URL
+
+            Hermes/custom_field/InternalUrl > HERMES_API_URL
+
+            Payments/custom_field/InternalUrl > PAYMENTS_API_URL
+
+            PaymentsDatabase/field/host[hostName] > PAYMENTS_DATABASE_HOST
+            PaymentsDatabase/field/host[port] > PAYMENTS_DATABASE_PORT
+            PaymentsDatabase/field/login > PAYMENTS_DATABASE_USER
+            PaymentsDatabase/field/password > PAYMENTS_DATABASE_PASSWORD
+            PaymentsDatabase/custom_field/Database > PAYMENTS_DATABASE_DATABASE
+
+            ProductsDatabase/custom_field/HostReadOnly > PRODUCTS_DATABASE_HOST
+            ProductsDatabase/field/host[port] > PRODUCTS_DATABASE_PORT
+            ProductsDatabase/field/login > PRODUCTS_DATABASE_USER
+            ProductsDatabase/field/password > PRODUCTS_DATABASE_PASSWORD
+            ProductsDatabase/custom_field/Database > PRODUCTS_DATABASE_DATABASE
+
+            CrmDatabase/custom_field/Database > CRM_DATABASE_DATABASE
+            CrmDatabase/field/host[hostName] > CRM_DATABASE_HOST
+            CrmDatabase/field/host[port] > CRM_DATABASE_PORT
+            CrmDatabase/field/login > CRM_DATABASE_USER
+            CrmDatabase/field/password > CRM_DATABASE_PASSWORD
+
+            WebhooksDatabase/custom_field/Database > WEBHOOKS_DB_DATABASE
+
+            Clickmax/custom_field/OwnerId > OWNER_ID
+
+            Clickmax/custom_field/InternalSecret > CLICKMAX_INTERNAL_SECRET
+            Clickmax/custom_field/InternalHeader > CLICKMAX_INTERNAL_HEADER
+            Clickmax/custom_field/InternalHeaderOid > CLICKMAX_INTERNAL_HEADER_OID
+
+            ClickmaxDb/custom_field/Database > CLICKMAX_DB_DATABASE
+            ClickmaxDb/custom_field/Host > CLICKMAX_DB_HOST
+            ClickmaxDb/custom_field/Password > CLICKMAX_DB_PASSWORD
+            ClickmaxDb/custom_field/Port > CLICKMAX_DB_PORT
+            ClickmaxDb/custom_field/User > CLICKMAX_DB_USER
+
+            PageEditor/custom_field/V2Url > EDITOR_V2_URL
+
+            Clickmax/custom_field/OutsiderApiUrl > OUTSIDER_API_URL
+            Clickmax/custom_field/OutsiderToken > OUTSIDER_TOKEN
+
+            Crm/custom_field/Url > CRM_URL
+
+      - name: Build env
+        run: |
+          touch ENV
+          echo "CLICKMAX_ACCOUNTS_API_URL=${{ steps.ksecrets.outputs.ACCOUNTS_API_URL }}" >> ENV
+          echo "CLICKMAX_ACCOUNTS_TOKEN=${{ steps.ksecrets.outputs.ACCOUNTS_API_TOKEN }}" >> ENV
+          echo "CLICKMAX_ACCOUNTS_URI=${{ steps.ksecrets.outputs.ACCOUNTS_URL }}" >> ENV
+          echo "CLICKMAX_API_OWNER_ID=${{ steps.ksecrets.outputs.OWNER_ID }}" >> ENV
+          echo "CLICKMAX_CRM_API_URL=${{ steps.ksecrets.outputs.CRM_URL }}" >> ENV
+          echo "CLICKMAX_DELIVERABLES_URL=${{ steps.ksecrets.outputs.DELIVERY_URL }}" >> ENV
+          echo "CLICKMAX_EDITOR_V2_URL=${{ steps.ksecrets.outputs.EDITOR_V2_URL }}" >> ENV
+          echo "CLICKMAX_ENV=${{ env.CLICKMAX_ENV }}" >> ENV
+          echo "CLICKMAX_HERMES_API_URL=${{ steps.ksecrets.outputs.HERMES_API_URL }}" >> ENV
+          echo "CLICKMAX_INTERNAL_HEADER_OID=${{ steps.ksecrets.outputs.CLICKMAX_INTERNAL_HEADER_OID }}" >> ENV
+          echo "CLICKMAX_INTERNAL_HEADER=${{ steps.ksecrets.outputs.CLICKMAX_INTERNAL_HEADER }}" >> ENV
+          echo "CLICKMAX_INTERNAL_SECRET=${{ steps.ksecrets.outputs.CLICKMAX_INTERNAL_SECRET }}" >> ENV
+          echo "CLICKMAX_LIB_DB_DATABASE=${{ steps.ksecrets.outputs.DATABASE_DATABASE }}" >> ENV
+          echo "CLICKMAX_LIB_DB_HOST=${{ steps.ksecrets.outputs.DATABASE_HOST }}" >> ENV
+          echo "CLICKMAX_LIB_DB_PASSWORD=${{ steps.ksecrets.outputs.DATABASE_PASSWORD }}" >> ENV
+          echo "CLICKMAX_LIB_DB_PORT=${{ steps.ksecrets.outputs.DATABASE_PORT }}" >> ENV
+          echo "CLICKMAX_LIB_DB_USER=${{ steps.ksecrets.outputs.DATABASE_USER }}" >> ENV
+          echo "CLICKMAX_LIB_MAIL_API_KEY=${{ steps.ksecrets.outputs.MAIL_TOKEN }}" >> ENV
+          echo "CLICKMAX_LIB_MAIL_FROM=${{ steps.ksecrets.outputs.MAIL_FROM }}" >> ENV
+          echo "CLICKMAX_DB_DATABASE=${{ steps.ksecrets.outputs.CLICKMAX_DB_DATABASE }}" >> ENV
+          echo "CLICKMAX_DB_HOST=${{ steps.ksecrets.outputs.CLICKMAX_DB_HOST }}" >> ENV
+          echo "CLICKMAX_DB_PASSWORD=${{ steps.ksecrets.outputs.CLICKMAX_DB_PASSWORD }}" >> ENV
+          echo "CLICKMAX_DB_PORT=${{ steps.ksecrets.outputs.CLICKMAX_DB_PORT }}" >> ENV
+          echo "CLICKMAX_DB_USER=${{ steps.ksecrets.outputs.CLICKMAX_DB_USER }}" >> ENV
+          echo "CLICKMAX_LIB_S3_AVATARS=${{ steps.ksecrets.outputs.S3_AVATARS }}" >> ENV
+          echo "CLICKMAX_LIB_S3_KEY=${{ steps.ksecrets.outputs.S3_KEY }}" >> ENV
+          echo "CLICKMAX_LIB_S3_LEGACY=clickmax-legacy" >> ENV
+          echo "CLICKMAX_LIB_S3_PROJECTS_DISTRIBUTION_ID=${{ steps.ksecrets.outputs.S3_PROJECTS_DISTRIBUTION_ID }}" >> ENV
+          echo "CLICKMAX_LIB_S3_PROJECTS=${{ steps.ksecrets.outputs.S3_PROJECTS }}" >> ENV
+          echo "CLICKMAX_LIB_S3_REGION=${{ steps.ksecrets.outputs.S3_REGION }}" >> ENV
+          echo "CLICKMAX_LIB_S3_SECRET=${{ steps.ksecrets.outputs.S3_SECRET }}" >> ENV
+          echo "CLICKMAX_LIB_S3_URL_PROJECTS=${{ steps.ksecrets.outputs.S3_URL_PROJECTS }}" >> ENV
+          echo "CLICKMAX_PAYMENTS_API_URL=${{ steps.ksecrets.outputs.PAYMENTS_API_URL }}" >> ENV
+          echo "CLICKMAX_PAYMENTS_DB_DATABASE=${{ steps.ksecrets.outputs.PAYMENTS_DATABASE_DATABASE }}" >> ENV
+          echo "CLICKMAX_PAYMENTS_DB_HOST=${{ steps.ksecrets.outputs.PAYMENTS_DATABASE_HOST }}" >> ENV
+          echo "CLICKMAX_PAYMENTS_DB_PASSWORD=${{ steps.ksecrets.outputs.PAYMENTS_DATABASE_PASSWORD }}" >> ENV
+          echo "CLICKMAX_PAYMENTS_DB_PORT=${{ steps.ksecrets.outputs.PAYMENTS_DATABASE_PORT }}" >> ENV
+          echo "CLICKMAX_PAYMENTS_DB_USER=${{ steps.ksecrets.outputs.PAYMENTS_DATABASE_USER }}" >> ENV
+          echo "CLICKMAX_PRODUCTS_DB_DATABASE=${{ steps.ksecrets.outputs.PRODUCTS_DATABASE_DATABASE }}" >> ENV
+          echo "CLICKMAX_PRODUCTS_DB_HOST=${{ steps.ksecrets.outputs.PRODUCTS_DATABASE_HOST }}" >> ENV
+          echo "CLICKMAX_PRODUCTS_DB_PASSWORD=${{ steps.ksecrets.outputs.PRODUCTS_DATABASE_PASSWORD }}" >> ENV
+          echo "CLICKMAX_PRODUCTS_DB_PORT=${{ steps.ksecrets.outputs.PRODUCTS_DATABASE_PORT }}" >> ENV
+          echo "CLICKMAX_PRODUCTS_DB_USER=${{ steps.ksecrets.outputs.PRODUCTS_DATABASE_USER }}" >> ENV
+          echo "CLICKMAX_CRM_DB_DATABASE=${{ steps.ksecrets.outputs.CRM_DATABASE_DATABASE }}" >> ENV
+          echo "CLICKMAX_CRM_DB_HOST=${{ steps.ksecrets.outputs.CRM_DATABASE_HOST }}" >> ENV
+          echo "CLICKMAX_CRM_DB_PASSWORD=${{ steps.ksecrets.outputs.CRM_DATABASE_PASSWORD }}" >> ENV
+          echo "CLICKMAX_CRM_DB_PORT=${{ steps.ksecrets.outputs.CRM_DATABASE_PORT }}" >> ENV
+          echo "CLICKMAX_CRM_DB_USER=${{ steps.ksecrets.outputs.CRM_DATABASE_USER }}" >> ENV
+          echo "CLICKMAX_REDIS_URL=${{ steps.ksecrets.outputs.REDIS_URL }}" >> ENV
+          echo "CLICKMAX_WEBHOOKS_DB_DATABASE=${{ steps.ksecrets.outputs.WEBHOOKS_DB_DATABASE }}" >> ENV
+          echo "CLICKMAX_WORKERS_APP_URL=${{ steps.ksecrets.outputs.USER_URL }}" >> ENV
+          echo "CLICKMAX_WORKERS_APP_URL_V2=${{ steps.ksecrets.outputs.USER_URL_V2 }}" >> ENV
+          echo "CLICKMAX_WORKERS_EDITOR_URL=${{ steps.ksecrets.outputs.PAGE_EDITOR_URL }}" >> ENV
+          echo "CLICKMAX_WORKERS_REDIS_URL=${{ steps.ksecrets.outputs.REDIS_BULL_URL }}" >> ENV
+          echo "CLICKMAX_WORKERS_SELLER_CLUB_API=${{ steps.ksecrets.outputs.WORKERS_SELLER_CLUB_URL }}" >> ENV
+          echo "CLICKMAX_WORKERS_SELLER_CLUB_TOKEN=${{ steps.ksecrets.outputs.WORKERS_SELLER_CLUB_TOKEN }}" >> ENV
+          echo "CLICKMAX_WORKERS_SELLER_CLUB_USER_ID=${{ steps.ksecrets.outputs.WORKERS_SELLER_CLUB_USER_ID }}" >> ENV
+          echo "CLICKMAX_WORKERS_SLACK_URL=${{ steps.ksecrets.outputs.SLACK_WORKERS }}" >> ENV
+          echo "CLICKMAX_WORKERS_SSL_CNAME=${{ steps.ksecrets.outputs.SSL_CNAME }}" >> ENV
+          echo "CLICKMAX_WORKERS_SSL_IP=${{ steps.ksecrets.outputs.SSL_IP }}" >> ENV
+          echo "OUTSIDER_API_URL=${{ steps.ksecrets.outputs.OUTSIDER_API_URL }}" >> ENV
+          echo "OUTSIDER_TOKEN=${{ steps.ksecrets.outputs.OUTSIDER_TOKEN }}" >> ENV
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh/
+          echo "$SSH_KEY" > ~/.ssh/workers.key
+          chmod 600 ~/.ssh/workers.key
+          cat >>~/.ssh/config <<END
+          Host workers
+            HostName $SSH_HOST
+            User $SSH_USER
+            IdentityFile ~/.ssh/workers.key
+            StrictHostKeyChecking no
+          END
+
+      - name: Upload env
+        run: scp ENV workers:${{ env.PROJECT_FOLDER }}/.env
+
+      - name: Install and Restart
+        run: ssh workers 'cd ${{ env.PROJECT_FOLDER }} && npm config set "//packages.clickmax.io/:_authToken" "${{ steps.ksecrets.outputs.NPM_TOKEN }}" && git pull origin ${{ env.BRANCH }} && pnpm install --prod --frozen-lockfile && pnpm --filter @clickmax/workers install-code && sudo ${{ env.RESTART_COMMAND }}'

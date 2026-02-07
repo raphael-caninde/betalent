@@ -1,0 +1,8 @@
+{
+  "extends": "@clickmax/tsconfig/gjs-plugin",
+  "include": ["lib"],
+  "exclude": ["node_modules"],
+  "compilerOptions": {
+    "rootDir": "."
+  }
+}

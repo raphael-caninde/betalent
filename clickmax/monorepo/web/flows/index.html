@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="https://app.clickmax.io/favicon.ico" type="image/x-icon" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+  <title>Clickmax Workflow</title>
+  <script>
+    ;(function (apiKey) {
+      ;(function (p, e, n, d, o) {
+        var v, w, x, y, z
+        o = p[d] = p[d] || {}
+        o._q = o._q || []
+        v = ['initialize', 'identify', 'updateOptions', 'pageLoad', 'track']
+        for (w = 0, x = v.length; w < x; ++w)
+          (function (m) {
+            o[m] =
+              o[m] ||
+              function () {
+                o._q[m === v[0] ? 'unshift' : 'push'](
+                  [m].concat([].slice.call(arguments, 0))
+                )
+              }
+          })(v[w])
+        y = e.createElement(n)
+        y.async = !0
+        y.src = 'https://cdn.pendo.io/agent/static/' + apiKey + '/pendo.js'
+        z = e.getElementsByTagName(n)[0]
+        z.parentNode.insertBefore(y, z)
+      })(window, document, 'script', 'pendo')
+    })('77c6c56e-228f-4a72-5fe1-0d0bb558e63c')
+  </script>
+</head>
+
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/app/entry.tsx"></script>
+</body>
+
+</html>

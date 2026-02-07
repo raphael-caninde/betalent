@@ -1,0 +1,82 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["src/entrypoint.ts", "src/index.ts", "lib/index.js", "index.js", "**/*.test.ts"],
+  "ignoreBinaries": ["only-allow"],
+  "ignoreDependencies": [
+    "tslib",
+    "@vitest/coverage-istanbul",
+    "@clickmax/tsconfig",
+    "prisma*",
+    "pino-pretty",
+    "@arthurfiorette/*"
+  ],
+  "ignoreUnresolved": ["next", "autoprefixer"],
+  "ignoreWorkspaces": [
+    "web/user",
+    "web/flows",
+    "web/funnels",
+    "web/payments",
+    "web/delivery",
+    "web/admin",
+    "web/editor",
+    "web/editor3",
+    "design/gjs-custom-rte",
+    "design/ui",
+    "design/ui-config",
+    "design/email-builder",
+    "design/ui-preset",
+    "infra"
+  ],
+  "project": ["src/**", "test/**", "lib/**", "*.js"],
+  "rules": {
+    "binaries": "off",
+    "types": "off",
+    "unlisted": "off",
+    "unresolved": "off"
+  },
+  "workspaces": {
+    "base/models": {
+      "entry": ["src/commands/*.ts", "test/**/*.test.ts"]
+    },
+    "base/sdk": {
+      "ignore": ["assets/fake-mutator.ts"]
+    },
+    "events/*": {
+      "ignoreDependencies": ["@sinclair/typebox"]
+    },
+    "libs/clickhouse": {
+      "ignoreDependencies": ["fastify"]
+    },
+    "libs/storage": {
+      "entry": ["src/index.ts", "test/**/*.test.ts"]
+    },
+    "libs/sentry*": {
+      "entry": ["src/index.ts", "src/bin/index.mts", "src/options.ts"]
+    },
+    "models": {
+      "entry": ["src/*/index.ts", "test/**/*.test.ts", "prisma.config.ts"]
+    },
+    "sdk/*": {
+      "entry": ["generated/index.ts", "orval.config.ts"],
+      "ignoreDependencies": ["axios", "react", "@tanstack/react-query"],
+      "project": ["generated/*.ts"]
+    },
+    "web/*": {
+      "entry": [
+        "src/app/entry.tsx",
+        "src/routes/**/*.tsx",
+        "src/app/**/*.tsx",
+        "src/pages/**/*.tsx",
+        "vite.config.ts",
+        "next.config.mjs",
+        "tailwind.config.js"
+      ]
+    },
+    "servers/payments-api": {
+      "entry": ["seed/**", "src/entrypoint.ts"]
+    },
+    "servers/funnels-api": {
+      "ignoreDependencies": ["tsx"]
+    }
+  }
+}

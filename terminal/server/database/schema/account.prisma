@@ -1,0 +1,24 @@
+model AccountTable {
+  id                      String    @id @db.Text
+  createdAt               DateTime  @default(now()) @db.Timestamp(6) @map("created_at")
+  updatedAt               DateTime  @updatedAt @db.Timestamp(6) @map("updated_at")
+  
+  userId                  String    @db.Text @map("user_id")
+  accountId               String    @db.Text @map("account_id")
+  
+  providerId              String    @db.Text @map("provider_id")
+  idToken                 String?   @db.Text @map("id_token")
+  
+  password                String?   @db.Text
+  scope                   String?   @db.Text
+  accessToken             String?   @db.Text @map("access_token")
+  refreshToken            String?   @db.Text @map("refresh_token")
+  accessTokenExpiresAt    DateTime? @db.Timestamp(6) @map("access_token_expires_at")
+  refreshTokenExpiresAt   DateTime? @db.Timestamp(6) @map("refresh_token_expires_at")
+
+  User                    UserTable @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([accountId, providerId])
+  @@map("accounts")
+}

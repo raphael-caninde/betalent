@@ -1,0 +1,41 @@
+name: Danger
+
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  statuses: write
+
+env:
+  DO_NOT_TRACK: 1 # https://consoledonottrack.com/
+  TURBO_TEAM: pipeline # do not use developers cache
+
+jobs:
+  test:
+    runs-on: monorepo-runner
+    name: PR Lint
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install infra packages
+        run: pnpm --filter="@clickmax/infra" install --frozen-lockfile
+
+      - name: Danger
+        run: pnpm --filter="@clickmax/infra" danger-ci
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LINEAR_PERSONAL_API_KEY: ${{ secrets.LINEAR_PERSONAL_API_KEY }}

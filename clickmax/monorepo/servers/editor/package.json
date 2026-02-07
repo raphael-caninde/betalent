@@ -1,0 +1,52 @@
+{
+  "name": "@clickmax/editor-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx --watch src/entrypoint.ts | pino-pretty",
+    "prestart": "pnpm models-migrate",
+    "start": "node --enable-source-maps dist/entrypoint.js | clickmax-sentry Editor Api",
+    "test": "vitest run --coverage",
+    "test-dev": "bash scripts/test.sh",
+    "test-types": "tsc --noEmit"
+  },
+  "config": {
+    "deploy": "docker"
+  },
+  "dependencies": {
+    "@clickmax/api-utils": "workspace:^",
+    "@clickmax/auth": "workspace:^",
+    "@clickmax/constants": "workspace:^",
+    "@clickmax/envs": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@clickmax/payments-sdk": "workspace:^",
+    "@clickmax/queues": "workspace:^",
+    "@clickmax/sentry": "workspace:^",
+    "@clickmax/storage": "workspace:^",
+    "@fastify/cookie": "catalog:fastify",
+    "@fastify/redis": "catalog:fastify",
+    "@fastify/sensible": "catalog:fastify",
+    "@sinclair/typebox": "catalog:db",
+    "axios": "catalog:query",
+    "close-with-grace": "catalog:fastify",
+    "fastify": "catalog:fastify",
+    "fastify-plugin": "catalog:fastify",
+    "kysely": "catalog:db",
+    "medicus": "catalog:fastify",
+    "openai": "4.98.0",
+    "try": "catalog:node",
+    "unsplash-js": "7.0.19"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/node": "catalog:node",
+    "@vitest/coverage-istanbul": "catalog:vite",
+    "pino": "catalog:fastify",
+    "pino-pretty": "catalog:fastify",
+    "tsx": "catalog:node",
+    "typescript": "catalog:node",
+    "vitest": "catalog:vite"
+  }
+}

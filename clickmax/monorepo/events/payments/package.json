@@ -1,0 +1,26 @@
+{
+  "name": "@clickmax/payments-events",
+  "version": "1.0.0",
+  "private": true,
+  "sideEffects": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "src",
+    "!**/tsconfig.tsbuildinfo"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clickmax/base-events": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@sinclair/typebox": "catalog:db"
+  },
+  "devDependencies": {
+    "typescript": "catalog:node"
+  }
+}

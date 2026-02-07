@@ -1,0 +1,116 @@
+# Tela de Login
+LOGIN:  
+  INPUT_NOME_USUARIO:             //input[@placeholder='Email']   #//input[@name='email']  #//input[@placeholder='Email']  
+  INPUT_SENHA_USUARIO:            //input[@placeholder='Senha']   #//input[@name='senha']  #//input[@placeholder='Senha']
+  BTN_ENTRAR:                     //button[text()='Entrar']
+  TOAST_USUARIO_INVALIDO:         //div[@class='c-hFoDAt'][contains(text(), 'ValidationException') or contains(text(), 'E_VALIDATION_FAILURE')]   # Mensagem de erro ao tentar logar com usuário errado
+  TOAST_SENHA_INVALIDA:           //div[@class='c-hFoDAt'][text()='Senha Incorreta!' or contains(text(), 'Senha Incorreta!')]    # Mensagem de erro ao tentar logar com senha errada
+  POPUP_AO_LOGAR:                 //*[@id="radix-:r11:"]/button   # Mensagem em popup que as vezes é exibido
+  POPIP_AP_LOGAR_2:               //*[@id="radix-:rr:"]/button   # demanda popup
+  BTN_FECHAR_POPUP_PROMOCAO:      //button[@type="button"][contains(@class, "c-hSBTES")]   #Botão fechar dentro do popup que exibe ao logar sobre promoção
+ 
+
+MENU_LATERAL_ESQUERDO:
+  OPCAO_ACESSAR_QUESTOES:                //p[normalize-space()='Acessar questões']
+  OPCAO_DASHBOARD:                       //p[normalize-space()='Dashboard']
+  OPCAO_SIMULADOS:                       //p[normalize-space()='Simulados']
+  OPCAO_CURSOS:                          //p[normalize-space()='Cursos']
+  OPCAO_VADE_MECUM_QUESTOES:             //p[normalize-space()='Vade Mecum de Questões']
+
+
+
+DASHBOARD:
+  NOME_USUARIO_LOGADO:                        //div[contains(@class,'c-fPKmYN')]  # Nome do usuário logado na plataforma
+  VALOR_QUESTOES_RESOLVIDAS_AO_LOGAR:         (//h4)[1]  #Valor de questões resolvidas ao logar na plataforma
+  VALOR_QUESTOES_UNICAS_RESOLVIDAS_AO_LOGAR:  (//h4)[2]  #Valor de questões únicas resolvidas ao logar na plataforma
+  VALOR_RESPOSTAS_CORRETAS_AO_LOGAR:          (//h4)[3]  #Valor de respostas corretas ao logar na plataforma
+  VALOR_RESPOSTAS_ERRADAS_AO_LOGAR:           (//h4)[4]  #Valor de respostas erradas ao logar na plataforma
+  VALOR_MEDIA_GERAL_AO_LOGAR:                 (//h4)[5]  #Valor de média geral ao logar na plataforma
+  GRAFICO_DE_RENDIMENTO_GERAL:                //div[contains(@class,'c-gZmXbM')]/canvas
+  LBL_STATUS_RESPOSTA_RESOLVIDA_ANTERIOR:     //div[contains(@class,'c-PJLV-hakyQ-open-true')]/div/div[3]/span  # lbl se acertou ou erro a resposta anteriormente
+
+
+ACESSAR_QUESTOES:
+  LBL_VMQ:                               //h1[contains(@class,'c-dJuZPX')]  # Título 'VMQ' localizado ao entrar 'VMQ > Acessar questões'
+  QTDE_TOTAL_QUESTOES:                   //div[contains(@class,'c-diOkag')]/h6           # Qtde de questões localizadas ao entrar 'VMQ > Acessar questões'
+  INPUT_PESQUISA_LEI:                    //input[contains(@placeholder, 'Pesquisar')]
+  LISTA_CODIGO_LEI:                      //button[contains(text(), 'Código/Lei')]        # Botão 'Código/Lei' localizado ao entrar 'VMQ > Acessar questões'
+  OPCAO_LISTA_CODIDO_LEI_1:              //label[contains(text(), 'Código de Ética do TRT da 3ª Região')]  # Opção 'Código de Ética da Magistratura Nacional' localizada ao entrar 'VMQ > Acessar questões'
+  OPCAO_LISTA_CODIDO_LEI:                //label[contains(text(), 'Código Brasileiro de Aeronáutica')]  # Opção 'Código de Ética da Magistratura Nacional' localizada ao entrar 'VMQ > Acessar questões'
+  BTN_APLICAR_FILTRO:                    //button[contains(text(), 'Filtrar questões')]  # Botão 'Aplicar Filtro' localizado ao entrar 'VMQ > Acessar questões'
+  BTN_MODO_EXIBICAO:                     //button[contains(text(), 'Modo scroll')]       # Botão 'Modo scroll' localizado ao entrar 'VMQ > Acessar questões' 
+  OPCAO_MODO_EXIBICAO_FOCO:              //li[contains(text(), 'Modo foco')]          # Opção 'Modo foco' localizada ao entrar 'VMQ > Acessar questões'
+  OPCAO_MODO_ALEATORIO:                  //div[text()='Aleatório']
+  LISTA_QUESTOES_A_RESOLVER:             //button[contains(text(), 'Questões a resolver')]
+  OPCAO_25_LISTA_QUESTOES_A_RESOLVER:   //li[contains(text(), '25')]          
+  OPCAO_100_LISTA_QUESTOES_A_RESOLVER:   //li[contains(text(), '100')]          # Opção '100' localizada ao entrar 'VMQ > Acessar questões'   //*[@id="headlessui-listbox-option-:reon:"]  
+  LBL_QTDE_DA_QUESTAO_NA_TELA:           //div[contains(@class,'c-PJLV-hakyQ-open-true')]/div/div[1]/div[1]/div[1]
+  BTN_PROXIMA_QUESTAO:                   //button[contains(text(), 'Próximo')]       # Botão 'Próxima questão' localizado ao entrar 'VMQ > Acessar questões'
+  OPCAO_RESPOSTA_A_SELECIONAR_1:         (//div[contains(@id, 'headlessui-radiogroup-option')]/button/div)[  #1
+  OPCAO_RESPOSTA_A_SELECIONAR_2:         "]" #2
+  BTN_RESPONDER_1:                       (//button[contains(text(),'Responder')])[  #1 
+  BTN_RESPONDER_2:                       "]"
+  BTN_PROXIMO:                           //button[contains(text(),'Próximo')]  # Botão 'Próximo' localizado ao entrar 'VMQ > Acessar questões'
+  LBL_PRIMEIRA_QUESTAO:                  //div[contains(@class,'c-hQhnYr')]/div[4]/div[1]/div[1]
+  BTN_CANCELAR:                          //button[contains(text(), 'Cancelar')]
+  LBL_RESPOSTA_1:                        //div[4]/div[    #1]//small[contains(text(), 'Sua resposta está errada')]
+  LBL_RESPOSTA_2:                        "]"
+  LBL_RESPOSTA_3_CORRETA:                //small[contains(text(), 'Sua resposta está correta')]
+  LBL_RESPOSTA_3_ERRADA:                 //small[contains(text(), 'Sua resposta está errada')]
+  BTN_CARREGAR_MAIS:                     //button[contains(text(), 'Carregar mais')]
+  LBL_QTDE_DA_QUESTAO_NA_TELA_MODO_SCROLL_1_DE_2:  //*[@id="root"]/main/div/div/div[3]/div/div[4]/div[
+  LBL_QTDE_DA_QUESTAO_NA_TELA_MODO_SCROLL_2_DE_2:  "]/div[1]/div[1]/div[1]"
+  
+  
+  
+
+
+
+
+SIMULADOS:
+  LBL_SIMULADOS:                         //h1[@class='c-dJuZPX c-dJuZPX-ienYWic-css']
+  OPCAO_SIMULADO_1_1:                    //h6[normalize-space()='  #//h6[normalize-space()='(Amostra) Projeto Decorando a Lei Seca - 1ª Semana']
+  OPCAO_SIMULADO_1_2:                    "']"
+  OPCAO_ESCOLHA_SIMULADO_SUB_NOME_1_1:   //button[.//*[contains(text(), "
+  OPCAO_ESCOLHA_SIMULADO_SUB_NOME_1_2:   )]]
+  # OPCAO_ESCOLHA_SIMULADO_1_1:            //div[contains(@class, 'c-ivxeWA')]/button[
+  # OPCAO_ESCOLHA_SIMULADO_1_2:            "]"
+  OPCAO_ESCOLHA_SIMULADO_SUB_NOME_2_INDEX_1_2:  //div[contains(@class, 'c-ivxeWA')]/button[
+  OPCAO_ESCOLHA_SIMULADO_SUB_NOME_2_INDEX_2_2:  "]"
+  BTN_QUE_ABRE_ESCOLHA_DO_SIMULADO:      //button[@class='c-kNqkUa']
+  BTN_CONFIRMAR:                         //button[contains(@class,'c-icaRwa-bEQLSP-color-primary')]
+  OPCAO_TREINO:                          //h6[normalize-space()='Formato treino']
+  OPCAO_PROVA:                           //h6[normalize-space()='Formato de Prova']                   
+  PRIMEIRA_QUESTAO_DO_SIMULADO:          //div[contains(@class,'c-fgKjZM')]/div[3]/div/div/div[1]/div/div[1]
+  OPCAO_ESCOLHA_SIMULADO_NOME_1_INDEX_1_2:     //*[@id="root"]/main/div/div/div[2]/div/div[2]/div/a[  # Usado para qdo faz o levantamneto escolhendo sozinho
+  OPCAO_ESCOLHA_SIMULADO_NOME_1_INDEX_2_2:     "]/div/h6"  # Usado para qdo faz o levantamneto escolhendo sozinho
+  LBL_QTDE_DA_QUESTAO_NA_TELA:           //*[@id="root"]/main/div/div/div[2]/div/div[2]/div[1]/h6
+  LBL_QTDE_TOTAL_QUESTOES_A_RESOLVER:    //*[@id="root"]/main/div/div/div[3]/div/div[2]/div[1]/div[2]/h6
+                                        #  //*[@id="root"]/main/div/div/div[3]/div/div[2]/div[1]/div[2]/h6
+  LBL_RESPOSTA_1:                        //div[3]/div/div/div[  #//div[4]/div[    #1]//small[contains(text(), 'Sua resposta está errada')]
+  LBL_RESPOSTA_2:                        "]"
+  LBL_RESPOSTA_3_CORRETA:                //small[contains(text(), 'Sua resposta está correta')]
+  LBL_RESPOSTA_3_ERRADA:                 //small[contains(text(), 'Sua resposta está errada')]
+  OPCAO_ESCOLHA_DE_TEMPO:                //label[normalize-space()='Escolha o tempo de prova']
+  OPCAO_LISTA_TEMPO_PRIMEIRA_OPCAO:      //ul[@class='c-eqNfnQ']/li[1]  #(//li[@id='headlessui-listbox-option-:r36:'])[1]
+  BTN_INICIAR_PROVA:                     //button[normalize-space()='Iniciar prova']
+  BTN_POPUP_INICIAR:                     //button[normalize-space()='Iniciar']
+  BTN_ENCERRAR_PROVA:                    //button[normalize-space()='Encerrar prova']   #//button[contains(text(), 'Encerrar prova')]  
+  LBL_NOTA_FINAL_SIMULADO:                //p[text()='Nota']
+  OPCAO_SUB_NOME_PARTE_1_de_2:           //p[normalize-space()='   #1ª Semana']
+  OPCAO_SUB_NOME_PARTE_2_de_2:           "']"
+  LBL_ESTATISTICAS:                         //p[normalize-space()='Estatisticas']
+  
+  
+
+CURSOS:
+  BTN_ACESSAR_CURSO:                     (//p[text()='Acessar'])[1]  # path para clicar no primeiro acessar que achar na pagina //p[text()='Acessar']
+  INPUT_PESQUISA_CURSO:                  //input[@placeholder='Busque pelo nome']
+  LBL_NOME_DO_CONTEUDO_1_de_2:           //p[normalize-space()=
+  LBL_NOME_DO_CONTEUDO_2_de_2:           "]"  
+  LBL_NOME_DO_ARQUIVO_1_de_2:            //p[normalize-space()=
+  LBL_NOME_DO_ARQUIVO_2_de_2:            "]"  
+
+
+VARIAVEIS:
+  ARQUIVO_LOG:                           Log_${DATA_HORA_EXECUCAO_DO_TESTE}

@@ -1,0 +1,34 @@
+{
+  "name": "@clickmax/payments-iopay-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx --watch src/index.ts | pino-pretty",
+    "prestart": "pnpm models-migrate",
+    "start": "node --trace-exit --enable-source-maps dist/index.js",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clickmax/api-utils": "workspace:^",
+    "@clickmax/envs": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@fastify/rate-limit": "10.2.2",
+    "@fastify/redis": "catalog:fastify",
+    "@fastify/sensible": "catalog:fastify",
+    "@sinclair/typebox": "catalog:db",
+    "ajv": "8.17.1",
+    "close-with-grace": "catalog:fastify",
+    "date-fns": "4.1.0",
+    "fastify": "catalog:fastify",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/node": "catalog:node",
+    "pino-pretty": "catalog:fastify",
+    "tsx": "catalog:node",
+    "typescript": "catalog:node"
+  }
+}

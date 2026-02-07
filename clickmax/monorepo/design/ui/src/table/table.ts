@@ -1,0 +1,6 @@
+export { TableBody } from './table-body'
+export { TableBodyCell } from './table-body-cell'
+export { TableHeader } from './table-header'
+export { TableHeaderCell } from './table-header-cell'
+export { TableRoot, type TableRootProps as RootProps } from './table-root'
+export { TableRow, type TableRowProps as RowProps } from './table-row'

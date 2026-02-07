@@ -1,0 +1,187 @@
+<html>
+  <head>
+    <style>
+      body {
+        margin: 0px;
+      }
+      .bodyContainer {
+        font-family: Arial, sans-serif;
+        background-color: #eeeeee;
+        margin: 0px;
+      }
+      .container {
+        width: 605px;
+        margin: 0 auto;
+      }
+      .header {
+        width: 605.14px;
+        height: 278px;
+        background: #29a0d21a;
+      }
+      .header h1 {
+        font-style: normal;
+        font-weight: 600;
+        font-size: 28px;
+        line-height: 38px;
+        padding: 23px 0px 0px 32px;
+        display: flex;
+        align-items: center;
+        color: #0c0c0c;
+        position: absolute;
+        top: 164px;
+      }
+      .logoDLS {
+        padding: 32px;
+        width: 198px;
+        height: 86px;
+        position: absolute;
+      }
+      .logoBack {
+        width: 326px;
+        height: 278px;
+        position: relative;
+        left: 279px;
+      }
+      .whiteContainer {
+        height: 466px;
+        background: #ffffff;
+        padding: 30px 32px;
+      }
+      .whiteContainer h2 {
+        font-style: normal;
+        font-weight: 600;
+        font-size: 20px;
+        line-height: 38px;
+        display: flex;
+        align-items: center;
+        color: #2e3135;
+      }
+      .whiteContainer h3 {
+        margin-top: 16px;
+        font-style: normal;
+        font-weight: 400;
+        font-size: 18px;
+        line-height: 30px;
+        display: flex;
+        align-items: center;
+        color: #1d1d1d;
+      }
+      .button {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        justify-content: center;
+        margin: 78px 0px;
+        padding: 14px 16px;
+        gap: 16px;
+        border: 1px solid #29a0d2;
+        border-radius: 10px;
+        font-style: normal;
+        font-weight: 500;
+        font-size: 18px;
+        line-height: 19px;
+        text-decoration: none;
+        text-align: center;
+        color: #29a0d2;
+      }
+      .button:hover {
+        background-color: #29a0d2;
+        color: #ffffff;
+      }
+      .p1 {
+        font-style: normal;
+        font-weight: 400;
+        font-size: 16px;
+        line-height: 30px;
+        display: flex;
+        align-items: center;
+        color: #4c4c4c;
+      }
+      .p2 {
+        font-style: normal;
+        font-weight: 400;
+        font-size: 16px;
+        line-height: 30px;
+        display: flex;
+        align-items: center;
+        color: #4c4c4c;
+      }
+      .h2Footer {
+        padding: 0px 32px;
+        font-style: normal;
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 26px;
+        display: flex;
+        align-items: center;
+        color: #424242;
+      }
+      .pFooter {
+        padding: 0px 32px;
+        font-style: normal;
+        font-weight: 400;
+        font-size: 16px;
+        line-height: 26px;
+        display: flex;
+        align-items: center;
+        color: #424242;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bodyContainer">
+      <div class="container">
+        <header class="header">
+          <img
+            style="
+              padding: 32px;
+              width: 198px;
+              height: 86px;
+              position: absolute;
+            "
+            class="logoDLS"
+            src="{{ api }}/uploads/images/logoDLS.png"
+            alt="Logo DLS"
+          />
+          <h1
+            style="
+              font-style: normal;
+              font-weight: 600;
+              font-size: 28px;
+              line-height: 38px;
+              padding: 23px 0px 0px 32px;
+              display: flex;
+              align-items: center;
+              color: #0c0c0c;
+              position: absolute;
+              top: 164px;
+            "
+          >
+            Alteração de senha
+          </h1>
+        </header>
+        <div class="whiteContainer">
+            <h2>Olá, {{ name }}!</h2>
+            <h3>
+            Não consegue lembrar sua senha? Não tem problema, acontece! Para criar
+            uma nova senha, use o código abaixo:
+            </h3>
+            <h1> {{ code }} </h1>
+
+            <p class="p1">Este código irá expirar em 15 minutos.</p>
+            <p class="p2">
+            Caso você não tenha pedido essa alteração, entre em contato com a
+            gente o mais rápido possível.
+            </p>
+        </div>
+
+        <h2 class="h2Footer">Abraços, Equipe Decorando a Lei Seca</h2>
+        <p class="pFooter">
+            Essa é uma mensagem automática e pedimos que não responda esse email,
+            portanto não será possível dar continuidade ao seu atendimento por aqui.
+        </p>
+        </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,3 @@
+name= "webjasper-plataform"
+pages_build_output_dir = "dist"
+send_metrics = true

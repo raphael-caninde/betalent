@@ -1,0 +1,40 @@
+name: Api CI
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+      - dev
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  api-ci:
+    runs-on: ubuntu-latest
+    name: Api CI
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup node and restore cached dependencies
+        uses: actions/setup-node@v4
+        with:
+          cache: "pnpm"
+          node-version-file: .nvmrc
+
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Check lint
+        run: pnpm lint:ci
+
+      - name: Test types
+        run: pnpm test:types
+
+      - name: Test translations
+        run: pnpm test:translation

@@ -1,0 +1,26 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: clickmax-v1-webhooks
+  name: clickmax-v1-webhooks
+  namespace: clickmax-v1-staging
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: clickmax-v1-webhooks
+  template:
+    metadata:
+      labels:
+        app: clickmax-v1-webhooks
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: 650529279621.dkr.ecr.us-east-1.amazonaws.com/clickmax-webhooks:latest
+        name: clickmax-v1-webhooks
+        ports:
+        - containerPort: 3004
+        securityContext:
+          privileged: true

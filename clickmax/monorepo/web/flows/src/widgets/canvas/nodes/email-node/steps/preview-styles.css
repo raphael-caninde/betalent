@@ -1,0 +1,69 @@
+.sequence__text__email {
+  /* Text Blocks */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p {
+    display: contents;
+  }
+
+  /* Lists */
+  ul,
+  ol {
+    list-style-position: inside;
+  }
+
+  li > :is(ul, ol) {
+    padding-top: 4px;
+    padding-left: 8px;
+  }
+
+  ul > li::marker {
+    content: "• ";
+  }
+
+  ol {
+    list-style-type: upper-roman;
+  }
+
+  /* Dynamic Fields */
+  span[data-dynamic-field="true"] {
+    @apply mx-1 inline-flex rounded-full bg-fluor-base px-[10px] py-1 text-[0px] leading-[0.75];
+
+    &::before {
+      @apply text-[8px] font-semibold text-primary-900 tracking-normal;
+      content: attr(data-display);
+    }
+  }
+
+  /* Custom Link Buttons */
+  span[contenteditable="false"][data-readonly-text="true"] {
+    display: none;
+  }
+
+  /* Styles & Formatting */
+  strong,
+  u,
+  i,
+  u,
+  s,
+  em,
+  mark,
+  a {
+    display: contents;
+    text-decoration: none;
+    font-style: normal;
+    font-weight: inherit;
+    pointer-events: none;
+    cursor: default;
+    color: inherit;
+  }
+
+  /* Dividers */
+  hr {
+    display: none;
+  }
+}

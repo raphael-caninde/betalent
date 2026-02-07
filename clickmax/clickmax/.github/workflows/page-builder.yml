@@ -1,0 +1,75 @@
+run-name: ClickMax Page Builder ${{ github.ref == 'refs/heads/main' && 'Production' || 'Staging' }}
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+    paths:
+      - "ext/editor/**"
+      - ".github/workflows/page-builder.yml"
+  workflow_dispatch:
+
+env:
+  BUCKET_URL: ${{ github.ref == 'refs/heads/main' && 's3://clickmax-editor' || 's3://clickmax-editor-stage'  }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone
+        uses: actions/checkout@v4
+
+      - name: Retrieve secrets from Keeper
+        id: ksecrets
+        uses: Keeper-Security/ksm-action@master
+        with:
+          keeper-secret-config: ${{ github.ref == 'refs/heads/main' && secrets.KSM_CONFIG_PRODUCTION || secrets.KSM_CONFIG_STAGING  }}
+          secrets: |
+            Npm/custom_field/Token > NPM_TOKEN
+
+            AwsDeploy/custom_field/Key > AWS_DEPLOY_KEY
+            AwsDeploy/custom_field/Secret > AWS_DEPLOY_SECRET
+            AwsDeploy/custom_field/Region > AWS_DEPLOY_REGION
+
+            User/custom_field/Url > APP_URL
+          
+      - name: Set npm auth token
+        run: npm config set "//packages.clickmax.io/:_authToken" "${{ steps.ksecrets.outputs.NPM_TOKEN }}"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup node and restore cached dependencies
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+
+      - run: echo "VITE_EDITOR_API_URL=${{ steps.ksecrets.outputs.APP_URL }}" > ext/editor/.env
+
+      - run: cd ext/editor && pnpm install --production --no-frozen-lockfile && pnpm build
+
+      - name: Setup AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ steps.ksecrets.outputs.AWS_DEPLOY_KEY }}
+          aws-secret-access-key: ${{ steps.ksecrets.outputs.AWS_DEPLOY_SECRET }}
+          aws-region: ${{ steps.ksecrets.outputs.AWS_DEPLOY_REGION }}
+
+      - name: Deploy to S3
+        run: aws s3 sync ext/editor/build/ ${{ env.BUCKET_URL }} --acl public-read
+
+      - name: Creating invalidation
+        run: aws cloudfront create-invalidation --distribution-id ${{ github.ref == 'refs/heads/main' && secrets.CLOUDFRONT_EDITOR || secrets.CLOUDFRONT_EDITOR_STAGE }} --paths "/*"
+
+      - name: Cleaning cloudflare cache
+        if: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          sudo apt-get install -y curl && curl --request POST \
+          --url https://api.cloudflare.com/client/v4/zones/${{ secrets.CF_ZONEID }}/purge_cache \
+          --header 'Content-Type: application/json' \
+          --header "X-Auth-Email: ${{ secrets.CF_EMAIL }}" \
+          --header "X-Auth-Key: ${{ secrets.CF_AUTH_KEY }}" \
+          --data '{"purge_everything":true}'

@@ -1,0 +1,11 @@
+generator kysely {
+  provider  = "prisma-kysely"
+  output    = "../../../shared/database"
+  fileName  = "types.ts"
+  camelCase = true
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

@@ -1,0 +1,53 @@
+model ServiceOrderTable {
+  id                     String                          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt              DateTime                        @default(now()) @map("created_at")
+  updatedAt              DateTime                        @default(now()) @updatedAt @map("updated_at")
+  deletedAt              DateTime?                       @map("deleted_at")
+
+  createdById            String                          @map("created_by") @db.Uuid
+  CreatedBy              EmployeeTable                   @relation(fields: [createdById], references: [id])
+
+  primaryRequesterId     String                          @map("primary_requester_id") @db.Uuid
+  PrimaryRequester       EmployeeTable                   @relation("PrimaryRequester", fields: [primaryRequesterId], references: [id])
+
+  secondaryRequesterId   String                          @map("secondary_requester_id") @db.Uuid
+  SecondaryRequester     EmployeeTable                   @relation("SecondaryRequester", fields: [secondaryRequesterId], references: [id])
+
+  areaId                 String                          @map("area_id") @db.Uuid
+  Area                   AreaTable                       @relation(fields: [areaId], references: [id])
+
+  workspaceId            String                          @db.Uuid @map("workspace_id")
+  workspace              WorkspaceTable                  @relation(fields: [workspaceId], references: [id])
+  
+  code                   String?
+  description            String?                         @db.Text
+  serviceType            String                          @map("service_type")
+  activityClassification String                          @default("ATIVIDADE CRÍTICA PLANEJADA") @map("activity_classification")
+  risksInvolved          String[]                        @map("risks_involved")
+  status                 String                          @default("SOLICITACÃO")
+  criticalLevel          String                          @default("Nível 1 - Emitir PT e AST") @map("critical_level")
+  expectedStartDate      DateTime?                       @map("expected_start_date")
+  expectedEndDate        DateTime?                       @map("expected_end_date")
+  completionDate         DateTime?                       @map("completion_date")
+  numberOfPeople         Int                             @default(0) @map("number_of_people")
+  workShift              String?                         @map("work_shift")
+  latitude               Decimal                         @db.Decimal()
+  longitude              Decimal                         @db.Decimal()
+  colors                 Json
+  number                 Int?  
+  revalidate_until_weekday String?                       @map("revalidate_until_weekday")
+
+  ServiceOrderQuestionAnswersTable ServiceOrderQuestionAnswerTable[]
+  ServiceOrderConfinedSpaceTable   ServiceOrderConfinedSpaceTable[]
+  ServiceOrderStepTable            ServiceOrderStepTable[]
+  ServiceOrderEquipmentTable       ServiceOrderEquipmentTable[]
+  ServiceOrderTeamTable            ServiceOrderTeamTable[]
+  ServiceOrderUploadTable          ServiceOrderAttachmentTable[]
+  ServiceOrderSignatureTable       ServiceOrderSignatureTable[]
+  ServiceOrderLogTable             ServiceOrderLogTable[]
+  ServiceOrderRevalidateTable      ServiceOrderRevalidateTable[]
+  ServiceOrderCompanyTable         ServiceOrderCompanyTable[]
+
+  @@map("service_orders")
+ 
+}

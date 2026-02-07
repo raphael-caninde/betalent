@@ -1,0 +1,9 @@
+{
+  "extends": "@clickmax/tsconfig/vite",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

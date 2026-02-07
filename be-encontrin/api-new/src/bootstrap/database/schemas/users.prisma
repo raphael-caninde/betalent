@@ -1,0 +1,40 @@
+model User {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  email                      String    @unique @db.Text
+  firstName                  String    @map("first_name") @db.Text
+  lastName                   String    @map("last_name") @db.Text
+  password                   String?   @db.Text
+  gender                     Gender
+  profile_picture            String    @map("profile_picture") @db.Text
+  birthdate                  DateTime  @map("birth_date")
+  username                   String    @unique @db.Text
+  bio                        String?
+  oneSignalId                String?   @map("one_signal_id") @db.Text
+  latitude                   Float?
+  longitude                  Float?
+  lastLocationAt             DateTime? @map("last_location_at")
+  passwordResetCode          String?   @map("password_reset_code") @db.Text
+  passwordResetCodeExpiresAt DateTime? @map("password_reset_code_expires_at")
+
+  externalAuths ExternalAuth[]
+  notifications Notification[]
+  blocking      BlockedUser[]   @relation("BlockerRelation")
+  blockedBy     BlockedUser[]   @relation("BlockedRelation")
+  InterestEvent InterestEvent[]
+  CheckInEvent  CheckInEvent[]
+  ChatMessage   ChatMessage[]
+  ChatUser      ChatUser[]
+
+  @@map("users")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  NOT_SPECIFIED
+  NON_BINARY
+}

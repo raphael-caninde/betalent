@@ -1,0 +1,1950 @@
+{
+  "name": "be-sofoto-whatsapp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "acaed5b2-a65a-4380-9d0d-3c73f5fb7db8",
+        "authentication": "basicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2160,
+        220
+      ],
+      "id": "00ffa006-6356-4b78-a6cb-065d140e0317",
+      "name": "Webhook",
+      "webhookId": "acaed5b2-a65a-4380-9d0d-3c73f5fb7db8",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "Hlsk7LISiHMmZCVC",
+          "name": "be-sofoto-whatsapp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://evo.eunagarupa.com.br/message/sendText/EuNaGarupaWpp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        -440
+      ],
+      "id": "b22d4e3d-794c-4460-9459-25c02e6727d4",
+      "name": "send-payment-received",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hClQSrfbIuc2SIzb",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.all()[0].json\n\nfunction formatPhoneNumber(number) {\n  const cleanNumber = number.replace(/\\D/g, '')\n\n  const countryCodeNumber = '55' + cleanNumber\n\n  return countryCodeNumber\n}\n\nconst orderStatus = input.order.status\nconst formattedPhoneNumber = formatPhoneNumber(input.client.telephone)\n\nconst output = {\n  number: formattedPhoneNumber,\n  status: orderStatus,\n  order: input.order,\n  client: input.client,\n  orderImages: input.orderImages,\n  imageCodes: input.imageCodes,\n  eventOcurredAt: input.eventOccurredAt,\n  sentAt: input.sentAt,\n  from: input.from\n}\n\nreturn output"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -280,
+        360
+      ],
+      "id": "394e237b-bcf5-467b-a298-6cb8b59173bd",
+      "name": "transform-order-message"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json\n\nconst ocurredDate = data.eventOcurredAt\n\nconst createdAtDate = new Date(ocurredDate)\nconst day = String(createdAtDate.getDate()).padStart(2, '0')\nconst month = String(createdAtDate.getMonth() + 1).padStart(2, '0')\nconst year = createdAtDate.getFullYear()\nconst formattedDate = `${day}-${month}-${year}`\n\nconst formattedValue = data.order.value.toLocaleString('pt-BR', {\n  style: 'currency',\n  currency: 'BRL',\n  minimumFractionDigits: 2,\n  maximumFractionDigits: 2,\n})\n\nconst formattedImageCodes = data.imageCodes.join(', ')\n\nconst output = {\n  number: data.number,\n  text: `*PEDIDO RECEBIDO!*\n\nSeu pedido ID ${data.order.id}!\n\n⚠️ CONFIRA ATENTAMENTE ABAIXO 👇🏼\n\nDescrição: \n🗓 ${formattedDate} - Imagens ${formattedImageCodes}\n💰 Valor: *${formattedValue}*\n\n💳 Pix Copia e Cola (válido por 24hrs):\n${data.order.qrCode}\n\n⏳O prazo de 24h para preparação e download começa a contar do pagamento ⏳\n\nby SoFoto | Eu Na Garupa®`\n};\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        -440
+      ],
+      "id": "8f38c659-b78d-400e-9202-ddedd84da12b",
+      "name": "transform-pending-status"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json\n\nconst output = {\n  number: data.number,\n  text: `📦 🌬 *SEU PEDIDO FOI DESPACHADO!*\n\nRastreamento: 🚚 🛣 https://www.sofoto.com.br/minhas-fotos/${data.order.id} \n\nQuando chegar, abra com cuidado e quando quiser pode marcar nós no insta @eunagarupa 🤳🏻\n\n🏍 💨 📷 Obrigado!\n\nby SoFoto | Eu Na Garupa®`\n};\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        160
+      ],
+      "id": "a8a157b6-5fa4-4f3c-b480-e6d000a3c52e",
+      "name": "transform-dispatched-status"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json\n\nconst date = data.eventOcurredAt\n\nconst createdAtDate = new Date(date)\nconst day = String(createdAtDate.getDate()).padStart(2, '0')\nconst month = String(createdAtDate.getMonth() + 1).padStart(2, '0')\nconst year = createdAtDate.getFullYear()\nconst formattedDate = `${day}-${month}-${year}`\n\nconst formattedValue = data.order.value.toLocaleString('pt-BR', {\n  style: 'currency',\n  currency: 'BRL',\n  minimumFractionDigits: 2,\n  maximumFractionDigits: 2,\n})\n\nconst output = {\n  number: data.number,\n  text: `*PEDIDO RECEBIDO!*\n\nSeu pedido ID ${data.order.id}!\n\n⚠️ CONFIRA ATENTAMENTE ABAIXO 👇🏼\n\nDescrição: 🗓 ${formattedDate} - ${data.imageCodes}\n💰 Valor: *${formattedValue}*\n\n💳 Pix Copia e Cola (válido por 24hrs):\n${data.order.qrCode}\n\n⏳O prazo de entrega começa a contar do pagamento ⏳\n\n\nby SoFoto | Eu Na Garupa®`\n};\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        -300
+      ],
+      "id": "44212178-ea8e-4a53-b032-83c4574a20ff",
+      "name": "transform-awaiting-status"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://evo.eunagarupa.com.br/chat/whatsappNumbers/EuNaGarupaWpp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"numbers\": [\n    \"{{ $json.number }}\"\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -60,
+        80
+      ],
+      "id": "58fa4707-64d9-4238-b289-5b78d9f92aca",
+      "name": "check-is-whatsapp",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hClQSrfbIuc2SIzb",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://evo.eunagarupa.com.br/instance/connectionState/EuNaGarupaWpp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -860,
+        60
+      ],
+      "id": "ab0274e7-233a-4f8e-a999-45cb8ccbed7e",
+      "name": "check-evo-connection",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hClQSrfbIuc2SIzb",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.instance.state }}",
+                    "rightValue": "closed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c7059018-f23b-4d4d-90a5-148f8a48ef1f"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b4b20539-b4ea-49a9-9990-e9412c8c7ffb",
+                    "leftValue": "={{ $json.instance.state }}",
+                    "rightValue": "=connecting",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "199fd6c9-481d-4877-a853-422f768735a9",
+                    "leftValue": "={{ $json.instance.state }}",
+                    "rightValue": "open",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -680,
+        180
+      ],
+      "id": "8a2059e5-a0a5-452f-9212-915074936119",
+      "name": "connection-state-switch"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "pending",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "35f596ef-c307-4b17-bdbc-ad36999ea40e"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "acf2aaef-ef7a-49c2-889b-8ac34d3db68c",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "awaiting_payment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d0de1bfe-82de-4aa5-8064-cb20945d42ae",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "paid",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "58ab9863-3554-45e6-89a1-18b5473773da",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "dispatched",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "acbf7c78-be4b-4ff6-a054-9b59228194d0",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "delivered",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        700,
+        -100
+      ],
+      "id": "29d8a42d-55cb-486a-a4ef-d80540d1eb00",
+      "name": "status-message-switch"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.exists }}",
+                    "rightValue": "=false",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    },
+                    "id": "5caf781a-9566-4756-9a56-5fe443c765ad"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7215a229-7afe-4ea3-b7d7-5dc72e8532ad",
+                    "leftValue": "={{ $json.exists }}",
+                    "rightValue": "=true",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        140,
+        -60
+      ],
+      "id": "dcab327b-418c-40bb-b0f8-f64b8edc6578",
+      "name": "check-whatsapp"
+    },
+    {
+      "parameters": {
+        "content": "### Check conexão\nCheca se a Evolution está conectada, caso não esteja, envia alerta para Slack",
+        "height": 120,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        540
+      ],
+      "id": "9b3238cd-368a-4957-9177-4243c71e8fb4",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "### Check Whatsapp\nCheca se o número do cliente possui WhatsApp, caso não, encerra o fluxo",
+        "height": 120,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        200
+      ],
+      "id": "4a6e664d-9329-483a-8558-65eae8b05a92",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "### Status do pedido\nVerifica o status e tipo do pedido e encaminha para a mensagem correta",
+        "height": 120,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        600
+      ],
+      "id": "3eee69bb-c55a-447c-be5e-b8434b11329b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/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",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"username\": \"WhatsApp Alert\",\n  \"text\": \"Connection Closed\",\n  \"attachments\": [\n    {\n      \"color\": \"#FF0000\",\n      \"fields\": [\n        {\n          \"title\": \"State\",\n          \"value\": \"{{ $json.instance.state }}\",\n          \"short\": true\n        },\n        {\n          \"title\": \"Service\",\n          \"value\": \"{{ $json.instance.instanceName }}\",\n          \"short\": true\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -280,
+        80
+      ],
+      "id": "f3ad63d3-a083-4037-a516-9e230210ce89",
+      "name": "connection-closed-check"
+    },
+    {
+      "parameters": {
+        "content": "### Salvar no MongoDB\nSalva a mensagem de entrada no banco de dados\n",
+        "height": 100,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        -240
+      ],
+      "id": "e0ddaab0-9a0d-4be0-84f0-95df1cfe24cd",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json.body;\n\nconst documentToInsert = {\n  order: input.order,\n  client: input.client,\n  orderImages: input.orderImages || [],\n  imageCodes: (input.orderImages || []).map(image => image.code),\n  sentAt: input.sentAt,\n  isSent: false,\n  from: 'webhook'\n};\n\nreturn {\n  json: documentToInsert\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1060,
+        -420
+      ],
+      "id": "866a93df-2ca6-440b-8f7f-4e844130b858",
+      "name": "transform-insert-mongodb"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1820,
+        -220
+      ],
+      "id": "4b167027-371a-4a3d-9186-71a484b1af91",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "collection": "messages",
+        "options": {},
+        "query": "{\n  \"isSent\": false\n}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.1,
+      "position": [
+        -1620,
+        -220
+      ],
+      "id": "17269602-de6f-43cc-9316-8cd71097806d",
+      "name": "fetch-messages-mongodb",
+      "credentials": {
+        "mongoDb": {
+          "id": "M5OOmzPgPD123N31",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "messages",
+        "fields": "order, client, orderImages, imageCodes, sentAt, isSent, from",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.1,
+      "position": [
+        -800,
+        -420
+      ],
+      "id": "7cd75bb7-340f-42dd-b359-f55357b6cbed",
+      "name": "insert-message-mongodb",
+      "credentials": {
+        "mongoDb": {
+          "id": "M5OOmzPgPD123N31",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "collection": "messages",
+        "updateKey": "_id",
+        "fields": "_id, isSent",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.1,
+      "position": [
+        2540,
+        -800
+      ],
+      "id": "50e92ba8-c443-4e99-8cb9-327e86476ecf",
+      "name": "update-message-mongodb",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "M5OOmzPgPD123N31",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        540,
+        -60
+      ],
+      "id": "c072dc4a-ecbd-403d-96a9-84f0b35ab155",
+      "name": "merge-message-check"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        1860,
+        -540
+      ],
+      "id": "681b70ba-a9bd-43d6-8315-ac5e01d4e07b",
+      "name": "merge-check-mongodb"
+    },
+    {
+      "parameters": {
+        "jsCode": "const isSent = true\nconst _id = $input.first().json._id\n\nreturn {\n  _id,\n  isSent,\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        -540
+      ],
+      "id": "155c5c7c-90e0-424e-9ecf-e3914e0a2f26",
+      "name": "transform-update-message"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1400,
+        -540
+      ],
+      "id": "818cfd2a-35ec-4b75-935d-cb3e5cc69ef0",
+      "name": "loop-mongo-messages"
+    },
+    {
+      "parameters": {
+        "jsCode": "function normalizeInput(input) {\n  const item = input[0].json\n  let orderImages = []\n  \n  if (item.body) {\n    orderImages = item.body.orderImages || []\n    return {\n      order: item.body.order,\n      client: item.body.client,\n      orderImages: orderImages,\n      imageCodes: orderImages.map(image => image.code),\n      eventOccurredAt: orderImages.length > 0 ? orderImages[0].eventOcurredAt : null,\n      sentAt: item.body.sentAt,\n      from: item.body.from\n    };\n  }\n\n  orderImages = item.orderImages || []\n  \n  return {\n    order: item.order,\n    client: item.client,\n    orderImages: orderImages,\n    imageCodes: orderImages.map(image => image.code),\n    eventOccurredAt: orderImages.length > 0 ? orderImages[0].eventOcurredAt : null,\n    sentAt: item.sentAt,\n    from: item.from\n  };\n}\n\nconst input = $input.all()\nconst normalizedData = normalizeInput(input)\n\nreturn normalizedData\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1080,
+        200
+      ],
+      "id": "cd5d04ea-aa95-4765-9d28-79f59e0fbb71",
+      "name": "normalize-input"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        -500,
+        360
+      ],
+      "id": "2a7eb39e-8f2c-44bb-bb83-8866cabf8a4f",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "content": "### Update da mensagem \nAtualiza a mensagem isSent = true após o envio e busca a mensagem atualizado para o loop",
+        "height": 140,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2660,
+        -560
+      ],
+      "id": "5973874c-cb9f-4e35-924f-1fd72da4749b",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "### Loop \nPara iteração de todas as mensagens não enviadas caso o serviço esteja offline",
+        "height": 120,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        -800
+      ],
+      "id": "b27635b6-d2d1-4876-b9fa-e421fb78c2da",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "### Cron para envio \nTenta enviar as mensagens com isSent = false, roda a cada 1h.",
+        "height": 100,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2100,
+        -340
+      ],
+      "id": "2f2f463a-a58e-489b-ab68-0af01d37c8ae",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json\n\nconst output = {\n  number: data.number,\n  text: `🔓📷 *FOTOS LIBERADAS*\n\n🔓 Link: https://www.sofoto.com.br/minhas-fotos/${data.order.id} \n\n📧 Use e-mail e senha cadastrados no pedido.\n\nQuando postar, se quiser, marque nós @eunagarupa 🤳🏻\n\n🏍 💨 📷 Obrigado!\n\nby SoFoto | Eu Na Garupa®`\n};\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        320
+      ],
+      "id": "a5686ff2-998e-4b21-bee2-9580a3083c91",
+      "name": "transform-delivered-images-status"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json\n\nconst output = {\n  number: data.number,\n  text: `🎁 *PEDIDO ENTREGUE*\n\nO seu pedido chegou 📦, confira se recebeu tudo certinho!\n\nEsperamos que goste muito!\n\n🏍 💨 📷 Obrigado!\n\nby SoFoto | Eu Na Garupa®`\n};\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        480
+      ],
+      "id": "5f1f64cf-56ae-435d-b243-8ed3e6920c13",
+      "name": "transform-delivered-physical-status"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json\n\nconst output = {\n  number: data.number,\n  text: `💰 *PEDIDO PAGO!* ✅\n  Pedido ID ${data.order.id}!\n\n⏳O prazo de entrega já começou! Assim que chegar para você avisaremos aqui!\n\n📧 Use o e-mail e senha do pedido.\n\nby SoFoto | Eu Na Garupa®`\n};\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        0
+      ],
+      "id": "968273e0-1008-41f1-9fc8-1a35c6329ced",
+      "name": "transform-paid-physical-status"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json\n\nconst output = {\n  number: data.number,\n  text: `💰 *PEDIDO PAGO!* ✅\n  Pedido ID ${data.order.id}!\n\n⏳O prazo de 24h para preparação já começou. Geralmente bem antes disso a gente consegue deixar liberado para download. Te aviso por aqui. Fique tranquilo(a)! 😉\n\n📧 Use o e-mail e senha do pedido.\n\nby SoFoto | Eu Na Garupa®`\n};\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        -160
+      ],
+      "id": "4b2f7a15-6d63-440d-9b79-ad5d5c7dde27",
+      "name": "transform-paid-images-status"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.order.type }}",
+                    "rightValue": "images",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8588f225-26c5-4601-a45b-0fdbdb7b4e5d"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f2c39f4b-57f2-4130-b491-be426c458de5",
+                    "leftValue": "={{ $json.order.type }}",
+                    "rightValue": "physical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        920,
+        -60
+      ],
+      "id": "9f286738-2d7c-418e-b03e-ce989acda2af",
+      "name": "paid-type-switch"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.order.type }}",
+                    "rightValue": "images",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8588f225-26c5-4601-a45b-0fdbdb7b4e5d"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f2c39f4b-57f2-4130-b491-be426c458de5",
+                    "leftValue": "={{ $json.order.type }}",
+                    "rightValue": "physical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        920,
+        400
+      ],
+      "id": "886f7be9-5f69-4a9a-9528-3fd26f5832c2",
+      "name": "delivered-type-switch"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f38ef3b7-9570-4168-8319-16cf81973d19",
+              "leftValue": "={{ $json.from }}",
+              "rightValue": "schedule",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1740,
+        -420
+      ],
+      "id": "39903cf8-a8c2-47e2-80c3-bb12e4d904d6",
+      "name": "from-check"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "collection": "messages",
+        "updateKey": "_id",
+        "fields": "_id, from",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        -340
+      ],
+      "id": "d20c5b63-df84-4950-bb3b-d9fa54236a25",
+      "name": "update-from-schedule",
+      "credentials": {
+        "mongoDb": {
+          "id": "M5OOmzPgPD123N31",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const _id = $input.first().json._id\nconst from = 'schedule'\n\nreturn {\n  _id,\n  from\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        -160
+      ],
+      "id": "dec17291-0ffc-47b9-a4dc-c29e16c6b1a9",
+      "name": "transform-update-schedule"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        -460,
+        -140
+      ],
+      "id": "98bf09ab-c750-432d-b0cb-44311263c48a",
+      "name": "update-failed-schedule"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        2800,
+        -780
+      ],
+      "id": "383b69b6-cd41-4b00-b7de-b74046b827aa",
+      "name": "find-message-merge"
+    },
+    {
+      "parameters": {
+        "collection": "messages",
+        "options": {},
+        "query": "={\n  \"_id\": \"{{ $json._id }}\"\n}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.1,
+      "position": [
+        3040,
+        -780
+      ],
+      "id": "2b054649-5dbc-47f5-bf9c-886ff9802c6e",
+      "name": "find-updated-message",
+      "credentials": {
+        "mongoDb": {
+          "id": "M5OOmzPgPD123N31",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Update de mensagem \nCaso a mensagem não tenha sido enviada, atualiza o from para 'schedule', para passar no check do loop e executar a iteração",
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        -340
+      ],
+      "id": "b6049229-b32c-4b3c-a8d8-afb83177aeda",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "66a09a34-e882-4a98-91c5-d72b580bad66",
+              "leftValue": "={{ $json.exists }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        360,
+        -260
+      ],
+      "id": "1ed9f5ea-94f1-488b-90b8-9f9f731de7c7",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "workspace": "=1180235980066383",
+        "name": "={{ $json.clientName }}",
+        "otherProperties": {
+          "notes": "={{ $json.notes }} \n\n{{$now.day}}/{{$now.month}}/{{$now.year}} - {{$now.hour}}:{{$now.minute}}",
+          "projects": [
+            "1180234904288257"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.asana",
+      "typeVersion": 1,
+      "position": [
+        2040,
+        -60
+      ],
+      "id": "4e11738a-6c67-4069-ae98-8e2bf47a32f6",
+      "name": "Asana",
+      "credentials": {
+        "asanaOAuth2Api": {
+          "id": "EyapuBSwzXdtbJwl",
+          "name": "Asana account ENG"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "ASANA TASK",
+        "height": 240,
+        "width": 740
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        -120
+      ],
+      "id": "4737652b-7a6c-49df-9a0d-dd442538ce67",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json\n\nconst eventDate = data.eventOcurredAt\n\nconst eventOcurredDate = new Date(eventDate)\nconst day = String(eventOcurredDate.getDate()).padStart(2, '0')\nconst month = String(eventOcurredDate.getMonth() + 1).padStart(2, '0')\nconst year = eventOcurredDate.getFullYear()\nconst formattedDate = `${day}/${month}/${year}`\n  \nconst clientName = data.client.name\n\nconst notes = `ID: ${data.order.id}\n\n${formattedDate} - ${data.imageCodes}\n`\n\nreturn {\n  clientName,\n  notes\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1700,
+        -60
+      ],
+      "id": "dbb9c61f-ed54-40b9-a0e7-0389603f3208",
+      "name": "transform-asana-task"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "transactional-message",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c99dcd2f-12cb-4cee-ad63-52af68c1251f"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6fe47927-8d7d-4aed-bdb6-17ad06261298",
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "login-token",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1800,
+        220
+      ],
+      "id": "8bcbff54-2644-4206-9319-4bd737dc6005",
+      "name": "message-type-switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "function normalizeInput(input) {\n  const item = input[0].json\n  \n  if (item.body) {\n    return {\n      client: item.body.client,\n      sentAt: item.body.sentAt,\n      from: item.body.from,\n      token: item.body.token\n    };\n  }\n\n  return {\n    client: item.client,\n    sentAt: item.sentAt,\n    token: item.token\n  };\n}\n\nconst input = $input.all()\nconst normalizedData = normalizeInput(input)\n\nreturn normalizedData\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1180,
+        760
+      ],
+      "id": "7ff650bf-344e-4297-a107-27f02fc2a277",
+      "name": "normalize-token-input"
+    },
+    {
+      "parameters": {
+        "url": "https://evo.eunagarupa.com.br/instance/connectionState/EuNaGarupaWpp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -900,
+        600
+      ],
+      "id": "5d7593dd-ea95-46cb-b9a5-2f50a522a3d2",
+      "name": "check-evo-connection-token",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hClQSrfbIuc2SIzb",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        -620,
+        800
+      ],
+      "id": "3374cddf-3dd4-4457-8a7e-edd81a4a6f8a",
+      "name": "merge-check-token"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.all()[0].json\n\nfunction formatPhoneNumber(number) {\n  const cleanNumber = number.replace(/\\D/g, '')\n\n  const countryCodeNumber = '55' + cleanNumber\n\n  return countryCodeNumber\n}\n\nconst formattedPhoneNumber = formatPhoneNumber(input.client.telephone)\n\nconst output = {\n  number: formattedPhoneNumber,\n  text: `Seu token de acesso SoFoto:\n${input.token}\nEste token expira em 10 minutos.`\n}\n\nreturn output"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -300,
+        820
+      ],
+      "id": "314edaee-41a5-4f9d-af76-b8c0c5206b47",
+      "name": "transform-token-message"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://evo.eunagarupa.com.br/chat/whatsappNumbers/EuNaGarupaWpp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"numbers\": [\n    \"{{ $json.number }}\"\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -60,
+        660
+      ],
+      "id": "c9712dfb-30cf-4dd4-83ca-2ba7b975a437",
+      "name": "check-is-whatsapp-token",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hClQSrfbIuc2SIzb",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://evo.eunagarupa.com.br/message/sendText/EuNaGarupaWpp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        820
+      ],
+      "id": "92cecc24-6aab-4016-9bbf-dbf840ea5c04",
+      "name": "send-login-token",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hClQSrfbIuc2SIzb",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        160,
+        820
+      ],
+      "id": "47beeb53-f98c-4976-8cb2-12cefff88d56",
+      "name": "merge-message-check-token"
+    },
+    {
+      "parameters": {
+        "content": "### Fluxo login via token\nRecebe o token da API e envia para o cliente",
+        "height": 120,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        920
+      ],
+      "id": "98617dbe-accb-43f7-bc41-9b0f150ce262",
+      "name": "Sticky Note9"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "message-type-switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "transform-order-message": {
+      "main": [
+        [
+          {
+            "node": "check-is-whatsapp",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "merge-message-check",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "transform-pending-status": {
+      "main": [
+        [
+          {
+            "node": "send-payment-received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "transform-dispatched-status": {
+      "main": [
+        [
+          {
+            "node": "send-payment-received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "transform-awaiting-status": {
+      "main": [
+        [
+          {
+            "node": "send-payment-received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check-evo-connection": {
+      "main": [
+        [
+          {
+            "node": "connection-state-switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check-is-whatsapp": {
+      "main": [
+        [
+          {
+            "node": "check-whatsapp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "connection-state-switch": {
+      "main": [
+        [
+          {
+            "node": "connection-closed-check",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "update-failed-schedule",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "connection-closed-check",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "update-failed-schedule",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "status-message-switch": {
+      "main": [
+        [
+          {
+            "node": "transform-pending-status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "transform-awaiting-status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "paid-type-switch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "transform-asana-task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "transform-dispatched-status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "delivered-type-switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check-whatsapp": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "merge-message-check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "transform-insert-mongodb": {
+      "main": [
+        [
+          {
+            "node": "insert-message-mongodb",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "fetch-messages-mongodb",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "insert-message-mongodb": {
+      "main": [
+        [
+          {
+            "node": "merge-check-mongodb",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "update-failed-schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "merge-message-check": {
+      "main": [
+        [
+          {
+            "node": "status-message-switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "merge-check-mongodb": {
+      "main": [
+        [
+          {
+            "node": "transform-update-message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "transform-update-message": {
+      "main": [
+        [
+          {
+            "node": "update-message-mongodb",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "find-message-merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "fetch-messages-mongodb": {
+      "main": [
+        [
+          {
+            "node": "loop-mongo-messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update-message-mongodb": {
+      "main": [
+        [
+          {
+            "node": "find-message-merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send-payment-received": {
+      "main": [
+        [
+          {
+            "node": "merge-check-mongodb",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "loop-mongo-messages": {
+      "main": [
+        [],
+        [
+          {
+            "node": "merge-check-mongodb",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "normalize-input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "normalize-input": {
+      "main": [
+        [
+          {
+            "node": "check-evo-connection",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "transform-order-message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "transform-delivered-images-status": {
+      "main": [
+        [
+          {
+            "node": "send-payment-received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "transform-delivered-physical-status": {
+      "main": [
+        [
+          {
+            "node": "send-payment-received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "transform-paid-images-status": {
+      "main": [
+        [
+          {
+            "node": "send-payment-received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "paid-type-switch": {
+      "main": [
+        [
+          {
+            "node": "transform-paid-images-status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "transform-paid-physical-status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delivered-type-switch": {
+      "main": [
+        [
+          {
+            "node": "transform-delivered-images-status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "transform-delivered-physical-status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "transform-paid-physical-status": {
+      "main": [
+        [
+          {
+            "node": "send-payment-received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "from-check": {
+      "main": [
+        [
+          {
+            "node": "loop-mongo-messages",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "transform-update-schedule": {
+      "main": [
+        [
+          {
+            "node": "update-from-schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update-failed-schedule": {
+      "main": [
+        [
+          {
+            "node": "transform-update-schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "find-message-merge": {
+      "main": [
+        [
+          {
+            "node": "find-updated-message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "find-updated-message": {
+      "main": [
+        [
+          {
+            "node": "from-check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "merge-message-check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "merge-check-mongodb",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "transform-asana-task": {
+      "main": [
+        [
+          {
+            "node": "Asana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "message-type-switch": {
+      "main": [
+        [
+          {
+            "node": "transform-insert-mongodb",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "normalize-input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "normalize-token-input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "normalize-token-input": {
+      "main": [
+        [
+          {
+            "node": "check-evo-connection-token",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "merge-check-token",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "check-evo-connection-token": {
+      "main": [
+        [
+          {
+            "node": "merge-check-token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "merge-check-token": {
+      "main": [
+        [
+          {
+            "node": "transform-token-message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "transform-token-message": {
+      "main": [
+        [
+          {
+            "node": "check-is-whatsapp-token",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "merge-message-check-token",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "check-is-whatsapp-token": {
+      "main": [
+        [
+          {
+            "node": "merge-message-check-token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "merge-message-check-token": {
+      "main": [
+        [
+          {
+            "node": "send-login-token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0b8f4a90-f787-4a68-a246-02d47533c58d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "169657afb194ac7d2a699cb1c46a67cca724f2e5c12e75e983b0411436ae062a"
+  },
+  "id": "S6hzTl8LJ7hI1Jfo",
+  "tags": []
+}

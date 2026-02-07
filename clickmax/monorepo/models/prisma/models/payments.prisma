@@ -1,0 +1,576 @@
+model Gateways {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  externalId String? @map("external_id") @db.VarChar(255)
+
+  name        String  @db.VarChar(255)
+  logoUrl     String  @map("logo_url") @db.VarChar(255)
+  rate        Int
+  endpointUrl String  @map("endpoint_url") @db.VarChar(255)
+  isActive    Boolean @default(true) @map("is_active")
+
+  gatewayHealths            GatewayHealths[]
+  gatewayRates              GatewayRates[]
+  gatewaySellers            GatewaySellers[]
+  gatewayBuyers             GatewayBuyers[]
+  gatewaySellerBankAccounts GatewaySellerBankAccounts[]
+  gatewayRecurrences        GatewayRecurrences[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@unique([name, externalId])
+  @@schema("payments")
+}
+
+model GatewayHealths {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  status String @db.VarChar(255)
+
+  gatewayId String   @map("gateway_id") @db.Uuid
+  gateway   Gateways @relation(fields: [gatewayId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@index([gatewayId], type: Hash)
+  @@schema("payments")
+}
+
+model GatewayRates {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  rate  Int
+  start DateTime @db.Timestamp(6)
+  end   DateTime @db.Timestamp(6)
+
+  gatewayId String   @map("gateway_id") @db.Uuid
+  gateway   Gateways @relation(fields: [gatewayId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([gatewayId], type: Hash)
+  @@schema("payments")
+}
+
+model Sellers {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  mcc         Int
+  accountType AccountType @map("account_type")
+
+  firstName           String  @map("first_name") @db.VarChar(255)
+  lastName            String  @map("last_name") @db.VarChar(255)
+  email               String  @db.VarChar(255)
+  /// @kyselyType(KyselyTypes.PaymentsTelephone)
+  telephone           Json    @default("{ \"countryCode\": null, \"areaCode\": null, \"number\": null }")
+  /// @kyselyType(KyselyTypes.PaymentsAddress)
+  address             Json    @default("{ \"street\": null, \"number\": null, \"neighborhood\": null, \"city\": null, \"state\": null, \"country\": null, \"zipCode\": null, \"referencePoint\": null }")
+  document            String  @db.VarChar(255)
+  revenue             Int     @default(0)
+  birthdate           String  @db.VarChar(10)
+  /// @kyselyType(KyselyTypes.PaymentsSellerBusiness)
+  business            Json?
+  statementDescriptor String  @map("statement_descriptor") @db.VarChar(255)
+  /// @kyselyType(KyselyTypes.PaymentsSellerBankAccount)
+  bankAccount         Json    @default("{ \"bankCode\": null, \"agency\": null, \"agencyDigit\": null,\"account\": null, \"accountDigit\": null, \"type\": null }") @map("bank_account")
+  profession          String? @map("profession") @db.VarChar(255)
+  ownerMonthlyIncome  Int?    @default(0) @map("owner_monthly_income")
+  automatedPayouts    Boolean @default(false) @map("automated_payouts")
+
+  gatewaySellers            GatewaySellers[]
+  gatewaySellerBankAccounts GatewaySellerBankAccounts[]
+  recurrences               Recurrences[]
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([email], type: Hash)
+  @@schema("payments")
+}
+
+model GatewaySellers {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  externalId String  @map("external_id") @db.VarChar(255)
+  isActive   Boolean @default(true) @map("is_active")
+  antifraud  Boolean @default(false)
+  rate       Int
+
+  sellerId String  @map("seller_id") @db.Uuid
+  seller   Sellers @relation(fields: [sellerId], references: [id])
+
+  gatewayId String   @map("gateway_id") @db.Uuid
+  gateway   Gateways @relation(fields: [gatewayId], references: [id])
+
+  transactions                Transactions[]
+  CoproductionSplits          CoproductionSplits[]
+  TransactionPosterioriSplits TransactionPosterioriSplits[]
+  AffiliateSplits             AffiliateSplits[]
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([externalId], type: Hash)
+  @@index([sellerId], type: Hash)
+  @@index([gatewayId], type: Hash)
+  @@schema("payments")
+}
+
+model GatewaySellerBankAccounts {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  externalId String @map("external_id") @db.VarChar(255)
+
+  gatewayId String   @map("gateway_id") @db.Uuid
+  gateway   Gateways @relation(fields: [gatewayId], references: [id])
+
+  sellerId String  @map("seller_id") @db.Uuid
+  seller   Sellers @relation(fields: [sellerId], references: [id])
+
+  withdraws Withdraws[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([externalId], type: Hash)
+  @@index([gatewayId], type: Hash)
+  @@index([sellerId], type: Hash)
+  @@schema("payments")
+}
+
+model Buyers {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name      String   @db.VarChar(255)
+  email     String   @db.VarChar(255)
+  document  String   @db.VarChar(255)
+  /// @kyselyType(KyselyTypes.PaymentsAddress)
+  address   Json     @default("{ \"street\": null, \"number\": null, \"neighborhood\": null, \"city\": null, \"state\": null, \"country\": null, \"zipCode\": null }")
+  /// @kyselyType(KyselyTypes.PaymentsTelephone)
+  telephone Json     @default("{ \"countryCode\": null, \"areaCode\": null, \"number\": null }")
+  /// @kyselyType(KyselyTypes.PaymentsBuyerConfig)
+  config    Json     @default("{}")
+  visitors  String[] @default([]) @db.VarChar(64)
+
+  leadId String? @map("lead_id") @db.Uuid
+
+  gatewayBuyers GatewayBuyers[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([email], type: Hash)
+  @@index(visitors, type: Gin)
+  @@schema("payments")
+}
+
+model GatewayBuyers {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  externalId String @map("external_id") @db.VarChar(255)
+
+  buyerId String @map("buyer_id") @db.Uuid
+  buyer   Buyers @relation(fields: [buyerId], references: [id])
+
+  gatewayId String   @map("gateway_id") @db.Uuid
+  gateway   Gateways @relation(fields: [gatewayId], references: [id])
+
+  gatewayBuyerCards GatewayBuyerCards[]
+  transactions      Transactions[]
+  subscriptions     Subscriptions[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([externalId], type: Hash)
+  @@index([buyerId], type: Hash)
+  @@index([gatewayId], type: Hash)
+  @@schema("payments")
+}
+
+model GatewayBuyerCards {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  externalId      String  @map("external_id") @db.VarChar(255)
+  holderName      String  @map("holder_name") @db.VarChar(255)
+  brand           String  @db.VarChar(255)
+  firstDigits     String  @map("first_digits") @db.VarChar(6)
+  lastDigits      String  @map("last_digits") @db.VarChar(6)
+  expirationMonth String  @map("expiration_month") @db.VarChar(2)
+  expirationYear  String  @map("expiration_year") @db.VarChar(4)
+  isDefault       Boolean @default(false) @map("is_default")
+
+  gatewayBuyerId String        @map("gateway_buyer_id") @db.Uuid
+  gatewayBuyer   GatewayBuyers @relation(fields: [gatewayBuyerId], references: [id])
+
+  Subscriptions Subscriptions[]
+  Transactions  Transactions[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([externalId], type: Hash)
+  @@index([gatewayBuyerId], type: Hash)
+  @@schema("payments")
+}
+
+model Recurrences {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  frequency       String @db.VarChar
+  interval        Int    @default(1)
+  duration        Int    @default(1)
+  tolerancePeriod Int    @map("tolerance_period")
+  gracePeriod     Int    @map("grace_period")
+  amount          Int    @default(0)
+  setupAmount     Int    @default(0) @map("setup_amount")
+
+  /// UUID
+  offerId String @map("offer_id") @db.Uuid
+
+  sellerId String  @map("seller_id") @db.Uuid
+  seller   Sellers @relation(fields: [sellerId], references: [id])
+
+  gatewayRecurrences GatewayRecurrences[]
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([offerId], type: Hash)
+  @@index([sellerId], type: Hash)
+  @@schema("payments")
+}
+
+model GatewayRecurrences {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  externalId String @map("external_id") @db.VarChar(255)
+  status     String @db.VarChar(255)
+
+  recurrenceId String      @map("recurrence_id") @db.Uuid
+  recurrence   Recurrences @relation(fields: [recurrenceId], references: [id])
+
+  gatewayId String   @map("gateway_id") @db.Uuid
+  gateway   Gateways @relation(fields: [gatewayId], references: [id])
+
+  subscriptions Subscriptions[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([externalId], type: Hash)
+  @@index([recurrenceId], type: Hash)
+  @@index([gatewayId], type: Hash)
+  @@schema("payments")
+}
+
+model Subscriptions {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  externalId String  @map("external_id") @db.VarChar(255)
+  status     String  @db.VarChar(255)
+  reason     String? @db.VarChar(255)
+
+  gatewayRecurrenceId String             @map("gateway_recurrence_id") @db.Uuid
+  gatewayRecurrence   GatewayRecurrences @relation(fields: [gatewayRecurrenceId], references: [id])
+
+  gatewayBuyerId String        @map("gateway_buyer_id") @db.Uuid
+  gatewayBuyer   GatewayBuyers @relation(fields: [gatewayBuyerId], references: [id])
+
+  gatewayBuyerCardId String?            @map("gateway_buyer_card_id") @db.Uuid
+  gatewayBuyerCard   GatewayBuyerCards? @relation(fields: [gatewayBuyerCardId], references: [id])
+
+  trackingId String?    @map("tracking_id") @db.Uuid
+  tracking   Trackings? @relation(fields: [trackingId], references: [id])
+
+  transactions             Transactions[]
+  CoproductionSplits       CoproductionSplits[]
+  AffiliateSplits          AffiliateSplits[]
+  plansSubscriptionChanges PlansSubscriptionChanges[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([externalId], type: Hash)
+  @@index([gatewayRecurrenceId], type: Hash)
+  @@index([gatewayBuyerId], type: Hash)
+  @@schema("payments")
+}
+
+model Transactions {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  externalId   String          @map("external_id") @db.VarChar(255)
+  amount       Int
+  status       String          @db.VarChar(255)
+  type         TransactionType
+  installments Int?
+  /// @kyselyType(KyselyTypes.PaymentsTransactionDetails)
+  details      Json?
+
+  orderBumpIds String[] @map("order_bump_ids") @db.Uuid
+
+  gatewaySellerId String         @map("gateway_seller_id") @db.Uuid
+  gatewaySellers  GatewaySellers @relation(fields: [gatewaySellerId], references: [id])
+
+  gatewayBuyerId String        @map("gateway_buyer_id") @db.Uuid
+  gatewayBuyers  GatewayBuyers @relation(fields: [gatewayBuyerId], references: [id])
+
+  gatewayBuyerCardId String?            @map("gateway_buyer_card_id") @db.Uuid
+  gatewayBuyerCard   GatewayBuyerCards? @relation(fields: [gatewayBuyerCardId], references: [id])
+
+  /// UUID
+  offerId String @map("offer_id") @db.Uuid
+
+  subscriptionId String?        @map("subscription_id") @db.Uuid
+  subscription   Subscriptions? @relation(fields: [subscriptionId], references: [id])
+
+  trackingId String?    @map("tracking_id") @db.Uuid
+  tracking   Trackings? @relation(fields: [trackingId], references: [id])
+
+  transactionHistories        TransactionHistories[]
+  CoproductionSplits          CoproductionSplits[]
+  TransactionPosterioriSplits TransactionPosterioriSplits[]
+  AffiliateSplits             AffiliateSplits[]
+  transactionsIds             String[]                      @default([]) @map("transactions_ids") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([externalId], type: Hash)
+  @@index([gatewaySellerId], type: Hash)
+  @@index([gatewayBuyerId], type: Hash)
+  @@index([offerId], type: Hash)
+  @@index([subscriptionId], type: Hash)
+  @@schema("payments")
+}
+
+model TransactionHistories {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  status  String @db.VarChar(255)
+  /// @kyselyType(KyselyTypes.PaymentsTransactionHistoryPayload)
+  payload Json?
+
+  transactionId String       @map("transaction_id") @db.Uuid
+  transaction   Transactions @relation(fields: [transactionId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@index([transactionId], type: Hash)
+  @@schema("payments")
+}
+
+model Withdraws {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  amount Int
+  status WithdrawStatus
+
+  reason      String? @db.VarChar(255)
+  isAutomatic Boolean @default(false) @map("is_automatic")
+
+  externalId String @map("external_id") @db.VarChar(255)
+
+  gatewaySellerBankAccountId String                    @map("gateway_seller_bank_account_id") @db.Uuid
+  gatewaySellerBankAccount   GatewaySellerBankAccounts @relation(fields: [gatewaySellerBankAccountId], references: [id])
+
+  transferredAt DateTime? @map("transferred_at") @db.Timestamp(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([externalId], type: Hash)
+  @@index([gatewaySellerBankAccountId], type: Hash)
+  @@schema("payments")
+}
+
+model CustomCheckouts {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// @kyselyType(KyselyTypes.PaymentsCustomCheckoutConfigs)
+  configs Json @default("{}")
+
+  ownerId String @map("owner_id") @db.Uuid
+  pageId  String @map("page_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@index([pageId], type: Hash)
+  @@schema("payments")
+}
+
+model CoproductionSplits {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  amount     Int
+  commission Int
+  status     CoproductionSplitStatus
+
+  transactionId String?       @map("transaction_id") @db.Uuid
+  transaction   Transactions? @relation(fields: [transactionId], references: [id])
+
+  gatewaySellerId String         @map("gateway_seller_id") @db.Uuid
+  gatewaySellers  GatewaySellers @relation(fields: [gatewaySellerId], references: [id])
+
+  subscriptionId String?        @map("subscription_id") @db.Uuid
+  subscription   Subscriptions? @relation(fields: [subscriptionId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([transactionId], type: Hash)
+  @@index([gatewaySellerId], type: Hash)
+  @@index([subscriptionId], type: Hash)
+  @@schema("payments")
+}
+
+model AffiliateSplits {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  amount     Int
+  commission Int
+
+  gatewaySellerId String         @map("gateway_seller_id") @db.Uuid
+  gatewaySellers  GatewaySellers @relation(fields: [gatewaySellerId], references: [id])
+
+  transactionId String?       @map("transaction_id") @db.Uuid
+  transaction   Transactions? @relation(fields: [transactionId], references: [id])
+
+  subscriptionId String?        @map("subscription_id") @db.Uuid
+  subscription   Subscriptions? @relation(fields: [subscriptionId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([gatewaySellerId], type: Hash)
+  @@index([transactionId], type: Hash)
+  @@index([subscriptionId], type: Hash)
+  @@schema("payments")
+}
+
+model TransactionPosterioriSplits {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  percentage Float
+
+  transactionId String       @map("transaction_id") @db.Uuid
+  transaction   Transactions @relation(fields: [transactionId], references: [id])
+
+  gatewaySellerId String         @map("gateway_seller_id") @db.Uuid
+  gatewaySellers  GatewaySellers @relation(fields: [gatewaySellerId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([transactionId], type: Hash)
+  @@schema("payments")
+}
+
+model Trackings {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  utmSource       String? @map("utm_source") @db.VarChar(255)
+  utmMedium       String? @map("utm_medium") @db.VarChar(255)
+  utmCampaign     String? @map("utm_campaign") @db.VarChar(255)
+  utmTerm         String? @map("utm_term") @db.VarChar(255)
+  utmContent      String? @map("utm_content") @db.VarChar(255)
+  affiliationHash String? @map("affiliation_hash") @db.VarChar(255)
+
+  pageId String? @map("page_id") @db.Uuid
+
+  Transactions  Transactions[]
+  Subscriptions Subscriptions[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@index([pageId, createdAt], type: BTree)
+  @@schema("payments")
+}
+
+model PlansSubscriptionChanges {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  ownerId                 String                         @map("owner_id") @db.Uuid
+  subscriptionId          String                         @map("subscription_id") @db.Uuid
+  subscription            Subscriptions                  @relation(fields: [subscriptionId], references: [id])
+  /// Request type (Cancel or Pause)
+  type                    PlansSubscriptionChangesType
+  /// Request status. Start at pending, `waitingTillExpiration` means that the request is waiting for the subscription to expire.
+  status                  PlansSubscriptionChangesStatus @default(pending)
+  reason                  String?                        @db.VarChar(255)
+  /// Date to remove the user's access to the product (cancel or pause). Usually by cronjob.
+  scheduledExpirationDate DateTime?                      @map("scheduled_expiration_date") @db.Timestamp(6)
+  canceledAt              DateTime?                      @map("canceled_at") @db.Timestamp(6)
+  failedAt                DateTime?                      @map("failed_at") @db.Timestamp(6)
+  pausedAt                DateTime?                      @map("paused_at") @db.Timestamp(6)
+  errorMessage            String?                        @map("error_message") @db.VarChar(255)
+  createdAt               DateTime                       @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt               DateTime                       @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@schema("payments")
+}
+
+enum PlansSubscriptionChangesType {
+  Pause
+  Cancel
+
+  @@schema("payments")
+}
+
+enum PlansSubscriptionChangesStatus {
+  pending
+  waitingTillExpiration
+  paused
+  failed
+  canceled
+
+  @@schema("payments")
+}
+
+enum BankAccountType {
+  savings
+  checking
+
+  @@schema("payments")
+}
+
+enum AccountType {
+  individual
+  company
+
+  @@schema("payments")
+}
+
+enum TransactionType {
+  credit
+  pix
+  boleto
+
+  @@schema("payments")
+}
+
+enum WithdrawStatus {
+  pending
+  completed
+  canceled
+  failed
+
+  @@schema("payments")
+}
+
+enum CoproductionSplitStatus {
+  pending
+  completed
+  canceled
+  failed
+
+  @@schema("payments")
+}

@@ -1,0 +1,64 @@
+{
+  "name": "@clickmax/editor",
+  "version": "1.0.0",
+  "dependencies": {
+    "@daybrush/utils": "^1.13.0",
+    "@egjs/agent": "^2.4.3",
+    "@egjs/children-differ": "^1.0.1",
+    "@egjs/list-differ": "^1.0.1",
+    "@innovastudio/contentbox": "^1.5.56",
+    "@scena/event-emitter": "^1.0.5",
+    "@vitejs/plugin-react": "^4.0.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "formidable-serverless": "^1.1.1",
+    "fs": "^0.0.1-security",
+    "jquery": "^3.7.0",
+    "js-beautify": "^1.14.8",
+    "moveable": "^0.50.2",
+    "path": "^0.12.7",
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
+    "react-router-dom": "^6.0.1",
+    "sass": "^1.64.1",
+    "serve-static": "^1.15.0",
+    "sharp": "^0.33.5",
+    "vite": "^4.3.4"
+  },
+  "scripts": {
+    "dev": "concurrently 'pnpm:dev:*'",
+    "dev:build-css": "sass --watch public/clickmax/styles/index.scss public/clickmax/styles/index.css",
+    "dev:server": "vite",
+    "build": "sass public/clickmax/styles/index.scss public/clickmax/styles/index.css && vite build"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.1",
+    "react-error-overlay": "6.0.9"
+  },
+  "publishConfig": {
+    "registry": "https://packages.clickmax.io",
+    "access": "restricted"
+  },
+  "files": [
+    "dist/*",
+    "index.html",
+    "public/*",
+    "sandbox/*",
+    "server.js",
+    "src/*",
+    "vite.config.js"
+  ]
+}

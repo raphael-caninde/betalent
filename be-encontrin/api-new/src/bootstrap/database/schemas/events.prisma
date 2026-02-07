@@ -1,0 +1,31 @@
+model Event {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  categoryId String   @map("category_id") @db.Uuid
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  title        String   @unique @db.Text
+  description  String   @db.Text
+  startDate    DateTime @map("start_date")
+  endDate      DateTime @map("end_date")
+  link         String?  @db.Text
+  image        String   @db.Text
+  isActive     Boolean  @default(true) @map("is_active")
+  isFeatured   Boolean  @default(false) @map("is_featured")
+  limit        Int?     @db.Integer
+  latitude     Decimal  @db.Decimal()
+  longitude    Decimal  @db.Decimal()
+  address      String   @db.Text
+  neighborhood String   @db.Text
+  city         String   @db.Text
+  country      String   @db.Text
+  state        String   @db.Text
+  postalCode   String   @map("postal_code") @db.Text
+
+  InterestEvent InterestEvent[]
+  CheckInEvent  CheckInEvent[]
+
+  @@map("events")
+}

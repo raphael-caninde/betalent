@@ -1,0 +1,67 @@
+/// As pastas do projeto
+model AssetFolders {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name     String  @db.VarChar
+  isGlobal Boolean @default(false) @map("is_global")
+
+  userId    String  @map("user_id") @db.Uuid
+  projectId String? @map("project_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  assets Assets[]
+
+  @@index([userId], type: Hash, map: "idx_asset_folders_user_id")
+  @@schema("editor")
+}
+
+/// Arquivos do projeto , referencia para tudo que o usuario faz upload
+model Assets {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name String @db.VarChar
+  alt  String @db.VarChar
+  path String @db.VarChar
+  type String @db.VarChar
+  size Int    @default(0)
+
+  userId   String  @map("user_id") @db.Uuid
+  folderId String? @map("folder_id") @db.Uuid
+
+  assetFolders       AssetFolders?        @relation(fields: [folderId], references: [id])
+  assetsAssociations AssetsAssociations[]
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([folderId], type: Hash, map: "idx_assets_folder_id")
+  @@index([userId], type: Hash, map: "idx_assets_user_id")
+  @@schema("editor")
+}
+
+///  Associações de arquivos com o projeto, produto e usuário
+model AssetsAssociations {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  assetId     String? @map("asset_id") @db.Uuid
+  projectId   String? @map("project_id") @db.Uuid
+  productId   String? @map("product_id") @db.Uuid
+  affiliateId String? @map("affiliate_id") @db.Uuid
+  userId      String  @map("user_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  assets Assets? @relation(fields: [assetId], references: [id])
+
+  @@index([affiliateId], type: Hash, map: "idx_assets_affiliate_id")
+  @@index([assetId], type: Hash, map: "idx_assets_asset_id")
+  @@index([productId], type: Hash, map: "idx_assets_product_id")
+  @@index([projectId], type: Hash, map: "idx_assets_project_id")
+  @@schema("editor")
+}

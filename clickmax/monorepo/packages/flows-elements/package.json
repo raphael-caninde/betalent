@@ -1,0 +1,32 @@
+{
+  "name": "@clickmax/flows-elements",
+  "version": "1.0.0",
+  "private": true,
+  "sideEffects": false,
+  "type": "module",
+  "main": "dist/index.js",
+  "source": "src/index.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc --watch -p tsconfig.build.json",
+    "test": "vitest run",
+    "test-dev": "bash scripts/test.sh",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clickmax/base-events": "workspace:^",
+    "@clickmax/crm-events": "workspace:^",
+    "@clickmax/hermes-events": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@clickmax/payments-events": "workspace:^",
+    "@sinclair/typebox": "catalog:db",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/node": "catalog:node",
+    "@vitest/coverage-istanbul": "catalog:vite",
+    "typescript": "catalog:node",
+    "vitest": "catalog:vite"
+  }
+}

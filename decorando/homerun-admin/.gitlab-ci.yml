@@ -1,0 +1,36 @@
+before_script:
+  - apt-get update -qq
+  - apt-get install -qq awscli
+  # Setup SSH deploy keys
+  - 'which ssh-agent || ( apt-get install -qq openssh-client )'
+  - mkdir -p ~/.aws
+  - echo "[default]" > ~/.aws/config
+  - echo "region = us-east-1" >> ~/.aws/config
+  - echo "[default]" >> ~/.aws/credentials
+  - echo "aws_access_key_id = $AWS_ACCESS_KEY_ID" >> ~/.aws/credentials
+  - echo "aws_secret_access_key = $AWS_SECRET_ACCESS_KEY" >> ~/.aws/credentials
+  - curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | apt-key add -
+  - echo "deb https://dl.yarnpkg.com/debian/ stable main" | tee /etc/apt/sources.list.d/yarn.list
+  - apt-get purge --auto-remove nodejs -y
+  - curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
+  - apt-get update -qq
+  - apt-get install -qq yarn nodejs -y
+
+deploy:
+  environment:
+    name: main
+    url: admin.decorandoaleiseca.app
+  script:
+    - echo "NODE_ENV=production" > .env
+    - echo "REACT_APP_BASE_URL=https://homerun-api.decorandoaleiseca.app/api/v1" >> .env
+    - echo "TEXT_EDITOR_KEY=zyqz0wpe7dibgdebg7cjhk0l9irhw0rrun1g5jytmhpzh3bi" >> .env
+    - yarn --production
+    - yarn install
+    - yarn build
+    - aws s3 sync build s3://decorandoaleiseca-admin --acl public-read
+    - aws cloudfront create-invalidation --distribution-id E3EPIBL5OBCA4W --paths "/*"
+
+  only:
+    - main
+
+

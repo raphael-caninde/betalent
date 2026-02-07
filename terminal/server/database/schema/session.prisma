@@ -1,0 +1,17 @@
+model SessionTable {
+  id         String    @id @db.Text
+  createdAt  DateTime  @default(now()) @db.Timestamp(6) @map("created_at")
+  updatedAt  DateTime  @updatedAt @db.Timestamp(6) @map("updated_at")
+  
+  userId     String    @db.Text @map("user_id")
+  User       UserTable @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  expiresAt  DateTime  @db.Timestamp(6) @map("expires_at")
+  token      String    @unique @db.Text
+  ipAddress  String?   @db.Text @map("ip_address")
+  userAgent  String?   @db.Text @map("user_agent")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}

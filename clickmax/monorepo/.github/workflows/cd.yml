@@ -1,0 +1,260 @@
+name: CD
+
+on:
+  push:
+    branches:
+      - trunk
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+' # production
+      - 'v[0-9]+.[0-9]+.[0-9]+-rc[0-9]+' # pre-release
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+env:
+  # https://consoledonottrack.com/
+  DO_NOT_TRACK: 1
+  # do not use developers cache
+  TURBO_TEAM: pipeline
+  # strict correct env value
+  CLICKMAX_ENV: ${{ github.ref_type == 'tag' && (contains(github.ref_name, '-rc') && 'prerelease' || 'production') || 'staging' }}
+  # domain name
+  CLICKMAX_DOMAIN: ${{ github.ref_type == 'tag' && (contains(github.ref_name, '-rc') && 'clickmax.cloud' || 'clickmax.io') || 'clickmax.dev' }}
+  # Disable cache reads if manual trigger
+  TURBO_CACHE: ${{ github.event_name == 'workflow_dispatch' && 'remote:w' || 'remote:rw' }}
+  # Build identifier
+  BUILD_ID: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+  VITE_BUILD_ID: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+  CLUSTER_NAME: ${{ github.ref_type == 'tag' && (contains(github.ref_name, '-rc') && 'cx-hml-cluster' || 'cx-prd-cluster') || 'cx-stg-cluster' }}
+
+jobs:
+  diffPackages:
+    name: Diff packages to deploy
+    runs-on: monorepo-runner
+
+    outputs:
+      docker: ${{ steps.filter.outputs.docker }}
+      static: ${{ steps.filter.outputs.static }}
+      hasDocker: ${{ steps.filter.outputs.hasDocker }}
+      hasStatic: ${{ steps.filter.outputs.hasStatic }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup node and restore cached dependencies
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Filter deployable packages
+        uses: actions/github-script@v7
+        id: filter
+        with:
+          script: |
+            const output = await require('./infra/scripts/filter-deploys')("${{ github.event.before }}", ${{ github.event_name == 'workflow_dispatch' }})
+
+            core.setOutput('docker', JSON.stringify(output.docker))
+            core.setOutput('hasDocker', output.docker.length > 0)
+            core.setOutput('static', JSON.stringify(output.static))
+            core.setOutput('hasStatic', output.static.length > 0)
+
+  deployDocker:
+    name: ${{ matrix.package.pretty_name }}
+    runs-on: monorepo-runner
+    needs:
+      - diffPackages
+
+    if: ${{ needs.diffPackages.outputs.hasDocker == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.diffPackages.outputs.docker) }}
+
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ matrix.package.deploy_name }}
+      # Newer builds should cancel older ones since older ones would be rapidly outdated
+      cancel-in-progress: true
+
+    environment:
+      name: ${{ matrix.package.pretty_name }}
+      url: ${{ matrix.package.public != false && format('https://{0}.{1}', matrix.package.deploy_name, env.CLICKMAX_DOMAIN) || null }}
+
+    steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Define docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/bilhon-technologies/clickmax/${{ matrix.package.deploy_name }}
+          tags: |
+            type=ref,event=tag,enabled=${{ github.ref_type == 'tag' }}
+            type=ref,event=branch,enabled=${{ github.ref_type == 'branch' }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver: docker-container
+
+      - name: Build and push to registry
+        uses: docker/build-push-action@v6
+        with:
+          build-args: PACKAGE=${{ matrix.package.name }}
+          cache-from: type=registry,ref=ghcr.io/bilhon-technologies/clickmax/${{ matrix.package.deploy_name }}:buildcache-${{ env.CLICKMAX_ENV }}
+          cache-to: type=registry,ref=ghcr.io/bilhon-technologies/clickmax/${{ matrix.package.deploy_name }}:buildcache-${{ env.CLICKMAX_ENV }},mode=max
+          file: infra/Dockerfile
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          # only add envs at build time if needEnvs is true
+          secrets: ${{ matrix.package.needEnvs && format('dotenv_key={0}', env.CLICKMAX_ENV == 'production' && secrets.DOTENV_KEY_PRODUCTION || (env.CLICKMAX_ENV == 'prerelease' && secrets.DOTENV_KEY_PRERELEASE || secrets.DOTENV_KEY_STAGING)) }}
+
+      - name: Install and configure kubectl
+        if: ${{ env.CLICKMAX_ENV != 'prerelease' }}
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.23.6
+
+      - name: AWS login
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.EKS_AWS_KEY }}
+          aws-secret-access-key: ${{ secrets.EKS_AWS_SECRET_KEY }}
+          aws-region: ${{ secrets.EKS_AWS_REGION }}
+
+      - name: EKS login
+        if: ${{ env.CLICKMAX_ENV != 'prerelease' }}
+        run: aws eks update-kubeconfig --region ${{ secrets.EKS_AWS_REGION }} --name monorepo
+
+      - name: Cluster image update
+        if: ${{ env.CLICKMAX_ENV != 'prerelease' }}
+        run: kubectl rollout restart deployment/${{ matrix.package.deploy_name }}-${{ env.CLICKMAX_ENV }} -n monorepo-${{ env.CLICKMAX_ENV }}
+
+      # ECS deploy (pre-release only)
+      - name: Get image URI
+        if: ${{ env.CLICKMAX_ENV == 'prerelease' }}
+        id: image-uri
+        run: |
+          IMAGE_URI="ghcr.io/bilhon-technologies/clickmax/${{ matrix.package.deploy_name }}:${{ env.BUILD_ID }}"
+          echo "uri=$IMAGE_URI" >> $GITHUB_OUTPUT
+
+      - name: Download task definition
+        if: ${{ env.CLICKMAX_ENV == 'prerelease' }}
+        run: |
+          aws ecs describe-task-definition --task-definition cx-hml-${{ matrix.package.deploy_name }}-task --query taskDefinition > cx-hml-${{ matrix.package.deploy_name }}-task.json
+
+      - name: Generate new task definition
+        if: ${{ env.CLICKMAX_ENV == 'prerelease' }}
+        id: cx-hml-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: cx-hml-${{ matrix.package.deploy_name }}-task.json
+          container-name: cx-hml-${{ matrix.package.deploy_name }}-container
+          image: ${{ steps.image-uri.outputs.uri }}
+
+      - name: Deploy aws ecs
+        if: ${{ env.CLICKMAX_ENV == 'prerelease' }}
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.cx-hml-task-def.outputs.task-definition }}
+          service: cx-hml-${{ matrix.package.deploy_name }}-service
+          cluster: ${{ env.CLUSTER_NAME }}
+          force-new-deployment: true
+
+  deployStatic:
+    name: ${{ matrix.package.pretty_name }}
+    runs-on: monorepo-runner
+    needs:
+      - diffPackages
+
+    if: ${{ needs.diffPackages.outputs.hasStatic == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.diffPackages.outputs.static) }}
+
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ matrix.package.deploy_name }}
+      # Newer builds should cancel older ones since older ones would be rapidly outdated
+      cancel-in-progress: true
+
+    environment:
+      name: ${{ matrix.package.pretty_name }}
+      url: https://${{ matrix.package.deploy_name }}.${{ env.CLICKMAX_DOMAIN }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup node and restore cached dependencies
+        uses: actions/setup-node@v4
+        with:
+          cache: pnpm
+          node-version-file: .nvmrc
+
+      - name: Setup AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Install Packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Pull Secrets from Vault into .env
+        run: pnpm --reporter=silent dotenv-vault decrypt $DOTENV_KEY > ${{ github.workspace }}/.env
+        env:
+          DOTENV_KEY: ${{ env.CLICKMAX_ENV == 'production' && secrets.DOTENV_KEY_PRODUCTION || (env.CLICKMAX_ENV == 'prerelease' && secrets.DOTENV_KEY_PRERELEASE || secrets.DOTENV_KEY_STAGING) }}
+
+      - name: Build Packages
+        run: pnpm build --filter=${{ matrix.package.name }}
+
+      - name: Deploy to S3
+        working-directory: ${{ matrix.package.dir }}
+        run: |
+          aws s3 sync dist/ s3://clickmax-${{ matrix.package.deploy_name }}/${{ env.CLICKMAX_ENV }}/latest --acl public-read --delete
+
+      - name: Invalidate CloudFront cache
+        run: |
+          export CLOUDFRONT_LATEST_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Aliases.Items && contains(Aliases.Items, '${{ matrix.package.deploy_name }}.${{ env.CLICKMAX_DOMAIN }}')].Id" --output text)
+          aws cloudfront create-invalidation --distribution-id $CLOUDFRONT_LATEST_ID --path "/*"
+
+  warn-slack:
+    name: Avisa no slack
+    runs-on: monorepo-runner
+    needs:
+      - deployDocker
+      - deployStatic
+
+    # Webhook avisa apenas de produção/pre-release
+    if: ${{ github.ref_type == 'tag' }}
+
+    steps:
+      - name: Call Slack Webhook
+        uses: fjogeleit/http-request-action@v1
+        with:
+          url: ${{ secrets.SLACK_DEPLOY_WEBHOOK_URL }}
+          method: POST
+          contentType: application/json
+          data: '{"BUILD_ID": "${{ env.BUILD_ID }}"}'

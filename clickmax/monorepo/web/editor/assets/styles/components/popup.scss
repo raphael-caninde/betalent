@@ -1,0 +1,72 @@
+@use '../variables/medias' as breakpoint;
+
+.cm-popup-content {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 100%;
+	overflow-y: auto;
+	overflow-x: hidden;
+	max-height: 85vh;
+}
+
+@media screen and (max-width: breakpoint.$tablet) {
+	.cm-popup-content {
+		width: 100% !important;
+	}
+}
+
+.cm-popup {
+	justify-content: center;
+	align-items: center;
+	width: 100%;
+	height: 100%;
+	position: fixed;
+	top: 0;
+	left: 0;
+	display: flex;
+	z-index: 1000;
+
+	&-overlay {
+		background-color: black;
+		opacity: 0.35;
+		position: fixed;
+		width: 100%;
+		height: 100%;
+		top: 0;
+		left: 0;
+		z-index: 101;
+	}
+
+	&-modal {
+		display: block;
+		position: fixed;
+		width: 42%;
+		background-color: white;
+		padding: 1.25rem;
+		min-height: 10rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-direction: column;
+		top: 70px;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 102;
+
+		.cm-popup-close-button {
+			position: absolute;
+			top: -16px;
+			right: -16px;
+			border-radius: 50%;
+			background-color: white;
+			width: 32px;
+			height: 32px;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			cursor: pointer;
+			z-index: 104;
+		}
+	}
+}

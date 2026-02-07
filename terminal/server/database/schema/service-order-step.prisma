@@ -1,0 +1,23 @@
+model ServiceOrderStepTable {
+  id               String                        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt        DateTime                      @default(now()) @map("created_at")
+  updatedAt        DateTime                      @default(now()) @updatedAt @map("updated_at")
+
+  serviceOrderId   String                        @map("service_order_id") @db.Uuid
+  ServiceOrder     ServiceOrderTable?            @relation(fields: [serviceOrderId], references: [id])
+
+  stepId           String                        @map("step_id") @db.Uuid
+  Step             StepTable                     @relation(fields: [stepId], references: [id])
+
+  approvedById     String?                       @map("approved_by") @db.Uuid
+  ApprovedBy       EmployeeTable?                @relation(fields: [approvedById], references: [id])
+
+  status           ServiceOrderStepStatus        @default(PENDING)
+  sequence         Int
+  isCurrent        Boolean                       @default(false) @map("is_current")
+
+  ServiceOrderObservationTable     ServiceOrderObservationTable[]
+  ServiceOrderStepRejectionHistory ServiceOrderStepRejectionHistory[]
+
+  @@map("service_order_steps")
+}

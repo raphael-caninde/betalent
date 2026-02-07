@@ -1,0 +1,31 @@
+name: Deploy stage
+
+on:
+  push:
+    branches:
+      - 'staging'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 18
+      - uses: aws-actions/configure-aws-credentials@v2
+        name: Deploy to AWS
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Build
+        run: |
+          echo "NODE_ENV=staging" >> .env
+          echo "REACT_APP_BASE_URL=https://stage-homerun-api.decorandoaleiseca.app/api/v1" >> .env
+          echo "TEXT_EDITOR_KEY=${{ secrets.TEXT_EDITOR_KEY }}" >> .env
+          echo "REACT_APP_IMG_S3_BASE_URL=${{ secrets.REACT_APP_IMG_S3_BASE_URL }}" >> .env
+          yarn install
+          yarn build
+          aws s3 sync build s3://decorandoaleiseca-admin-stage --acl public-read
+          aws cloudfront create-invalidation --distribution-id E39VT9NAJIGGOS --paths "/*"

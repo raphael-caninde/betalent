@@ -1,0 +1,28 @@
+{
+  "name": "@clickmax/editor-sdk",
+  "version": "1.0.0",
+  "private": true,
+  "sideEffects": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "generated"
+  ],
+  "scripts": {
+    "build": "orval",
+    "dev": "orval --watch",
+    "post-build": "cmsdk-fix-imports && pnpm -w format-sdk sdk/editor/generated && tsc"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "catalog:query",
+    "react": "catalog:react"
+  },
+  "devDependencies": {
+    "@clickmax/base-sdk": "workspace:^",
+    "@types/node": "catalog:node",
+    "axios": "catalog:query",
+    "orval": "catalog:query",
+    "typescript": "catalog:node"
+  }
+}

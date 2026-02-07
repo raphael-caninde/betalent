@@ -1,0 +1,341 @@
+volumes:
+  node_modules:
+    name: node_modules
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/node_modules
+  api_node_modules:
+    name: api_node_modules
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/api/node_modules
+  editor_node_modules:
+    name: editor_node_modules
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/ext/editor/node_modules
+  accounts_node_modules:
+    name: accounts_node_modules
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/web/accounts/node_modules
+  events_node_modules:
+    name: events_node_modules
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/web/events/node_modules
+  front_node_modules:
+    name: front_node_modules
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/web/front/node_modules
+  user_node_modules:
+    name: user_node_modules
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/web/user/node_modules
+  user_next:
+    name: user_next
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/web/user/.next
+  user_build:
+    name: user_build
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/web/user/build
+  webhooks_node_modules:
+    name: webhooks_node_modules
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/web/webhooks/node_modules
+  wrk_node_modules:
+    name: wrk_node_modules
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/wrk/node_modules
+  lib_environment_node_modules:
+    name: lib_environment_node_modules
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/lib/environment/node_modules
+  lib_tracker_node_modules:
+    name: lib_tracker_node_modules
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./.docker_data/lib/tracker/node_modules
+
+x-services-volume: &services-volume
+  - ./:/app
+  - node_modules:/app/node_modules
+  - api_node_modules:/app/api/node_modules
+  - editor_node_modules:/app/ext/editor/node_modules
+  - accounts_node_modules:/app/web/accounts/node_modules
+  - events_node_modules:/app/web/events/node_modules
+  - front_node_modules:/app/web/front/node_modules
+  - user_node_modules:/app/web/user/node_modules
+  - user_next:/app/web/user/.next
+  - user_build:/app/web/user/build
+  - webhooks_node_modules:/app/web/webhooks/node_modules
+  - wrk_node_modules:/app/wrk/node_modules
+  - lib_environment_node_modules:/app/lib/environment/node_modules
+  - lib_tracker_node_modules:/app/lib/tracker/node_modules
+
+x-services-env-file: &services-env-file
+  - ./ops/dev/.env.docker
+
+x-extra-hosts: &extra-hosts
+  - accounts.clickmax.localhost:host-gateway
+  - affiliates.clickmax.localhost:host-gateway
+  - api-funnel-builder.clickmax.localhost:host-gateway
+  - api-igaming.clickmax.localhost:host-gateway
+  - api-page-builder.clickmax.localhost:host-gateway
+  - api-payments.clickmax.localhost:host-gateway
+  - app.clickmax.localhost:host-gateway
+  - clickhouse.clickmax.localhost:host-gateway
+  - clickmax.localhost:host-gateway
+  - crm.clickmax.localhost:host-gateway
+  - funnel-builder.clickmax.localhost:host-gateway
+  - host.docker.internal:host-gateway
+  - page-builder-v2.clickmax.localhost:host-gateway
+  - page-builder.clickmax.localhost:host-gateway
+  - payments.clickmax.localhost:host-gateway
+  - products.clickmax.localhost:host-gateway
+  - s3.clickmax.localhost:host-gateway
+  - webhooks.clickmax.localhost:host-gateway
+
+services:
+  base_image:
+    image: base_image
+    container_name: base_image
+    build:
+      context: .
+      dockerfile: ops/dev/Dockerfile.base.dev
+      args:
+        - NPM_TOKEN=${NPM_TOKEN}
+        - DOCKER_SERVICE_PORT=${DOCKER_SERVICE_PORT}
+    volumes: *services-volume
+    env_file: *services-env-file
+    extra_hosts: *extra-hosts
+
+  install:
+    image: base_image
+    container_name: install
+    command: pnpm install
+    depends_on:
+      base_image:
+        condition: service_completed_successfully
+    volumes: *services-volume
+    env_file: *services-env-file
+    extra_hosts: *extra-hosts
+
+  build:
+    image: base_image
+    container_name: build
+    command:
+      - /bin/sh
+      - -c
+      - |
+        [ ! -z ${DOCKER_BUILD_APPS} ] && [ ! -z ${DOCKER_USER_RESTART} ] && pnpm --filter @clickmax/user build || echo "Skipping build container"
+    volumes: *services-volume
+    env_file: *services-env-file
+    extra_hosts: *extra-hosts
+    depends_on:
+      install:
+        condition: service_completed_successfully
+
+  user:
+    image: base_image
+    container_name: user
+    restart: unless-stopped
+    command:
+      - /bin/sh
+      - -c
+      - |
+        [ ! -z ${DOCKER_BUILD_APPS} ] && [ -z ${DOCKER_USER_RESTART} ] && pnpm --filter @clickmax/user build
+        pnpm --filter @clickmax/user generate
+        [ ! -z ${DOCKER_BUILD_APPS} ] && pnpm --filter @clickmax/user start || pnpm --filter @clickmax/user dev
+    depends_on:
+      build:
+        condition: service_completed_successfully
+    volumes: *services-volume
+    env_file: *services-env-file
+    extra_hosts: *extra-hosts
+    ports:
+      - 3025:3000
+
+  front:
+    image: base_image
+    container_name: front
+    restart: unless-stopped
+    command: pnpm --filter front dev
+    volumes: *services-volume
+    env_file: *services-env-file
+    extra_hosts: *extra-hosts
+    ports:
+      - 3024:3000
+    depends_on:
+      install:
+        condition: service_completed_successfully
+    logging:
+      options:
+        max-size: 100m
+
+  webhooks:
+    image: base_image
+    container_name: webhooks
+    restart: unless-stopped
+    command: pnpm --filter webhooks dev
+    volumes: *services-volume
+    env_file: *services-env-file
+    extra_hosts: *extra-hosts
+    ports:
+      - 3026:3000
+    depends_on:
+      install:
+        condition: service_completed_successfully
+    logging:
+      options:
+        max-size: 100m
+
+  create_databases:
+    image: create_databases
+    container_name: create_databases
+    build:
+      context: .
+      dockerfile: ops/dev/Dockerfile.database.dev
+    environment:
+      - POSTGRES_MULTIPLE_DATABASES=${CLICKMAX_DB_DATABASE},${CLICKMAX_WEBHOOKS_DB_DATABASE},${DOCKER_DB_DATABASE},${DOCKER_WEBHOOKS_DB_DATABASE}
+      - PGUSER=${DOCKER_DB_USER}
+      - PGHOST=${DOCKER_DB_HOST}
+      - PGPASSWORD=${DOCKER_DB_PASSWORD}
+      - PGPORT=${DOCKER_DB_PORT}
+    command: ./create-multiple-postgresql-databases.sh
+    extra_hosts: *extra-hosts
+    volumes:
+      - ./.docker_data/database:/var/lib/postgresql/data
+    logging:
+      options:
+        max-size: 100m
+
+  migrate:
+    image: base_image
+    container_name: migrate
+    command:
+      - /bin/sh
+      - -c
+      - |
+        pnpm --filter @clickmax/api migrate
+        pnpm --filter webhooks migrate up
+        pnpm --filter events migrate
+        pnpm --filter @clickmax/api seed run dev.js
+    volumes: *services-volume
+    env_file: *services-env-file
+    extra_hosts: *extra-hosts
+    depends_on:
+      install:
+        condition: service_completed_successfully
+      create_databases:
+        condition: service_completed_successfully
+    logging:
+      options:
+        max-size: 100m
+
+  workers:
+    image: workers
+    build:
+      context: .
+      dockerfile: ops/dev/Dockerfile.wrk.dev
+      args:
+        - NPM_TOKEN=${NPM_TOKEN}
+        - DOCKER_SERVICE_PORT=${DOCKER_SERVICE_PORT}
+    container_name: workers
+    restart: unless-stopped
+    command:
+      - /bin/sh
+      - -c
+      - pnpm --filter @clickmax/workers dev $(node ./ops/getWorkers.mjs)
+    volumes: *services-volume
+    env_file: *services-env-file
+    extra_hosts: *extra-hosts
+    depends_on:
+      install:
+        condition: service_completed_successfully
+    logging:
+      options:
+        max-size: 100m
+
+  accounts:
+    image: base_image
+    container_name: accounts
+    restart: unless-stopped
+    command: pnpm --filter accounts dev
+    volumes: *services-volume
+    extra_hosts: *extra-hosts
+    env_file: *services-env-file
+    ports:
+      - 3027:3000
+    depends_on:
+      install:
+        condition: service_completed_successfully
+    logging:
+      options:
+        max-size: 100m
+
+  editor:
+    image: base_image
+    container_name: editor
+    restart: unless-stopped
+    command: pnpm --filter @clickmax/editor dev
+    volumes: *services-volume
+    extra_hosts: *extra-hosts
+    env_file: *services-env-file
+    ports:
+      - 3028:3000
+    depends_on:
+      install:
+        condition: service_completed_successfully
+    logging:
+      options:
+        max-size: 100m
+
+  events:
+    image: base_image
+    container_name: events
+    restart: unless-stopped
+    command: pnpm --filter events dev
+    volumes: *services-volume
+    env_file: *services-env-file
+    extra_hosts: *extra-hosts
+    depends_on:
+      install:
+        condition: service_completed_successfully
+    logging:
+      options:
+        max-size: 100m

@@ -1,0 +1,24 @@
+{
+  "name": "@clickmax/sentry-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./options": "./dist/options.js"
+  },
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sentry/react": "^9.29.0"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@sinclair/typebox": "catalog:db",
+    "tslib": "catalog:node",
+    "typescript": "catalog:node"
+  }
+}

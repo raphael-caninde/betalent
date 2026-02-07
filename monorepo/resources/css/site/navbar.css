@@ -1,0 +1,71 @@
+/* Navbar */
+.navbar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1000;
+    color: #000d45 !important;
+    font-weight: 400;
+}
+.navbar-toggler {
+    color: #000d45 !important;
+    border: none !important;
+    padding: 0;
+    background: transparent !important;
+}
+.navbar-toggler-icon {
+    background-image: var(--bs-navbar-toggler-icon-bg) !important;
+}
+.navbar-nav .nav-link.active {
+    color: #000d45 !important;
+}
+.navbar-nav .nav-link {
+    color: #000d45 !important;
+
+    &:hover {
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 0.5rem;
+    }
+}
+
+.navbar-toggler:focus {
+    box-shadow: none;
+    outline: none !important;
+
+    &:hover,
+    &:active {
+        border: none !important;
+        outline: none !important;
+    }
+}
+/* end Navbar */
+
+/* Navbar light*/
+.navbar-light {
+    background: #000d45 !important;
+}
+.navbar-light .nav-link.active {
+    color: #664ea7 !important;
+}
+.navbar-light .navbar-nav .nav-link {
+    color: #664ea7 !important;
+}
+.navbar-light .track-logo {
+    color: #664ea7 !important;
+    font-weight: bold;
+}
+.navbar-light .navbar-toggler {
+    border: none !important;
+}
+/* Navbar */
+
+/* Navbar dark*/
+.navbar-dark {
+    background: rgb(102, 78, 167) !important;
+}
+
+@media (max-width: 480px) {
+    .navbar-logo {
+        width: 6.25rem !important;
+    }
+}

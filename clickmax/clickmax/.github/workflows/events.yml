@@ -1,0 +1,118 @@
+run-name: ClickMax Events ${{ github.ref == 'refs/heads/main' && 'Production' || 'Staging' }}
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+    paths:
+      - "web/events/**"
+      - "lib/**"
+      - "Dockerfile.events"
+      - ".github/workflows/events.yml"
+  workflow_dispatch:
+
+env:
+  NAMESPACE: ${{ github.ref == 'refs/heads/main' && 'clickmax-v1-events' || 'clickmax-v1-events-stage' }}
+  ECR_REPOSITORY: ${{ github.ref == 'refs/heads/main' && 'clickmax-events' || 'clickmax-events-stage' }}
+  EKS_FILE: ${{ github.ref == 'refs/heads/main' && 'ops/EKSdeployment-events.yaml' || 'ops/EKSdeployment-events-stage.yaml' }}
+  COMMIT_ID: ${GITHUB_SHA}
+  ENV: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging'  }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone
+        uses: actions/checkout@v4
+
+      - name: Retrieve secrets from Keeper
+        id: ksecrets
+        uses: Keeper-Security/ksm-action@master
+        with:
+          keeper-secret-config: ${{ github.ref == 'refs/heads/main' && secrets.KSM_CONFIG_PRODUCTION || secrets.KSM_CONFIG_STAGING  }}
+          secrets: |
+            AwsDeploy/custom_field/Key > AWS_DEPLOY_KEY
+            AwsDeploy/custom_field/Secret > AWS_DEPLOY_SECRET
+            AwsDeploy/custom_field/Region > AWS_DEPLOY_REGION
+
+            Kubernetes/file/kubeconfig.yaml > file:./kubeconfig.yaml
+
+            AwsLog/custom_field/Key > AWS_LOG_KEY
+            AwsLog/custom_field/Secret > AWS_LOG_SECRET
+            AwsLog/custom_field/Region > AWS_LOG_REGION
+
+            EventsDatabase/field/host[hostName] > DATABASE_HOST
+            EventsDatabase/field/host[port] > DATABASE_PORT
+            EventsDatabase/field/login > DATABASE_USER
+            EventsDatabase/field/password > DATABASE_PASSWORD
+            EventsDatabase/custom_field/Database > DATABASE_DATABASE
+
+            ClickmaxDb/custom_field/Database > CLICKMAX_DB_DATABASE
+            ClickmaxDb/custom_field/Host > CLICKMAX_DB_HOST
+            ClickmaxDb/custom_field/Password > CLICKMAX_DB_PASSWORD
+            ClickmaxDb/custom_field/Port > CLICKMAX_DB_PORT
+            ClickmaxDb/custom_field/User > CLICKMAX_DB_USER
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ steps.ksecrets.outputs.AWS_DEPLOY_KEY }}
+          aws-secret-access-key: ${{ steps.ksecrets.outputs.AWS_DEPLOY_SECRET }}
+          aws-region: ${{ steps.ksecrets.outputs.AWS_DEPLOY_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, tag, and push image to Amazon ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          docker image build \
+          --build-arg CLICKMAX_EVENTS_DB_DATABASE=${{ steps.ksecrets.outputs.DATABASE_DATABASE }} \
+          --build-arg CLICKMAX_EVENTS_DB_HOST=${{ steps.ksecrets.outputs.DATABASE_HOST }} \
+          --build-arg CLICKMAX_EVENTS_DB_PASSWORD=${{ steps.ksecrets.outputs.DATABASE_PASSWORD }} \
+          --build-arg CLICKMAX_EVENTS_DB_PORT=${{ steps.ksecrets.outputs.DATABASE_PORT }} \
+          --build-arg CLICKMAX_EVENTS_DB_USER=${{ steps.ksecrets.outputs.DATABASE_USER }} \
+          --build-arg CLICKMAX_AWS_LOG_KEY=${{ steps.ksecrets.outputs.AWS_LOG_KEY }} \
+          --build-arg CLICKMAX_AWS_LOG_REGION=${{ steps.ksecrets.outputs.AWS_LOG_REGION }} \
+          --build-arg CLICKMAX_AWS_LOG_SECRET=${{ steps.ksecrets.outputs.AWS_LOG_SECRET }} \
+          --build-arg CLICKMAX_ENV=${{ env.ENV }} \
+          --build-arg CLICKMAX_DB_DATABASE=${{ steps.ksecrets.outputs.CLICKMAX_DB_DATABASE }} \
+          --build-arg CLICKMAX_DB_HOST=${{ steps.ksecrets.outputs.CLICKMAX_DB_HOST }} \
+          --build-arg CLICKMAX_DB_PASSWORD=${{ steps.ksecrets.outputs.CLICKMAX_DB_PASSWORD }} \
+          --build-arg CLICKMAX_DB_PORT=${{ steps.ksecrets.outputs.CLICKMAX_DB_PORT }} \
+          --build-arg CLICKMAX_DB_USER=${{ steps.ksecrets.outputs.CLICKMAX_DB_USER }} \
+          --build-arg COMMITID=${{ env.COMMIT_ID }} \
+          --tag ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest \
+          --tag ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.COMMIT_ID }} \
+          -f Dockerfile.events \
+          .
+          docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+          docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.COMMIT_ID }}
+
+      - name: Install and configure kubectl
+        run: |
+          # VERSION=$(curl --silent https://storage.googleapis.com/kubernetes-release/release/stable.txt)
+          # https://github.com/aws/aws-cli/issues/6920#issuecomment-1117981158
+          VERSION=v1.23.6
+          curl https://storage.googleapis.com/kubernetes-release/release/$VERSION/bin/linux/amd64/kubectl \
+            --progress-bar \
+            --location \
+            --remote-name
+          chmod +x kubectl
+          sudo mv kubectl /usr/local/bin/
+
+      - name: Deploy
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          export ECR_REPOSITORY=${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}
+          export IMAGE_TAG=${{ env.COMMIT_ID }}
+          export KUBECONFIG=kubeconfig.yaml
+          envsubst < ops/kustomization.tmpl.yaml > ops/kustomization.yaml
+          kubectl config set-context --current --namespace=${{ env.NAMESPACE }}
+          kubectl set image ${{ env.NAMESPACE }}=${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.COMMIT_ID }} -f ${{ env.EKS_FILE }}
+  

@@ -1,0 +1,157 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <style>
+        html { height:100%; }
+        body { 
+            margin:0;
+            background:rgba(0,0,0,0); /*transparent*/
+            height:100%;
+            overflow:hidden;
+            font-family:Sans-Serif;
+            font-size:14px;
+            font-weight:300;
+            line-height:1.7; 
+            opacity:0;
+            transition: opacity 0.1s ease;
+        }
+        label {width:100%;padding-bottom:4px;display:block;}
+        input[type=number] {
+            font-size:14px;
+            font-weight:300;
+            letter-spacing:1px;
+            padding:10px;
+            height:42px;
+            box-sizing:border-box
+        }
+        input[type=number]:focus {outline:none}
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+        }
+
+        body {opacity:0}
+        svg {
+            overflow: hidden;
+            vertical-align: middle;
+            pointer-events: none;
+        }
+
+        .is-tab-content {
+            display: none;
+            padding: 10px 20px 20px;
+            flex-direction: column;
+        }
+
+       
+        button {
+            width: auto;
+            height: 36px;
+            line-height: 1;    
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0 15px;
+            border: none;
+            cursor: pointer;
+            font-family: sans-serif;
+            letter-spacing: 1px;
+            font-size: 11px;
+            font-weight: 300;
+            text-transform: uppercase;
+            text-align: center;
+            position: relative;
+            border-radius: 0;
+            box-shadow: 0px 3px 6px -6px rgb(0 0 0 / 32%);  
+        }
+        button span {
+            margin-left: 8px;
+            font-size: 10px;
+        }
+        svg {
+            overflow: hidden;
+            vertical-align: middle;
+            pointer-events: none;
+        }
+        .is-icon-flex {
+            width: 14px;
+            height: 14px;
+        }
+
+        button.is-btn-color {
+            border: rgba(200,200,200,0.5) 1px solid !important;
+        }
+    </style>
+</head>
+<body>
+    <div style="padding:0;position:relative;z-index:1;height:100%;">
+        <div id="divMenuleGeneral" class="is-tab-content" data-group="menu" style="display:block;
+            position: absolute;
+            top: 0px;
+            width: 100%;
+            height: 100vh;
+            box-sizing: border-box;
+            overflow-y: auto;">
+                     <div style="display: flex; flex-flow: row;margin-top:15px">
+
+                <div style="display:flex;flex-direction:column;width:100%; margin-right:5px;">
+                    <label for="inpNumber" style="width:100%;margin-top:20px;"><span data-lang>Numero do telefone</span>:</label>
+                    <div style="display: flex;">
+                        <input id="inpNumber" type="number" placeholder="Ex: 559999999" style="width:100%;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function construct() {
+
+            var inpNumber = document.querySelector('#inpNumber');
+
+            var html = 
+                '<div>' +
+                    '<link rel="stylesheet" href="https://cdn.positus.global/production/resources/robbu/whatsapp-button/whatsapp-button.css">' +
+                    `<a id="robbu-whatsapp-button" class="right" target="_blank" href="https://api.whatsapp.com/send?phone=${inpNumber.value}">` +
+                    '  <img src="https://cdn.positus.global/production/resources/robbu/whatsapp-button/whatsapp-icon.svg">'+
+                    '</a>'+
+                '</div>' +
+                '<scr' + 'ipt>' +
+                    'var whatsAppReady = function (fn) {' +
+                        'var stateCheck = setInterval(function () {' +
+                            'if (typeof WhatsApp === "undefined") return;' +
+                            'clearInterval(stateCheck);' +
+                            'try { fn() } catch (e) { }' +
+                        '}, 1);' +
+                    '};' +
+                '</scr' + 'ipt>';
+
+            setHtml(html);
+
+            var settings = '{' +
+                '"number": "' + document.querySelector("#inpNumber").value + '"' +
+            '}';
+
+            setSettings(settings);
+        }
+
+        function setHtml(html) {
+            parent.document.querySelector('#hidModuleCode').value = html;
+        }
+
+        function setSettings(settings) {
+            parent.document.querySelector('#hidModuleSettings').value = settings;
+        }
+
+        document.body.style.opacity = 1;
+    </script>
+</body>
+</html>

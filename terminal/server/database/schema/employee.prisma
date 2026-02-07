@@ -1,0 +1,36 @@
+model EmployeeTable {
+  id                               String                                 @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt                        DateTime                               @default(now()) @map("created_at")
+  updatedAt                        DateTime                               @default(now()) @updatedAt @map("updated_at")
+  deletedAt                        DateTime?                              @map("deleted_at")
+
+  companyId                        String?                                @map("company_id") @db.Uuid
+  Company                          CompanyTable?                          @relation(fields: [companyId], references: [id])
+
+  workspaceId                     String?                                 @db.Uuid @map("workspace_id")
+  workspace                       WorkspaceTable?                         @relation(fields: [workspaceId], references: [id])
+
+
+  name                             String
+  email                            String                                 @unique
+  registration                     String                                 @unique
+  jobTitle                         String                                 @map("job_title")
+
+  PrimaryRequester                 ServiceOrderTable[]                    @relation("PrimaryRequester")
+  SecondaryRequester               ServiceOrderTable[]                    @relation("SecondaryRequester")
+  SafetyObserver                   ServiceOrderConfinedSpaceTable[]       @relation("SafetyObserver")
+  EntrySupervisor                  ServiceOrderConfinedSpaceTable[]       @relation("EntrySupervisor")
+  CreatedByServiceOrders           ServiceOrderTable[]
+  ServiceOrderLogTable             ServiceOrderLogTable[]
+  ServiceOrderTeamTable            ServiceOrderTeamTable[]
+  ServiceOrderSignatureTable       ServiceOrderSignatureTable[]
+  ServiceOrderObservationTable     ServiceOrderObservationTable[]
+  ServiceOrderQuestionAnswerTable  ServiceOrderQuestionAnswerTable[]
+  ServiceOrderStepTable            ServiceOrderStepTable[]
+  UserTable                        UserTable[]
+  EmployeeDocumentTable            EmployeeDocumentTable[]
+  ServiceOrderRevalidateTable      ServiceOrderRevalidateTable[]
+  ServiceOrderStepRejectionHistory ServiceOrderStepRejectionHistory[]
+
+  @@map("employees")
+}

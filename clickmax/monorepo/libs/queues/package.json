@@ -1,0 +1,23 @@
+{
+  "name": "@clickmax/queues",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clickmax/api-utils": "workspace:^",
+    "bullmq": "catalog:bullmq",
+    "fastify": "catalog:fastify",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/node": "catalog:node",
+    "typescript": "catalog:node"
+  }
+}

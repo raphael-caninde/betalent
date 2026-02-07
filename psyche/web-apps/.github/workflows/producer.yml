@@ -1,0 +1,49 @@
+run-name: Build Turing Producer ${{ github.ref == 'refs/heads/main' && 'Prod' || 'Stage' }}
+
+on:
+  push:
+    branches:
+      - main
+      - stage
+    paths:
+      - "apps/producer/**"
+      - ".github/workflows/producer.yml"
+
+  workflow_dispatch:
+
+env:
+  BUCKET_URL: ${{ github.ref == 'refs/heads/main' && 's3://turing-producer' || 's3://turing-producer-stage'  }}
+  API_URL:  ${{ github.ref == 'refs/heads/main' && 'https://api.turing.com.br' || 'https://api-stage.turing.com.br'  }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone
+        uses: actions/checkout@v3
+
+      - name: Use Node.js  20.14.0
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20.14.0
+
+      - run:  |
+          npm install -g pnpm
+          npm install -g @microsoft/rush
+          rush update
+          cd apps/producer
+          echo "VITE_API_BASE_URL=${{ env.API_URL }}" > .env
+          pnpm build
+
+      - name: Setup AWS credentials
+        uses: aws-actions/configure-aws-credentials@v3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_DEPLOY_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_DEPLOY_SECRET }}
+          aws-region: ${{ secrets.AWS_DEPLOY_REGION }}
+
+      - name: Deploy to S3
+        run: aws s3 sync apps/producer/dist/ ${{ env.BUCKET_URL }} --acl public-read
+
+      - name: Creating invalidation
+        run: aws cloudfront create-invalidation --distribution-id ${{ github.ref == 'refs/heads/main' && secrets.PRODUCER_CF_ID || secrets.PRODUCER_CF_ID_STAGE }} --paths "/*"

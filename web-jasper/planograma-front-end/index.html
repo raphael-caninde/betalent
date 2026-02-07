@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt">
+
+<head>
+  <script>
+    const setTheme = (theme) => {
+      const prefersTheme = localStorage.getItem('theme')
+      if (prefersTheme) {
+        document.documentElement.classList.add(prefersTheme === 'dark' && 'app-dark')
+      } else {
+        const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.classList.add(prefersDarkScheme ? 'app-dark' : '')
+        localStorage.setItem('theme', prefersDarkScheme ? 'dark' : 'light')
+      }
+    }
+    setTheme()
+  </script>
+  <script>
+    window.embeddedChatbotConfig = {
+      chatbotId: 'iRdmF1-QYy6N-3yM5HTSX',
+      domain: 'www.chatbase.co'
+    }
+  </script>
+
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/wj.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+    rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebJasper</title>
+  <!-- Make sure Fabric.js is loaded first -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/4.5.0/fabric.min.js"></script>
+  <script src="https://docs.opencv.org/4.5.0/opencv.js"></script>
+</head>
+
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>

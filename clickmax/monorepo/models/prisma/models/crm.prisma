@@ -1,0 +1,211 @@
+/// historico das ativadades do lead
+model LeadActivity {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  leadId    String @map("lead_id") @db.Uuid
+  name      String
+  category  String
+  /// nome do evento que foi disparado
+  eventName String @map("event_name")
+  /// payload onde fica os detalhes da atividade
+  meta      Json?
+
+  /// Agrupador de atividades. Este campo é usado para vincular eventos relacionados, como "emailDelivered" e "emailOpened".
+  aggregateId String? @map("aggregate_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  lead Leads @relation(fields: [leadId], references: [id])
+
+  @@index([leadId], type: Hash)
+  @@schema("crm")
+}
+
+model PublicIngestLinks {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  urlToken String  @map("url_token")
+  name     String
+  active   Boolean @default(true)
+
+  /// (UUID) O User do qual esse ingest link pertence. Isso aqui está em outro banco de dados.
+  ownerId String @map("owner_id") @db.Uuid
+
+  leads Leads[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  @@index([urlToken], type: Hash)
+  @@index([ownerId], type: Hash)
+  @@schema("crm")
+}
+
+model LeadSubmissions {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  leadId String @map("lead_id") @db.Uuid
+  lead   Leads  @relation(fields: [leadId], references: [id])
+
+  cookie      String?
+  utmSource   String? @map("utm_source")
+  utmMedium   String? @map("utm_medium")
+  utmCampaign String? @map("utm_campaign")
+  utmContent  String? @map("utm_content")
+  utmTerm     String? @map("utm_term")
+  referer     String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index(leadId, type: Hash)
+  @@schema("crm")
+}
+
+/// Armazena todos os leads capturados pelo usuário.
+model Leads {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name           String?
+  /// Endereço de IP que estava usando quando foi capturado.
+  ipAddress      String?    @map("ip_address")
+  /// @kyselyType(KyselyTypes.CrmLeadsUserInfo) Dados retornados pelo serviço IP Stack.
+  userInfo       Json?      @map("user_info")
+  /// Língua primária do Lead. Se for inglês e estivermos enviando e-mails em Português, pode ser um problema.
+  language       String?
+  /// E-mail principal do Lead.
+  email          String?
+  /// E-mail secundário do Lead (se houver).
+  secondaryEmail String?    @map("secondary_email")
+  telephone      String?
+  /// Se não estiver presente, use o telephone.
+  whatsappNumber String?    @map("whatsapp_number")
+  /// ID Numerico vem do telegram
+  telegramId     BigInt?    @map("telegram_id")
+  city           String?
+  state          String?
+  address        String?
+  /// Endereço de entrega.
+  delivery       String?
+  status         LeadStatus @default(created)
+  genderIdentity Gender?    @map("gender_identity")
+  /// @kyselyType(KyselyTypes.CrmLeadsPreferences)
+  preferences    Json?
+  /// Profissão do lead
+  profession     String?
+  /// Data de Aniversário do Lead. Util pra fazer campanhas
+  birthday       DateTime?  @db.Date
+  /// True se tiver comprado pelo menos um produto.
+  client         Boolean    @default(false)
+  /// Score calculado de acordo com fórmula mais complexa, levando em conta muitos fatores. Ainda falta documentar o algoritmo.
+  score          Float      @default(0)
+  /// Verdadeiro se o usuário concorda com as políticas de LGPT no formulário de lead. Devemos deixar esse campo como obrigatório, pois leads que não podemos entrar em contato não nos interessam muito.
+  lgpdApproved   Boolean    @default(false) @map("lgpd_approved")
+  visitors       String[]   @default([]) @db.VarChar(64)
+
+  /// Documento de identidade do lead (cpf)
+  document String?
+
+  publicIngestLinkId String?            @map("public_ingest_link_id") @db.Uuid
+  publicIngestLink   PublicIngestLinks? @relation(fields: [publicIngestLinkId], references: [id])
+
+  /// (UUID) O User do qual esse lead pertence. Isso aqui está em outro banco de dados.
+  ownerId   String  @map("owner_id") @db.Uuid
+  /// (UUID) O projeto que deu origem a este lead. Isso aqui está em outro banco de dados.
+  projectId String? @map("project_id") @db.Uuid
+  /// (UUID) A página de captura que deu origem a este lead. Isso aqui está em outro banco de dados.
+  pageId    String? @map("page_id") @db.Uuid
+  /// (UUID) O funil de onde veio este lead. Isso aqui está em outro banco de dados.
+  funnelId  String? @map("funnel_id") @db.Uuid
+
+  /// Validação do email com o zero-bounce
+  emailStatus        EmailValidationStatus @default(pending) @map("email_status")
+  /// Data de validação do email
+  emailValidatedAt   DateTime?             @map("email_validated_at")
+  /// Motivo do email ser inválido
+  emailInvalidReason String?               @map("email_invalid_reason")
+
+  /// Data de deleção do lead (se houver).
+  deletedAt DateTime? @map("deleted_at")
+
+  submissions LeadSubmissions[]
+
+  appliedTags  AppliedTags[]
+  LeadActivity LeadActivity[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  @@unique([ownerId, email], map: "DELETE_CASO_APARECA_NA_MIGRACAO_email_owner_deleted_at")
+  @@index(projectId, type: Hash)
+  @@index(pageId, type: Hash)
+  @@index(funnelId, type: Hash)
+  @@index(email, type: Hash)
+  @@index(visitors, type: Gin)
+  @@schema("crm")
+}
+
+/// Representa uma tag que depois pode ser aplicada a um Lead, a fim de ser utilizado em buscas e outras funcionalidades.
+model Tags {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name   String
+  /// Indica se essa tag é uma tag de sistema ou se foi criada pelo usuário. Existem tags que o próprio sistema vincula automaticamente ao lead, que são uma espécie de life cycle events do lead dentro do sistema.
+  system Boolean @default(false)
+  /// Cor da tag em hexadecimal sem o #
+  color  String  @default("A821D8") @db.VarChar(6)
+
+  /// (UUID) O User do qual essa tag pertence. Isso aqui está em outro banco de dados.
+  ownerId String @map("owner_id") @db.Uuid
+
+  appliedTags        AppliedTags[]
+  kanbanSettingsTags KanbanSettingsTags[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  @@index([ownerId], type: Hash)
+  @@schema("crm")
+}
+
+/// Uma tag aplicada a um Lead
+model AppliedTags {
+  /// Para adicionar contexto ao vínculo. Pode ser útil depois na hora de fazer a timeline de interações do cliente, na página de detalhes do Lead (v2).
+  payload Json?
+  /// Schema para validar o payload.
+  schema  String?
+
+  leadId String @map("lead_id") @db.Uuid
+  lead   Leads  @relation(fields: [leadId], references: [id])
+  tagId  String @map("tag_id") @db.Uuid
+  tag    Tags   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@id([leadId, tagId])
+  @@index(leadId, type: Hash)
+  @@index(tagId, type: Hash)
+  @@schema("crm")
+}
+
+/// Armazena todas as listas criadas pelo usuário
+model Lists {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name        String
+  description String
+
+  /// @kyselyType(KyselyTypes.CrmListFilter) Precisamos armazenar a estrutura de filtro usada para dar origem a essa lista no ato de sua criação ou edição.
+  filter Json
+
+  favorite Boolean @default(false)
+
+  /// (UUID) O User do qual essa lista pertence. Isso aqui está em outro banco de dados.
+  ownerId String @map("owner_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  @@index([ownerId], type: Hash)
+  @@schema("crm")
+}

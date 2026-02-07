@@ -1,0 +1,86 @@
+name: Testes depois do Deploy em Stage
+run-name: ${{ github.actor }}  Teste Automatico Decorando - On Push
+on:
+  workflow_run: # <--- Este é o GATILHO chave!
+    workflows: ["Teste Manual Decorando"] # Nome exato do workflow de deploy que queremos monitorar  "Deploy stage"
+    types:
+      - completed # Dispara este workflow quando o workflow "Deploy Stage" é concluído
+    # branches:
+    #   - staging # Opcional: Garante que só será disparado para runs na branch 'stage'
+
+jobs:
+  run_automated_tests:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }} # Apenas execute se o workflow de deploy terminou com SUCESSO
+    runs-on: ubuntu-22.04 # Use a versão mais recente do Ubuntu
+    permissions: write-all # Mantenha se precisar de permissões elevadas para relatórios, etc.
+
+    strategy:
+      max-parallel: 1
+      matrix:
+        browser: [Chromium]
+      fail-fast: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+        with:
+          ref: ${{ github.event.workflow_run.head_branch }} # Checkout da branch que disparou o workflow original
+
+      - name: Install Python 3.12.6
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12.6'
+
+      - name: Install Node.js 20.18.0
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20.18.0'
+
+      - name: Install Requirements
+        run: |
+          cd qa
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          sudo npx playwright install-deps
+          rfbrowser init
+
+      - name: Run Robot WEB testes
+        env: 
+          # NOME: ${{ secrets.NOME }}
+          USUARIO_1: ${{ secrets.USUARIO_1 }}
+          SENHA_USUARIO_1: ${{ secrets.SENHA_USUARIO_1 }}
+          USUARIO_2: ${{ secrets.USUARIO_2 }}
+          SENHA_USUARIO_2: ${{ secrets.SENHA_USUARIO_2 }}
+        run: |
+          cd qa
+          robot  -d Reports-${{ matrix.browser }}  -v BROWSER:${{ matrix.browser }}  -v HEADLESS:True  -i Regressao  Casos_de_Teste.robot
+
+
+      - name: Clean up Reports (on success)
+        if: ${{ success() }} 
+        run: |
+          echo "Todos os testes passaram! Deletando a pasta de Reports/browser..."
+          rm -rf ./qa/Reports-${{ matrix.browser }}/browser/*
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reports-${{ matrix.browser }}
+          path: ./qa/Reports-${{ matrix.browser }}
+          if-no-files-found: ignore
+          retention-days: 2
+
+      - name: Download Test Results
+        if: always()
+        uses: actions/download-artifact@v4
+        with:
+          name: Reports-${{ matrix.browser }}
+          
+      - name: Send Test Results to Email
+        if: always()
+        uses: joonvena/robotframework-reporter-action@v2.5
+        with:
+          report_path: ./qa/Reports-${{ matrix.browser }}
+          gh_access_token: ${{ secrets.GITHUB_TOKEN }}
+          show_passed_tests: true     # qdo true, mostra todos os testes ok/nok

@@ -1,0 +1,29 @@
+{
+  "name": "@clickmax/clickhouse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clickhouse/client": "^1.11.0",
+    "@clickhouse/client-common": "^1.11.0",
+    "@clickmax/envs": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@founderpath/kysely-clickhouse": "^1.6.1",
+    "@sinclair/typebox": "catalog:db",
+    "fastify": "catalog:fastify",
+    "fastify-plugin": "catalog:fastify",
+    "kysely": "catalog:db",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/node": "catalog:node",
+    "typescript": "catalog:node"
+  }
+}

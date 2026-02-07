@@ -1,0 +1,64 @@
+'use client'
+
+import { cn } from '@/utils/classnames'
+import { BubbleMenu as _BubbleMenu, isTextSelection } from '@tiptap/react'
+
+const ignoresActive = [
+  'horizontalRule',
+  'customDivider',
+  'customImage',
+  'customLink',
+]
+
+function customShouldShow (params) {
+  const { editor, view, from, to, state } = params
+
+  const { doc, selection } = state
+  const { empty } = selection
+
+  const isEmptyTextBlock =
+    !doc.textBetween(from, to).length && isTextSelection(state.selection)
+
+  const isChildOfMenu = this.element.contains(document.activeElement)
+
+  const hasEditorFocus = view.hasFocus() || isChildOfMenu
+
+  const isIgnoreActive = ignoresActive.some(type => editor.isActive(type))
+
+  return (
+    hasEditorFocus &&
+    !empty &&
+    !isEmptyTextBlock &&
+    editor.isEditable &&
+    !isIgnoreActive
+  )
+}
+
+export const BubbleMenu = ({ children, ...props }) => (
+  <_BubbleMenu
+    className='flex w-max rounded-2xl border border-gray-100 bg-white'
+    tippyOptions={{ arrow: false }}
+    shouldShow={customShouldShow}
+    {...props}
+  >
+    {children}
+  </_BubbleMenu>
+)
+
+BubbleMenu.displayName = 'EmailEditorBubbleMenu'
+
+export const BubbleMenuControls = ({ className = '', ...props }, ref) => (
+  <div
+    className={cn('flex divide-x divide-gray-300 py-2', className)}
+    ref={ref}
+    {...props}
+  />
+)
+
+BubbleMenuControls.displayName = 'EmailEditorBubbleMenuControls'
+
+export const BubbleMenuGroup = ({ className = '', ...props }, ref) => (
+  <div className={cn('flex gap-4 px-4', className)} ref={ref} {...props} />
+)
+
+BubbleMenuGroup.displayName = 'EmailEditorBubbleMenuGroup'

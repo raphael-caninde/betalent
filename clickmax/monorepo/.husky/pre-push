@@ -1,0 +1,2 @@
+# Runs knip before pushing
+./node_modules/.bin/knip --cache --no-config-hints --no-progress

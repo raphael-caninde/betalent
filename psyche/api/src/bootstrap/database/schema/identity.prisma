@@ -1,0 +1,238 @@
+model Organizations {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  name      String    @db.Text
+
+  OrganizationPlans OrganizationPlans[]
+  OrganizationUsers OrganizationUsers[]
+  Chats             Chats[]
+  DataSources       DataSources[]
+  Agents            Agents[]
+  Farms             Farms[]
+
+  @@map("organizations")
+  @@schema("identity")
+}
+
+model Users {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  firstName   String    @map("first_name") @db.Text
+  lastName    String    @map("last_name") @db.Text
+  email       String    @unique @db.Text
+  password    String    @db.Text
+  origin      String?   @db.Text
+  lastLoginAt DateTime? @map("last_login_at")
+  phone       String?   @db.Text
+
+  OrganizationUsers     OrganizationUsers[]
+  Chats                 Chats[]
+  Messages              Messages[]
+  Configs               Configs[]
+  DataSourcesPermission DataSourcesPermission[]
+
+  termsOfServiceAcceptedAt  DateTime? @map("terms_of_service_accepted_at")
+  privacyPolicyAcceptedAt   DateTime? @map("privacy_policy_accepted_at")
+  marketingEmailsAcceptedAt DateTime? @map("marketing_emails_accepted_at")
+
+  @@map("users")
+  @@schema("identity")
+}
+
+model Plans {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  name String @db.Text
+
+  PlanLimits        PlanLimits[]
+  OrganizationPlans OrganizationPlans[]
+
+  @@map("plans")
+  @@schema("identity")
+}
+
+model PlanLimits {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  planId String @map("plan_id") @db.Uuid
+  plan   Plans  @relation(fields: [planId], references: [id])
+
+  key   String @unique @db.Text
+  name  String @db.Text
+  limit Int    @db.Integer
+
+  @@index([planId])
+  @@map("plan_limits")
+  @@schema("identity")
+}
+
+model FeatureFlags {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  key    String @unique @db.Text
+  name   String @db.Text
+  /// @kyselyType(KyselyTypes.FeatureFlagsConfig)
+  config Json   @db.Json
+
+  @@map("feature_flags")
+  @@schema("identity")
+}
+
+model Permissions {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  action     PermissionsAction
+  subject    PermissionsSubject
+  /// @kyselyType(KyselyTypes.PermissionsConditions)
+  conditions Json?              @db.Json
+  inverted   Boolean            @default(false)
+
+  OrganizationUserPermissions OrganizationUserPermissions[]
+  PermissionGroups            PermissionGroups[]
+
+  @@map("permissions")
+  @@schema("identity")
+}
+
+model Groups {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  name String @db.Text
+
+  PermissionGroups       PermissionGroups[]
+  OrganizationUserGroups OrganizationUserGroups[]
+
+  @@map("groups")
+  @@schema("identity")
+}
+
+model PermissionGroups {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  permissionId String      @map("permission_id") @db.Uuid
+  permission   Permissions @relation(fields: [permissionId], references: [id])
+
+  groupId String @map("group_id") @db.Uuid
+  group   Groups @relation(fields: [groupId], references: [id])
+
+  @@index([permissionId])
+  @@index([groupId])
+  @@map("permission_groups")
+  @@schema("identity")
+}
+
+model OrganizationPlans {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  organizationId String        @map("organization_id") @db.Uuid
+  organization   Organizations @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  planId String @map("plan_id") @db.Uuid
+  plan   Plans  @relation(fields: [planId], references: [id])
+
+  @@index([organizationId])
+  @@index([planId])
+  @@map("organization_plans")
+  @@schema("identity")
+}
+
+model OrganizationUsers {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  organizationId String        @map("organization_id") @db.Uuid
+  organization   Organizations @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  userId                      String                        @map("user_id") @db.Uuid
+  user                        Users                         @relation(fields: [userId], references: [id])
+  OrganizationUserPermissions OrganizationUserPermissions[]
+  OrganizationUserGroups      OrganizationUserGroups[]
+
+  @@unique([organizationId, userId])
+  @@index([organizationId])
+  @@index([userId])
+  @@map("organization_users")
+  @@schema("identity")
+}
+
+model OrganizationUserPermissions {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  organizationUserId String            @map("organization_user_id") @db.Uuid
+  organizationUser   OrganizationUsers @relation(fields: [organizationUserId], references: [id], onDelete: Cascade)
+
+  permissionId String      @map("permission_id") @db.Uuid
+  permission   Permissions @relation(fields: [permissionId], references: [id])
+
+  @@index([organizationUserId])
+  @@index([permissionId])
+  @@map("organization_user_permissions")
+  @@schema("identity")
+}
+
+model OrganizationUserGroups {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  organizationUserId String            @map("organization_user_id") @db.Uuid
+  organizationUser   OrganizationUsers @relation(fields: [organizationUserId], references: [id], onDelete: Cascade)
+
+  groupId String @map("group_id") @db.Uuid
+  group   Groups @relation(fields: [groupId], references: [id])
+
+  @@index([organizationUserId])
+  @@index([groupId])
+  @@map("organization_user_groups")
+  @@schema("identity")
+}
+
+enum PermissionsAction {
+  create
+  read
+  update
+  delete
+
+  @@schema("identity")
+}
+
+enum PermissionsSubject {
+  permission
+  organization
+  user
+  enterprise
+
+  @@schema("identity")
+}

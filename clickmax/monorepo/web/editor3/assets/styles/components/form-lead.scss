@@ -1,0 +1,56 @@
+@use '../variables/medias' as breakpoint;
+
+.cm-form-lead {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 420px;
+	padding: 24px;
+	border-radius: 16px;
+
+	.cm-label {
+		float: left;
+		width: 100%;
+		margin-bottom: 5px;
+	}
+
+	.cm-input {
+		margin-bottom: 16px;
+	}
+
+	.cm-select {
+		margin-bottom: 16px;
+	}
+
+	.cm-checkbox__label {
+		display: flex;
+		flex-direction: row;
+		gap: 8px;
+		margin-bottom: 16px;
+	}
+
+	&__submit-button {
+		display: flex;
+		max-width: max-content;
+		padding: 8px 16px;
+		justify-content: center;
+		align-items: center;
+		gap: 8px;
+		border: none;
+		border-radius: 4px;
+		background: #3f11f5;
+
+		color: #fff;
+		text-align: center;
+		font-size: 12px;
+		font-style: normal;
+		font-weight: 700;
+		line-height: 16px;
+	}
+}
+
+@media screen and (max-width: breakpoint.$tablet) {
+	.cm-form {
+		width: 100% !important;
+	}
+}

@@ -1,0 +1,237 @@
+model Combos {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  primaryOfferId String @map("primary_offer_id") @db.Uuid
+  primaryOffer   Offers @relation("primaryOffer", fields: [primaryOfferId], references: [id])
+
+  subOfferId String @map("sub_offer_id") @db.Uuid
+  subOffer   Offers @relation("subOffer", fields: [subOfferId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([primaryOfferId], type: Hash)
+  @@index([subOfferId], type: Hash)
+  @@schema("products")
+}
+
+model Deliverables {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  url         String?              @db.VarChar
+  title       String?              @db.VarChar
+  description String?              @db.VarChar
+  type        String?              @db.VarChar
+  category    DeliverablesCategory @default(file)
+  size        String?              @db.VarChar
+  /// @kyselyType(KyselyTypes.ProductsDeliverableEvent)
+  event       Json?                @map("event") @db.Json
+  /// @kyselyType(KyselyTypes.ProductsDeliverableEmail)
+  email       Json?                @map("email") @db.Json
+  /// @kyselyType(KyselyTypes.ProductsDeliverableMembership)
+  membership  Json?                @map("membership") @db.Json
+  /// @kyselyType(KyselyTypes.ProductsDeliverableLinks)
+  links       Json[]
+
+  /// UUID
+  ownerId String @map("owner_id") @db.Uuid
+
+  offerDeliverables OfferDeliverables[]
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@schema("products")
+}
+
+model Products {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name String      @db.VarChar
+  type ProductType @default(external)
+
+  /// UUID
+  projectId String @map("project_id") @db.Uuid
+  /// UUID
+  ownerId   String @map("owner_id") @db.Uuid
+
+  Offers Offers[]
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@index([projectId], type: Hash)
+  @@schema("products")
+}
+
+model OffersSupportEmail {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  email      String    @db.Citext
+  ownerId    String    @map("owner_id") @db.Uuid
+  verifiedAt DateTime? @map("verified_at") @db.Timestamp(6)
+  /// Token para validar o email de suporte da oferta
+  token      String?   @map("token") @db.VarChar
+
+  offers Offers[]
+
+  @@unique([email, ownerId])
+  @@index([ownerId, email])
+  @@schema("products")
+}
+
+model Offers {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  isMain              Boolean             @default(false) @map("is_main")
+  hash                String              @db.VarChar
+  externalUrl         String?             @map("external_url") @db.VarChar
+  name                String              @db.VarChar
+  description         String?             @db.VarChar
+  language            String?             @db.VarChar
+  country             String?             @db.VarChar
+  limitToRefund       Int?                @map("limit_to_refund")
+  supportEmail        String?             @map("support_email") @db.VarChar
+  offerSupportEmailId String?             @map("offer_support_email_id") @db.Uuid
+  offersSupportEmail  OffersSupportEmail? @relation(fields: [offerSupportEmailId], references: [id])
+
+  currency           OfferCurrency
+  originalPrice      Int                 @map("original_price")
+  newPrice           Int?                @map("new_price")
+  showTimer          Boolean             @default(false) @map("show_timer")
+  /// @kyselyType(KyselyTypes.ProductsOfferCheckoutImages)
+  checkoutImages     Json                @default("{ \"side\": { \"title\": null, \"type\": null, \"size\": null }, \"cover\": { \"title\": null, \"type\": null, \"size\": null }, \"product\": { \"title\": null, \"type\": null, \"size\": null } }") @map("checkout_images")
+  type               OfferType
+  status             OfferStatus         @default(pending)
+  refusedReason      String?             @map("refused_reason") @db.VarChar
+  moderatorId        String?             @map("moderator_id") @db.Uuid
+  moderatedAt        DateTime?           @map("moderated_at") @db.Timestamp(6)
+  internalNotes      String?             @map("internal_notes") @db.VarChar
+  /// @kyselyType(KyselyTypes.ProductsOfferPaymentMethod)
+  paymentMethods     Json                @default("{ \"pix\": { \"active\": true }, \"credit\": { \"active\": true, \"installments\": 1 }, \"boleto\": { \"active\": true }, \"recurrence\": null }") @map("payment_methods")
+  /// @kyselyType(KyselyTypes.ProductsOfferMembershipData)
+  membershipData     Json                @default("{}") @map("membership_data") // TODO: remove after migration to deliverables table
+  /// @kyselyType(KyselyTypes.ProductsOfferAdditionalInfo)
+  additionalInfo     Json                @default("{}") @map("additional_info")
+  isRecurrent        Boolean             @default(false) @map("is_recurrent")
+  pendingModeration  Boolean             @default(false) @map("pending_moderation")
+  requiredAddress    Boolean             @default(true) @map("required_address")
+  defaultCommission  Int?                @map("default_commission")
+  defaultInstallment Int                 @default(1) @map("default_installment")
+  salesCount         Int                 @default(0) @map("sales_count")
+  firstSaleAt        DateTime?           @map("first_sale_at")
+  offerDeliverables  OfferDeliverables[]
+
+  /// UUID
+  ownerId String @map("owner_id") @db.Uuid
+
+  productId String   @map("product_id") @db.Uuid
+  products  Products @relation(fields: [productId], references: [id])
+
+  primaryOffer  Combos[]        @relation("primaryOffer")
+  subOffer      Combos[]        @relation("subOffer")
+  coproductions Coproductions[]
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([moderatorId], type: Hash)
+  @@index([ownerId], type: Hash)
+  @@index([productId], type: Hash)
+  @@schema("products")
+}
+
+/// Offer <> Deliverables
+model OfferDeliverables {
+  deliverables   Deliverables @relation(fields: [deliverablesId], references: [id])
+  deliverablesId String       @map("deliverables_id") @db.Uuid
+
+  offerId String @map("offer_id") @db.Uuid
+  offers  Offers @relation(fields: [offerId], references: [id])
+
+  @@id([deliverablesId, offerId])
+  @@schema("products")
+}
+
+model Coproductions {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  email      String             @db.VarChar
+  commission Int
+  status     CoproductionStatus
+
+  ownerId String @map("owner_id") @db.Uuid
+
+  offerId String @map("offer_id") @db.Uuid
+  offers  Offers @relation(fields: [offerId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@index([offerId], type: Hash)
+  @@schema("products")
+}
+
+enum ProductType {
+  external
+  internal
+
+  @@schema("products")
+}
+
+enum OfferType {
+  community
+  course
+  ebook
+  event
+  physical
+  other
+  services
+  software
+  consultancy
+  mentorship
+
+  @@schema("products")
+}
+
+enum OfferCurrency {
+  BRL
+  EUR
+  USD
+
+  @@schema("products")
+}
+
+enum OfferStatus {
+  pending
+  refused
+  blocked
+  approved
+  incomplete
+  archived
+
+  @@schema("products")
+}
+
+enum CoproductionStatus {
+  active
+  blocked
+
+  @@schema("products")
+}
+
+enum DeliverablesCategory {
+  file
+  link
+  event
+  email
+  membership
+
+  @@schema("products")
+}

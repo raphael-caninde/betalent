@@ -1,0 +1,5 @@
+export * from './plugin.js'
+export * as CrmQueries from './queries/index.js'
+export * as CrmQueriesV2 from './queries/stream-lists.v2.js'
+export * from './schema.js'
+export * from './types.js'

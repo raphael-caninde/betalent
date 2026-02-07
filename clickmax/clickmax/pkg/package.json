@@ -1,0 +1,11 @@
+{
+  "type": "module",
+  "devDependencies": {
+    "dotenv-cli": "^7.2.1",
+    "zx": "^7.2.3"
+  },
+  "scripts": {
+    "ensure": "zx ensure.js",
+    "publish": "zx publish.js"
+  }
+}

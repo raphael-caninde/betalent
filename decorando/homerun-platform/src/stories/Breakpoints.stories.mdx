@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/addon-docs'
+
+<Meta title='Styles/Breakpoints' />
+
+# Breakpoints
+
+Breakpoints for reponsive layout
+
+<table>
+	<tr>
+		<th>Extra Small (XS)</th>
+		<td> >= 320px</td>
+	</tr>
+	<tr>
+		<th>Small (SM)</th>
+		<td> >= 540px</td>
+	</tr>
+	<tr>
+		<th>Medium (MD)</th>
+		<td> >= 768px</td>
+	</tr>
+	<tr>
+		<th>Large (LG)</th>
+		<td> >= 992px</td>
+	</tr>
+	<tr>
+		<th>Extra Large (XL)</th>
+		<td> >= 1200px</td>
+	</tr>
+	<tr>
+		<th>Extra Extra Large (2XL)</th>
+		<td> >= 1600px</td>
+	</tr>
+</table>
+
+Using in stitches:
+
+```js
+import { styled } from '@styles/theme'
+
+const Title = styled('h1', {
+	fontSize: '24px',
+
+	'@md': {
+		fontSize: '32px',
+	},
+})
+```

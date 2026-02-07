@@ -1,0 +1,26 @@
+{
+	"editor.defaultFormatter": "biomejs.biome",
+	"editor.codeActionsOnSave": {
+		"source.organizeImports.biome": "explicit"
+	},
+	"tailwindCSS.experimental.classRegex": [
+		["tv\\((([^()]*|\\([^()]*\\))*)\\)", "[\"'`]([^\"'`]*).*?[\"'`]"],
+		"/\\*\\s*tw\\s*\\*/\\s*'([^']*)'",
+		"/\\*\\s*tw\\s*\\*/\\s*\"([^\"]*)\""
+	],
+	"tailwindCSS.classAttributes": ["className", ".*ClassName*"],
+	"tailwindCSS.experimental.configFile": {
+		"apps/enterprise/src/index.css": ["apps/enterprise/**"],
+		"apps/producer/src/index.css": ["apps/producer/**"],
+		"packages/ui/src/theme.css": ["packages/ui/**"]
+	},
+	"files.associations": {
+		"*.css": "tailwindcss"
+	},
+	"[typescriptreact]": {
+		"editor.defaultFormatter": "biomejs.biome"
+	},
+	"[typescript]": {
+		"editor.defaultFormatter": "biomejs.biome"
+	}
+}

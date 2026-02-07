@@ -1,0 +1,16 @@
+FROM node:20-bookworm-slim
+ARG \
+  NPM_TOKEN \
+  DOCKER_SERVICE_PORT
+
+WORKDIR /app
+
+ADD . .
+
+RUN apt-get update
+RUN apt-get install python3 build-essential -y --no-install-recommends
+RUN npm install -g pnpm
+
+RUN npm config set "//packages.clickmax.io/:_authToken" "$NPM_TOKEN"
+
+EXPOSE ${DOCKER_SERVICE_PORT}

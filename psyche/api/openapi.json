@@ -1,0 +1,4674 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Psyche API",
+    "version": "1.0.0"
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "HttpError": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number"
+          },
+          "code": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Websocket": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "description": "Schema que define os dados que podem ser enviados para o websocket",
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "chat"
+                ]
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "chatId": {
+                    "format": "uuid",
+                    "minLength": 36,
+                    "maxLength": 36,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "data"
+            ]
+          },
+          "output": {
+            "description": "Schema que define os dados que podem ser recebidos do websocket",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "enum": [
+                      "InvalidSchema"
+                    ]
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "invalid-schema"
+                    ]
+                  },
+                  "errors": {
+                    "type": "array",
+                    "items": {}
+                  }
+                },
+                "required": [
+                  "error",
+                  "name",
+                  "code",
+                  "errors"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "enum": [
+                      "NoResponse"
+                    ]
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "no-response"
+                    ]
+                  }
+                },
+                "required": [
+                  "error",
+                  "name",
+                  "code"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "enum": [
+                      "UnknownType"
+                    ]
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "unknown-type"
+                    ]
+                  }
+                },
+                "required": [
+                  "error",
+                  "name",
+                  "code"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "generic"
+                    ]
+                  }
+                },
+                "required": [
+                  "error",
+                  "name",
+                  "code"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "enum": [
+                      "UnknownError"
+                    ]
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "unknown-error"
+                    ]
+                  }
+                },
+                "required": [
+                  "error",
+                  "name",
+                  "code"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "chat"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      },
+                      "chatId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "message",
+                      "chatId"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "data"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ]
+      }
+    }
+  },
+  "paths": {
+    "/ws/": {
+      "get": {
+        "tags": [
+          "ws"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Use o protocolo wss:// para a conexão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Websocket",
+                  "description": "Use o protocolo wss:// para a conexão"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/login": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "format": "email",
+                    "minLength": 5,
+                    "maxLength": 255,
+                    "type": "string",
+                    "example": "user@psyche.localhost"
+                  },
+                  "password": {
+                    "minLength": 8,
+                    "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&*!,.?]).{8,}$",
+                    "type": "string",
+                    "example": "123456aB!"
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/me": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "email": {
+                      "format": "email",
+                      "minLength": 5,
+                      "maxLength": 255,
+                      "type": "string",
+                      "example": "user@psyche.localhost"
+                    },
+                    "firstName": {
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "type": "string",
+                      "example": "John"
+                    },
+                    "lastName": {
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "type": "string",
+                      "example": "Doe"
+                    },
+                    "phone": {
+                      "minLength": 11,
+                      "maxLength": 11,
+                      "pattern": "^\\d{11}$",
+                      "type": "string",
+                      "example": "11912345678"
+                    },
+                    "permissions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "create"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "read"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "update"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "delete"
+                                ]
+                              }
+                            ]
+                          },
+                          "subject": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "permission"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "organization"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "user"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "enterprise"
+                                ]
+                              }
+                            ]
+                          },
+                          "conditions": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "inverted": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "action",
+                          "subject",
+                          "inverted"
+                        ]
+                      }
+                    },
+                    "organizations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 3,
+                            "maxLength": 100,
+                            "type": "string",
+                            "example": "Psyche"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 3,
+                            "maxLength": 100,
+                            "type": "string",
+                            "example": "user"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "createdAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "firstName",
+                    "lastName"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/user": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "type": "string",
+                    "example": "John"
+                  },
+                  "lastName": {
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "type": "string",
+                    "example": "Doe"
+                  },
+                  "email": {
+                    "format": "email",
+                    "minLength": 5,
+                    "maxLength": 255,
+                    "type": "string",
+                    "example": "user@psyche.localhost"
+                  },
+                  "password": {
+                    "minLength": 8,
+                    "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&*!,.?]).{8,}$",
+                    "type": "string",
+                    "example": "123456aB!"
+                  },
+                  "termsAcceptance": {
+                    "type": "object",
+                    "properties": {
+                      "termsOfService": {
+                        "type": "boolean"
+                      },
+                      "privacyPolicy": {
+                        "type": "boolean"
+                      },
+                      "marketingEmails": {
+                        "default": false,
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "termsOfService",
+                      "privacyPolicy"
+                    ]
+                  }
+                },
+                "required": [
+                  "firstName",
+                  "lastName",
+                  "email",
+                  "password",
+                  "termsAcceptance"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "email": {
+                      "format": "email",
+                      "minLength": 5,
+                      "maxLength": 255,
+                      "type": "string",
+                      "example": "user@psyche.localhost"
+                    },
+                    "firstName": {
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "type": "string",
+                      "example": "John"
+                    },
+                    "lastName": {
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "type": "string",
+                      "example": "Doe"
+                    },
+                    "phone": {
+                      "minLength": 11,
+                      "maxLength": 11,
+                      "pattern": "^\\d{11}$",
+                      "type": "string",
+                      "example": "11912345678"
+                    },
+                    "permissions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "create"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "read"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "update"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "delete"
+                                ]
+                              }
+                            ]
+                          },
+                          "subject": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "permission"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "organization"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "user"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "enterprise"
+                                ]
+                              }
+                            ]
+                          },
+                          "conditions": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "inverted": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "action",
+                          "subject",
+                          "inverted"
+                        ]
+                      }
+                    },
+                    "organizations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 3,
+                            "maxLength": 100,
+                            "type": "string",
+                            "example": "Psyche"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 3,
+                            "maxLength": 100,
+                            "type": "string",
+                            "example": "user"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "createdAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "firstName",
+                    "lastName"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/user/{id}": {
+      "put": {
+        "tags": [
+          "identity"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "type": "string",
+                    "example": "John"
+                  },
+                  "lastName": {
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "type": "string",
+                    "example": "Doe"
+                  },
+                  "email": {
+                    "format": "email",
+                    "minLength": 5,
+                    "maxLength": 255,
+                    "type": "string",
+                    "example": "user@psyche.localhost"
+                  },
+                  "phone": {
+                    "minLength": 11,
+                    "maxLength": 11,
+                    "pattern": "^\\d{11}$",
+                    "type": "string",
+                    "example": "11912345678"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "email": {
+                      "format": "email",
+                      "minLength": 5,
+                      "maxLength": 255,
+                      "type": "string",
+                      "example": "user@psyche.localhost"
+                    },
+                    "firstName": {
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "type": "string",
+                      "example": "John"
+                    },
+                    "lastName": {
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "type": "string",
+                      "example": "Doe"
+                    },
+                    "phone": {
+                      "minLength": 11,
+                      "maxLength": 11,
+                      "pattern": "^\\d{11}$",
+                      "type": "string",
+                      "example": "11912345678"
+                    },
+                    "permissions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "create"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "read"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "update"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "delete"
+                                ]
+                              }
+                            ]
+                          },
+                          "subject": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "permission"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "organization"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "user"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "enterprise"
+                                ]
+                              }
+                            ]
+                          },
+                          "conditions": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "inverted": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "action",
+                          "subject",
+                          "inverted"
+                        ]
+                      }
+                    },
+                    "organizations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 3,
+                            "maxLength": 100,
+                            "type": "string",
+                            "example": "Psyche"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 3,
+                            "maxLength": 100,
+                            "type": "string",
+                            "example": "user"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "createdAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "firstName",
+                    "lastName"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "identity"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/organization": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "minLength": 36,
+                        "maxLength": 36,
+                        "type": "string"
+                      },
+                      "name": {
+                        "minLength": 3,
+                        "maxLength": 100,
+                        "type": "string",
+                        "example": "Psyche"
+                      },
+                      "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "createdAt"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "type": "string",
+                    "example": "Psyche"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {}
+      }
+    },
+    "/identity/organization/{id}": {
+      "put": {
+        "tags": [
+          "identity"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "type": "string",
+                    "example": "Psyche"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "name": {
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "type": "string",
+                      "example": "Psyche"
+                    },
+                    "createdAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "createdAt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "identity"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/terms-of-use": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "contentMediaType": "text/html",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/privacy-policy": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "contentMediaType": "text/html",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/user/csv": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "user": {
+                        "format": "uuid",
+                        "minLength": 36,
+                        "maxLength": 36,
+                        "type": "string"
+                      },
+                      "organization": {
+                        "format": "uuid",
+                        "minLength": 36,
+                        "maxLength": 36,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "user",
+                      "organization"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/user/change-password": {
+      "put": {
+        "tags": [
+          "identity"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "newPassword": {
+                    "minLength": 8,
+                    "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&*!,.?]).{8,}$",
+                    "type": "string",
+                    "example": "123456aB!"
+                  },
+                  "oldPassword": {
+                    "minLength": 8,
+                    "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&*!,.?]).{8,}$",
+                    "type": "string",
+                    "example": "123456aB!"
+                  }
+                },
+                "required": [
+                  "newPassword",
+                  "oldPassword"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/organization/{id}/users": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "in": "query",
+            "name": "perPage",
+            "required": false
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "orgUserId": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 3,
+                            "maxLength": 100,
+                            "type": "string",
+                            "example": "John"
+                          },
+                          "email": {
+                            "format": "email",
+                            "minLength": 5,
+                            "maxLength": 255,
+                            "type": "string",
+                            "example": "user@psyche.localhost"
+                          },
+                          "group": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "format": "uuid",
+                                "minLength": 36,
+                                "maxLength": 36,
+                                "type": "string"
+                              },
+                              "name": {
+                                "minLength": 3,
+                                "maxLength": 100,
+                                "type": "string",
+                                "example": "user"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "orgUserId",
+                          "name",
+                          "email",
+                          "group"
+                        ]
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "number"
+                        },
+                        "totalPages": {
+                          "type": "number"
+                        },
+                        "currentPage": {
+                          "type": "number"
+                        },
+                        "perPage": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "totalPages",
+                        "currentPage",
+                        "perPage"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "type": "string",
+                    "example": "John"
+                  },
+                  "email": {
+                    "format": "email",
+                    "minLength": 5,
+                    "maxLength": 255,
+                    "type": "string",
+                    "example": "user@psyche.localhost"
+                  },
+                  "groupId": {
+                    "format": "uuid",
+                    "minLength": 36,
+                    "maxLength": 36,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "groupId"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orgUserId": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "name": {
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "type": "string",
+                      "example": "John"
+                    },
+                    "email": {
+                      "format": "email",
+                      "minLength": 5,
+                      "maxLength": 255,
+                      "type": "string",
+                      "example": "user@psyche.localhost"
+                    },
+                    "group": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "format": "uuid",
+                          "minLength": 36,
+                          "maxLength": 36,
+                          "type": "string"
+                        },
+                        "name": {
+                          "minLength": 3,
+                          "maxLength": 100,
+                          "type": "string",
+                          "example": "user"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "orgUserId",
+                    "name",
+                    "email",
+                    "group"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/organization/users/{orgUserId}": {
+      "delete": {
+        "tags": [
+          "identity"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "orgUserId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "identity"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "groupId": {
+                    "format": "uuid",
+                    "minLength": 36,
+                    "maxLength": 36,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "groupId"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "orgUserId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orgUserId": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "name": {
+                      "minLength": 3,
+                      "maxLength": 100,
+                      "type": "string",
+                      "example": "John"
+                    },
+                    "email": {
+                      "format": "email",
+                      "minLength": 5,
+                      "maxLength": 255,
+                      "type": "string",
+                      "example": "user@psyche.localhost"
+                    },
+                    "group": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "format": "uuid",
+                          "minLength": 36,
+                          "maxLength": 36,
+                          "type": "string"
+                        },
+                        "name": {
+                          "minLength": 3,
+                          "maxLength": 100,
+                          "type": "string",
+                          "example": "user"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "orgUserId",
+                    "name",
+                    "email",
+                    "group"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/organization/groups": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "minLength": 36,
+                        "maxLength": 36,
+                        "type": "string"
+                      },
+                      "name": {
+                        "minLength": 3,
+                        "maxLength": 100,
+                        "type": "string",
+                        "example": "user"
+                      },
+                      "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "createdAt"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/organization/{organizationId}/farm/{farmId}": {
+      "get": {
+        "tags": [
+          "farm"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "farmId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "name": {
+                      "maxLength": 128,
+                      "type": "string"
+                    },
+                    "phone": {
+                      "minLength": 11,
+                      "maxLength": 11,
+                      "pattern": "^\\d{11}$",
+                      "type": "string",
+                      "example": "11912345678"
+                    },
+                    "zipCode": {
+                      "maxLength": 9,
+                      "type": "string"
+                    },
+                    "address": {
+                      "maxLength": 256,
+                      "type": "string"
+                    },
+                    "neighborhood": {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    "number": {
+                      "type": "string"
+                    },
+                    "complement": {
+                      "maxLength": 256,
+                      "type": "string"
+                    },
+                    "city": {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    "uf": {
+                      "maxLength": 2,
+                      "type": "string"
+                    },
+                    "organizationId": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "deletedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "zipCode",
+                    "address",
+                    "neighborhood",
+                    "city",
+                    "uf",
+                    "organizationId",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "farm"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  "phone": {
+                    "minLength": 11,
+                    "maxLength": 11,
+                    "pattern": "^\\d{11}$",
+                    "type": "string",
+                    "example": "11912345678"
+                  },
+                  "zipCode": {
+                    "maxLength": 9,
+                    "type": "string"
+                  },
+                  "address": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "neighborhood": {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "number": {
+                    "type": "string"
+                  },
+                  "complement": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "city": {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "uf": {
+                    "maxLength": 2,
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "farmId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "name": {
+                      "maxLength": 128,
+                      "type": "string"
+                    },
+                    "phone": {
+                      "minLength": 11,
+                      "maxLength": 11,
+                      "pattern": "^\\d{11}$",
+                      "type": "string",
+                      "example": "11912345678"
+                    },
+                    "zipCode": {
+                      "maxLength": 9,
+                      "type": "string"
+                    },
+                    "address": {
+                      "maxLength": 256,
+                      "type": "string"
+                    },
+                    "neighborhood": {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    "number": {
+                      "type": "string"
+                    },
+                    "complement": {
+                      "maxLength": 256,
+                      "type": "string"
+                    },
+                    "city": {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    "uf": {
+                      "maxLength": 2,
+                      "type": "string"
+                    },
+                    "organizationId": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "deletedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "zipCode",
+                    "address",
+                    "neighborhood",
+                    "city",
+                    "uf",
+                    "organizationId",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "farm"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "farmId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/organization/{organizationId}/farm": {
+      "get": {
+        "tags": [
+          "farm"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "in": "query",
+            "name": "perPage",
+            "required": false
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "name": {
+                            "maxLength": 128,
+                            "type": "string"
+                          },
+                          "phone": {
+                            "minLength": 11,
+                            "maxLength": 11,
+                            "pattern": "^\\d{11}$",
+                            "type": "string",
+                            "example": "11912345678"
+                          },
+                          "zipCode": {
+                            "maxLength": 9,
+                            "type": "string"
+                          },
+                          "address": {
+                            "maxLength": 256,
+                            "type": "string"
+                          },
+                          "neighborhood": {
+                            "maxLength": 64,
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "string"
+                          },
+                          "complement": {
+                            "maxLength": 256,
+                            "type": "string"
+                          },
+                          "city": {
+                            "maxLength": 64,
+                            "type": "string"
+                          },
+                          "uf": {
+                            "maxLength": 2,
+                            "type": "string"
+                          },
+                          "organizationId": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "deletedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "zipCode",
+                          "address",
+                          "neighborhood",
+                          "city",
+                          "uf",
+                          "organizationId",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "number"
+                        },
+                        "totalPages": {
+                          "type": "number"
+                        },
+                        "currentPage": {
+                          "type": "number"
+                        },
+                        "perPage": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "totalPages",
+                        "currentPage",
+                        "perPage"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "farm"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  "phone": {
+                    "minLength": 11,
+                    "maxLength": 11,
+                    "pattern": "^\\d{11}$",
+                    "type": "string",
+                    "example": "11912345678"
+                  },
+                  "zipCode": {
+                    "maxLength": 9,
+                    "type": "string"
+                  },
+                  "address": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "neighborhood": {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "number": {
+                    "type": "string"
+                  },
+                  "complement": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "city": {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "uf": {
+                    "maxLength": 2,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "zipCode",
+                  "address",
+                  "neighborhood",
+                  "city",
+                  "uf"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "name": {
+                      "maxLength": 128,
+                      "type": "string"
+                    },
+                    "phone": {
+                      "minLength": 11,
+                      "maxLength": 11,
+                      "pattern": "^\\d{11}$",
+                      "type": "string",
+                      "example": "11912345678"
+                    },
+                    "zipCode": {
+                      "maxLength": 9,
+                      "type": "string"
+                    },
+                    "address": {
+                      "maxLength": 256,
+                      "type": "string"
+                    },
+                    "neighborhood": {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    "number": {
+                      "type": "string"
+                    },
+                    "complement": {
+                      "maxLength": 256,
+                      "type": "string"
+                    },
+                    "city": {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    "uf": {
+                      "maxLength": 2,
+                      "type": "string"
+                    },
+                    "organizationId": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "deletedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "zipCode",
+                    "address",
+                    "neighborhood",
+                    "city",
+                    "uf",
+                    "organizationId",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/organization/{organizationId}/farm/{farmId}/fieldPlot": {
+      "post": {
+        "tags": [
+          "farm"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  "cropId": {
+                    "format": "uuid",
+                    "minLength": 36,
+                    "maxLength": 36,
+                    "type": "string"
+                  },
+                  "variety": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "notes": {
+                    "maxLength": 1024,
+                    "type": "string"
+                  },
+                  "polygon": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "cropId",
+                  "variety",
+                  "polygon"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "farmId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "name": {
+                      "maxLength": 128,
+                      "type": "string"
+                    },
+                    "cropId": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "variety": {
+                      "maxLength": 256,
+                      "type": "string"
+                    },
+                    "notes": {
+                      "maxLength": 1024,
+                      "type": "string"
+                    },
+                    "polygon": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "cropId",
+                    "variety",
+                    "polygon"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "farm"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "in": "query",
+            "name": "perPage",
+            "required": false
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "farmId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "name": {
+                            "maxLength": 128,
+                            "type": "string"
+                          },
+                          "variety": {
+                            "maxLength": 256,
+                            "type": "string"
+                          },
+                          "notes": {
+                            "maxLength": 1024,
+                            "type": "string"
+                          },
+                          "address": {
+                            "maxLength": 256,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "variety",
+                          "address"
+                        ]
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "number"
+                        },
+                        "totalPages": {
+                          "type": "number"
+                        },
+                        "currentPage": {
+                          "type": "number"
+                        },
+                        "perPage": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "totalPages",
+                        "currentPage",
+                        "perPage"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/organization/{organizationId}/farm/{farmId}/fieldPlot/{id}": {
+      "get": {
+        "tags": [
+          "farm"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "farmId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "name": {
+                      "maxLength": 128,
+                      "type": "string"
+                    },
+                    "variety": {
+                      "maxLength": 256,
+                      "type": "string"
+                    },
+                    "notes": {
+                      "maxLength": 1024,
+                      "type": "string"
+                    },
+                    "address": {
+                      "maxLength": 256,
+                      "type": "string"
+                    },
+                    "crops": {
+                      "maxLength": 128,
+                      "type": "string"
+                    },
+                    "polygon": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "format": "uuid",
+                          "minLength": 36,
+                          "maxLength": 36,
+                          "type": "string"
+                        },
+                        "coordinates": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number"
+                              },
+                              "y": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "coordinates"
+                      ]
+                    },
+                    "createdAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "deletedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "variety",
+                    "address",
+                    "crops",
+                    "polygon",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "farm"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  "variety": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "notes": {
+                    "maxLength": 1024,
+                    "type": "string"
+                  },
+                  "cropId": {
+                    "format": "uuid",
+                    "minLength": 36,
+                    "maxLength": 36,
+                    "type": "string"
+                  },
+                  "polygon": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "farmId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "maxLength": 128,
+                      "type": "string"
+                    },
+                    "variety": {
+                      "maxLength": 256,
+                      "type": "string"
+                    },
+                    "notes": {
+                      "maxLength": 1024,
+                      "type": "string"
+                    },
+                    "cropId": {
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36,
+                      "type": "string"
+                    },
+                    "polygon": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "farm"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "farmId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/organization/farm/fieldPlot/crops": {
+      "get": {
+        "tags": [
+          "farm"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "minLength": 36,
+                        "maxLength": 36,
+                        "type": "string"
+                      },
+                      "key": {
+                        "maxLength": 128,
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "key",
+                      "name"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/chat": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chatId": {
+                    "format": "uuid",
+                    "minLength": 36,
+                    "maxLength": 36,
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "questionId": {
+                          "format": "uuid",
+                          "minLength": 36,
+                          "maxLength": 36,
+                          "type": "string"
+                        },
+                        "answer": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "format": "uuid",
+                              "minLength": 36,
+                              "maxLength": 36,
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "createdAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "message",
+                            "createdAt"
+                          ]
+                        },
+                        "chatId": {
+                          "format": "uuid",
+                          "minLength": 36,
+                          "maxLength": 36,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "questionId",
+                        "answer",
+                        "chatId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "in": "query",
+            "name": "perPage",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 3,
+                            "type": "string",
+                            "example": "Yellowstone"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "subtitle": {
+                            "minLength": 3,
+                            "type": "string",
+                            "example": "Resumo da conversa sobre Yellowstone"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "createdAt",
+                          "subtitle"
+                        ]
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "number"
+                        },
+                        "totalPages": {
+                          "type": "number"
+                        },
+                        "currentPage": {
+                          "type": "number"
+                        },
+                        "perPage": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "totalPages",
+                        "currentPage",
+                        "perPage"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/chat/{id}/messages": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "minLength": 36,
+                        "maxLength": 36,
+                        "type": "string"
+                      },
+                      "chatId": {
+                        "format": "uuid",
+                        "minLength": 36,
+                        "maxLength": 36,
+                        "type": "string"
+                      },
+                      "userId": {
+                        "format": "uuid",
+                        "minLength": 36,
+                        "maxLength": 36,
+                        "type": "string"
+                      },
+                      "role": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "system"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "user"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "assistant"
+                            ]
+                          }
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "order": {
+                        "type": "number"
+                      },
+                      "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "chatId",
+                      "userId",
+                      "role",
+                      "order",
+                      "createdAt"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/letta/chat": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chatId": {
+                    "format": "uuid",
+                    "minLength": 36,
+                    "maxLength": 36,
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "questionId": {
+                          "format": "uuid",
+                          "minLength": 36,
+                          "maxLength": 36,
+                          "type": "string"
+                        },
+                        "answer": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "format": "uuid",
+                              "minLength": 36,
+                              "maxLength": 36,
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "createdAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "message",
+                            "createdAt"
+                          ]
+                        },
+                        "chatId": {
+                          "format": "uuid",
+                          "minLength": 36,
+                          "maxLength": 36,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "questionId",
+                        "answer",
+                        "chatId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/letta/sources/file": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file",
+                  "name",
+                  "description",
+                  "sourceId",
+                  "visibility"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "sourceId": {
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "public"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "private"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "dataSource": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "lettaDataSourceId": {
+                          "type": "string"
+                        },
+                        "visibility": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "public"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "private"
+                              ]
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        },
+                        "organizationId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "description",
+                        "lettaDataSourceId",
+                        "visibility",
+                        "createdAt",
+                        "updatedAt",
+                        "organizationId"
+                      ]
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "sourceId": {
+                            "type": "string"
+                          },
+                          "fileName": {
+                            "type": "string"
+                          },
+                          "filePath": {
+                            "type": "string"
+                          },
+                          "fileType": {
+                            "type": "string"
+                          },
+                          "fileSize": {
+                            "type": "number"
+                          },
+                          "fileCreationDate": {
+                            "type": "string"
+                          },
+                          "fileLastModifiedDate": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "sourceId",
+                          "fileName",
+                          "filePath",
+                          "fileType",
+                          "fileSize",
+                          "fileCreationDate",
+                          "fileLastModifiedDate",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "dataSource",
+                    "files"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/letta/sources/url": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "format": "uri",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "url"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "sourceId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sourceId"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "visibility": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "public"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "private"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "format": "uri",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "url"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "sourceId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "visibility": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "public"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "private"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "description",
+                          "visibility"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "dataSource": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "lettaDataSourceId": {
+                          "type": "string"
+                        },
+                        "visibility": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "public"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "private"
+                              ]
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        },
+                        "organizationId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "description",
+                        "lettaDataSourceId",
+                        "visibility",
+                        "createdAt",
+                        "updatedAt",
+                        "organizationId"
+                      ]
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "sourceId": {
+                            "type": "string"
+                          },
+                          "fileName": {
+                            "type": "string"
+                          },
+                          "filePath": {
+                            "type": "string"
+                          },
+                          "fileType": {
+                            "type": "string"
+                          },
+                          "fileSize": {
+                            "type": "number"
+                          },
+                          "fileCreationDate": {
+                            "type": "string"
+                          },
+                          "fileLastModifiedDate": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "sourceId",
+                          "fileName",
+                          "filePath",
+                          "fileType",
+                          "fileSize",
+                          "fileCreationDate",
+                          "fileLastModifiedDate",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "dataSource",
+                    "files"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/enterprise/ai/chat": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chatId": {
+                    "format": "uuid",
+                    "minLength": 36,
+                    "maxLength": 36,
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "questionId": {
+                          "format": "uuid",
+                          "minLength": 36,
+                          "maxLength": 36,
+                          "type": "string"
+                        },
+                        "answer": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "format": "uuid",
+                              "minLength": 36,
+                              "maxLength": 36,
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "createdAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "message",
+                            "createdAt"
+                          ]
+                        },
+                        "chatId": {
+                          "format": "uuid",
+                          "minLength": 36,
+                          "maxLength": 36,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "questionId",
+                        "answer",
+                        "chatId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "in": "query",
+            "name": "perPage",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "minLength": 36,
+                            "maxLength": 36,
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 3,
+                            "type": "string",
+                            "example": "Yellowstone"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "subtitle": {
+                            "minLength": 3,
+                            "type": "string",
+                            "example": "Resumo da conversa sobre Yellowstone"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "createdAt",
+                          "subtitle"
+                        ]
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "number"
+                        },
+                        "totalPages": {
+                          "type": "number"
+                        },
+                        "currentPage": {
+                          "type": "number"
+                        },
+                        "perPage": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "totalPages",
+                        "currentPage",
+                        "perPage"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/enterprise/ai/chat/{id}/messages": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "minLength": 36,
+              "maxLength": 36,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "minLength": 36,
+                        "maxLength": 36,
+                        "type": "string"
+                      },
+                      "chatId": {
+                        "format": "uuid",
+                        "minLength": 36,
+                        "maxLength": 36,
+                        "type": "string"
+                      },
+                      "userId": {
+                        "format": "uuid",
+                        "minLength": 36,
+                        "maxLength": 36,
+                        "type": "string"
+                      },
+                      "role": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "system"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "user"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "assistant"
+                            ]
+                          }
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "order": {
+                        "type": "number"
+                      },
+                      "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "chatId",
+                      "userId",
+                      "role",
+                      "order",
+                      "createdAt"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/enterprise/ai/context": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "context": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "content",
+                  "context"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/-/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "description": "Performs a health check on the system",
+        "parameters": [
+          {
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "last",
+            "required": false,
+            "description": "If set to true, the last health check result will be returned"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "healthy"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "degraded"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "unhealthy"
+                  ]
+                }
+              ]
+            },
+            "in": "query",
+            "name": "simulate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "example": "secret",
+            "in": "header",
+            "name": "internal",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "healthy"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "degraded"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "unhealthy"
+                          ]
+                        }
+                      ]
+                    },
+                    "services": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "healthy"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "degraded"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "unhealthy"
+                                ]
+                              }
+                            ]
+                          },
+                          "debug": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "status"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "services"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "healthy"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "degraded"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "unhealthy"
+                          ]
+                        }
+                      ]
+                    },
+                    "services": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "healthy"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "degraded"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "unhealthy"
+                                ]
+                              }
+                            ]
+                          },
+                          "debug": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "status"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "services"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "healthy"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "degraded"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "unhealthy"
+                          ]
+                        }
+                      ]
+                    },
+                    "services": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "healthy"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "degraded"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "unhealthy"
+                                ]
+                              }
+                            ]
+                          },
+                          "debug": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "status"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "services"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.psyche.localhost",
+      "description": "API Server [DEV]"
+    },
+    {
+      "url": "https://api-stage.turing.com.br",
+      "description": "API Server [STAGE]"
+    }
+  ]
+}

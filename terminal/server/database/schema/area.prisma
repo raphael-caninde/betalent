@@ -1,0 +1,19 @@
+model AreaTable {
+  id                 String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @default(now()) @updatedAt @map("updated_at")
+  deletedAt          DateTime?        @map("deleted_at")
+ 
+  workspaceId        String                  @db.Uuid @map("workspace_id")
+  workspace          WorkspaceTable          @relation(fields: [workspaceId], references: [id])
+ 
+  name               String
+  latitude           Decimal          @default(0.0) @db.Decimal()
+  longitude          Decimal          @default(0.0) @db.Decimal()
+  
+  ServiceOrderTable                   ServiceOrderTable[]
+  AreaEquipmentTable                  AreaEquipmentTable[]
+  
+  @@unique([name, workspaceId])
+  @@map("areas")
+}

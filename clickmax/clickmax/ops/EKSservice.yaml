@@ -1,0 +1,159 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+        name: clickmax-loadbalancer
+        namespace: clickmax-v1
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3000
+
+kind: Service
+metadata:
+        name: clickmax-loadbalancer-stage
+        namespace: clickmax-v1-stage
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1-stage
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3000
+
+kind: Service
+metadata:
+        name: clickmax-loadbalancer-cloaker
+        namespace: clickmax-v1-cloaker
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1-cloaker
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3002
+kind: Service
+metadata:
+        name: clickmax-loadbalancer-cloaker-stage
+        namespace: clickmax-v1-cloaker-stage
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1-cloaker-stage
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3002
+
+kind: Service
+metadata:
+        name: clickmax-loadbalancer-webhooks
+        namespace: clickmax-v1-webhooks
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1-webhooks
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3004
+kind: Service
+metadata:
+        name: clickmax-loadbalancer-webhooks-stage
+        namespace: clickmax-v1-webhooks-stage
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1-webhooks-stage
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3004
+
+
+kind: Service
+metadata:
+        name: clickmax-loadbalancer-services-stage
+        namespace: clickmax-v1-services-stage
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1-services-stage
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3000
+
+
+kind: Service
+metadata:
+        name: clickmax-loadbalancer-services
+        namespace: clickmax-v1-services
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1-services
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3000
+
+
+kind: Service
+metadata:
+        name: clickmax-loadbalancer-accounts
+        namespace: clickmax-v1-accounts
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1-accounts
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3006
+
+
+kind: Service
+metadata:
+        name: clickmax-loadbalancer-accounts-stage
+        namespace: clickmax-v1-accounts-stage
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1-accounts-stage
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3006
+
+kind: Service
+metadata:
+        name: clickmax-loadbalancer-events
+        namespace: clickmax-v1-events
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1-events
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3006
+
+kind: Service
+metadata:
+        name: clickmax-loadbalancer-events-stage
+        namespace: clickmax-v1-events-stage
+spec:
+        type: LoadBalancer
+        selector:
+                app: clickmax-v1-events-stage
+        ports:
+                - protocol: TCP
+                  port: 80
+                  targetPort: 3006

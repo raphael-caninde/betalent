@@ -1,0 +1,30 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: turborepo
+  name: turborepo
+  namespace: turborepo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: turborepo
+  template:
+    metadata:
+      labels:
+        app: turborepo
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: docker.io/ducktors/turborepo-remote-cache:2.5.0
+        imagePullPolicy: Always
+        name: turborepo
+        envFrom:
+        - secretRef:
+            name: turborepo-secrets
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true

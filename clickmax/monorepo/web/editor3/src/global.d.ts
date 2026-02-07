@@ -1,0 +1,1 @@
+declare function UtmToUrlParams(): string

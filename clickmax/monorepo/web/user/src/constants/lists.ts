@@ -1,0 +1,1 @@
+export const LIMIT_LEADS_TO_ADD_TO_LIST = 5000

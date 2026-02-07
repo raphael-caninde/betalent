@@ -1,0 +1,64 @@
+{
+  "typescript": true,
+  "commands": [
+    "./commands",
+    "@adonisjs/core/build/commands/index.js",
+    "@adonisjs/repl/build/commands",
+    "@adonisjs/lucid/build/commands",
+    "@adonisjs/bouncer/build/commands",
+    "@rocketseat/adonis-bull/build/commands",
+    "@adonisjs/mail/build/commands"
+  ],
+  "exceptionHandlerNamespace": "App/Exceptions/Handler",
+  "aliases": {
+    "App": "app",
+    "Config": "config",
+    "Database": "database",
+    "Contracts": "contracts"
+  },
+  "preloads": [
+    "./start/bullBoard",
+    "./start/routes",
+    "./start/kernel",
+    {
+      "file": "./start/validator",
+      "environment": ["web", "test"]
+    },
+    "./start/bouncer",
+    "./start/bull"
+  ],
+  "providers": [
+    "./providers/AppProvider",
+    "@adonisjs/core",
+    "@adonisjs/lucid",
+    "@adonisjs/auth",
+    "@bemobile-tech/drive-s3",
+    "./providers/QueryBuilderProvider",
+    "@adonisjs/bouncer",
+    "@adonisjs/lucid-slugify",
+    "@rocketseat/adonis-bull",
+    "@adonisjs/mail",
+    "@adonisjs/view",
+    "@adonisjs/redis"
+  ],
+  "aceProviders": ["@adonisjs/repl"],
+  "tests": {
+    "suites": [
+      {
+        "name": "functional",
+        "files": ["tests/functional/**/*.spec(.ts|.js)"],
+        "timeout": 60000
+      }
+    ]
+  },
+  "testProviders": ["@japa/preset-adonis/TestsProvider"],
+  "metaFiles": [
+    ".env",
+    "tools",
+    "public",
+    {
+      "pattern": "resources/views/**/*.edge",
+      "reloadServer": false
+    }
+  ]
+}

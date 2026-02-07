@@ -1,0 +1,92 @@
+model Pages {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  isTemplate Boolean @default(false) @map("is_template")
+
+  userId       String  @map("user_id") @db.Uuid
+  styleGuideId String? @map("style_guide_id") @db.Uuid
+  contentId    String  @map("content_id") @db.Uuid
+
+  blockTemplates BlockTemplates[]
+  contents       Contents         @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  styleGuides    StyleGuides?     @relation(fields: [styleGuideId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([contentId], type: Hash, map: "idx_pages_content_id")
+  @@index([styleGuideId], type: Hash, map: "idx_pages_style_guide_id")
+  @@index([userId], type: Hash, map: "idx_pages_user_id")
+  @@schema("editor")
+}
+
+model ContentVersions {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  model     Json?
+  contentId String @map("content_id") @db.Uuid
+
+  contents Contents @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@index([contentId], type: Hash, map: "idx_content_versions_content_id")
+  @@schema("editor")
+}
+
+model Contents {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  model Json?
+  css   String?
+  html  String?
+
+  blockTemplates  BlockTemplates[]
+  contentVersions ContentVersions[]
+  pages           Pages[]
+
+  @@schema("editor")
+}
+
+/// Templates (criado pelo usuaro template e disponibilidades para duplicar)
+/// todas as paginas criada no projeto sessoes do usuario template
+model BlockTemplates {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name      String  @db.VarChar
+  thumbnail String  @db.VarChar
+  category  String  @db.VarChar
+  isActive  Boolean @default(false) @map("is_active")
+
+  contentId String @map("content_id") @db.Uuid
+  pageId    String @map("page_id") @db.Uuid
+
+  contents Contents @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  pages    Pages    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([contentId], type: Hash, map: "idx_block_templates_content_id")
+  @@index([pageId], type: Hash, map: "idx_block_templates_page_id")
+  @@schema("editor")
+}
+
+/// configurações de estilos do usuario
+model StyleGuides {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  name    String? @db.VarChar
+  configs Json
+  cssPath String  @map("css_path") @db.VarChar
+
+  userId String @map("user_id") @db.Uuid
+
+  pages Pages[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([userId], type: Hash, map: "idx_style_guides_user_id")
+  @@schema("editor")
+}

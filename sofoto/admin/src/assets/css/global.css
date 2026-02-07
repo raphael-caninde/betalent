@@ -1,0 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap');
+/* LIGHT MODE + GENERAL */
+
+.rbc-btn-group button {
+	transition: all 0.3s;
+}
+
+.rbc-off-range-bg {
+	background-color: #111c45;
+}
+
+.rbc-today {
+	background-color: #24388a;
+}
+
+.inputMultSelect input {
+	color: #1B254B !important;
+}
+
+#react-select-3-placeholder{
+	color: #718096 !important;
+}
+
+/* DARK MODE */
+
+body.chakra-ui-dark .rbc-off-range-bg {
+	background-color: #111c45;
+}
+
+body.chakra-ui-dark .rbc-today {
+	background-color: #24388a;
+}
+
+body.chakra-ui-dark .rbc-btn-group button {
+	color: #e9e3ff;
+}
+
+body.chakra-ui-dark .rbc-btn-group button:hover,
+body.chakra-ui-dark .rbc-btn-group .rbc-active {
+	color: #02044a;
+}
+
+body.chakra-ui-dark .inputMultSelect input {
+	color: white !important;
+}
+
+body.chakra-ui-dark #react-select-3-placeholder{
+	color: #ffffff3d !important;
+}

@@ -1,0 +1,5 @@
+@import url('https://cdn.clickmax.io/fonts/mandau/css.css');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

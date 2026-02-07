@@ -1,0 +1,47 @@
+@use '../variables/medias' as breakpoint;
+
+.cm-accordion {
+	display: flex;
+	width: 100%;
+	padding: 8px;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+	gap: 8px;
+	border-radius: 8px;
+	background: #f8f9fa;
+
+	&-header {
+		width: 100%;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		cursor: pointer;
+
+		.cm-icon {
+			color: #363940;
+			font-size: 16px;
+		}
+
+		&__icon-inverted {
+			.cm-icon {
+				transform: rotate(180deg);
+			}
+		}
+	}
+
+	&-content {
+		display: none;
+		width: 100%;
+	}
+
+	&-content-show {
+		display: block;
+	}
+}
+
+@media screen and (max-width: breakpoint.$tablet) {
+	/* .cm-accordion {
+		width: 100% !important;
+	} */
+}

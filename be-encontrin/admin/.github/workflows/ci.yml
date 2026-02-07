@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - '**'
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone
+        uses: actions/checkout@v3
+      - name: Use Node.js  23.5.0
+        uses: actions/setup-node@v3
+        with:
+          node-version: 23.5.0
+      - name: Use bun latest
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+      - name: Install Dependencies
+        run: bun install --frozen-lockfile
+      - name: Run Biome Check
+        run: bun run biome check src
+      - name: Type Check
+        run: tsc -b

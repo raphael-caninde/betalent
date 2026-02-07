@@ -1,0 +1,3788 @@
+openapi: 3.1.0
+info:
+  version: 1.0.0
+  title: Affiliates Clickmax API
+  description: Internal API documentation for Affiliates API
+  termsOfService: https://clickmax.io/termos-de-uso
+  license:
+    name: Proprietary
+    url: https://clickmax.io
+components:
+  schemas: {}
+paths:
+  /affiliations:
+    get:
+      operationId: getAffiliations
+      tags:
+        - Affiliations
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    ownerId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    offerId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    email:
+                      type: string
+                    commission:
+                      minimum: 1
+                      maximum: 99
+                      type: integer
+                    status:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - pending_registration
+                        - type: string
+                          enum:
+                            - pending_seller
+                        - type: string
+                          enum:
+                            - active
+                        - type: string
+                          enum:
+                            - blocked
+                    hash:
+                      type: string
+                    offerHash:
+                      type: string
+                    firstName:
+                      type: string
+                    lastName:
+                      type: string
+                    productName:
+                      type: string
+                    totalSales:
+                      type: number
+                  required:
+                    - id
+                    - ownerId
+                    - offerId
+                    - email
+                    - commission
+                    - status
+                    - hash
+                    - offerHash
+                    - productName
+                    - totalSales
+    post:
+      operationId: createAffiliations
+      tags:
+        - Affiliations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                offerId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                affiliationsPayload:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      commission:
+                        minimum: 1
+                        maximum: 99
+                        type: integer
+                      email:
+                        format: email
+                        type: string
+                    required:
+                      - commission
+                      - email
+              required:
+                - offerId
+                - affiliationsPayload
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    email:
+                      type: string
+                    commission:
+                      minimum: 1
+                      maximum: 99
+                      type: integer
+                    hash:
+                      type: string
+                    status:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - pending_registration
+                        - type: string
+                          enum:
+                            - pending_seller
+                        - type: string
+                          enum:
+                            - active
+                        - type: string
+                          enum:
+                            - blocked
+                    affiliateId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                  required:
+                    - id
+                    - email
+                    - commission
+                    - hash
+                    - status
+  /affiliated-products:
+    get:
+      operationId: getAffiliatedProducts
+      tags:
+        - Affiliations
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    productName:
+                      type: string
+                    status:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - pending_registration
+                        - type: string
+                          enum:
+                            - pending_seller
+                        - type: string
+                          enum:
+                            - active
+                        - type: string
+                          enum:
+                            - blocked
+                    totalSales:
+                      type: number
+                    commission:
+                      minimum: 1
+                      maximum: 99
+                      type: integer
+                    hash:
+                      type: string
+                    offerHash:
+                      type: string
+                    originalOfferStatus:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - pending
+                        - type: string
+                          enum:
+                            - refused
+                        - type: string
+                          enum:
+                            - blocked
+                        - type: string
+                          enum:
+                            - approved
+                        - type: string
+                          enum:
+                            - incomplete
+                        - type: string
+                          enum:
+                            - archived
+                  required:
+                    - productName
+                    - status
+                    - totalSales
+                    - commission
+                    - hash
+                    - offerHash
+                    - originalOfferStatus
+  /affiliations/{id}:
+    put:
+      operationId: updateCommission
+      tags:
+        - Affiliations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                commission:
+                  minimum: 1
+                  maximum: 99
+                  type: integer
+              required:
+                - commission
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+    delete:
+      operationId: deleteAffiliation
+      tags:
+        - Affiliations
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /affiliations/commissions:
+    put:
+      operationId: multipleUpdateCommission
+      tags:
+        - Affiliations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                properties:
+                  affiliationId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  commission:
+                    minimum: 1
+                    maximum: 99
+                    type: integer
+                required:
+                  - affiliationId
+                  - commission
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /affiliations/register:
+    post:
+      operationId: registerAffiliation
+      tags:
+        - Affiliations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hash:
+                  type: string
+              required:
+                - hash
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /affiliations/offers/{id}:
+    get:
+      operationId: getAffiliationOffer
+      tags:
+        - Offers
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  hash:
+                    type: string
+                  commission:
+                    minimum: 1
+                    maximum: 99
+                    type: integer
+                  isActive:
+                    default: false
+                    type: boolean
+                required:
+                  - id
+                  - ownerId
+                  - commission
+                  - isActive
+    put:
+      operationId: updateAffiliationOffer
+      tags:
+        - Offers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                commission:
+                  minimum: 1
+                  maximum: 99
+                  type: integer
+                isActive:
+                  default: false
+                  type: boolean
+              required:
+                - commission
+                - isActive
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  hash:
+                    type: string
+                  commission:
+                    minimum: 1
+                    maximum: 99
+                    type: integer
+                  isActive:
+                    default: false
+                    type: boolean
+                required:
+                  - id
+                  - ownerId
+                  - commission
+                  - isActive
+  /affiliations/offers:
+    get:
+      operationId: getActiveOffers
+      tags:
+        - Offers
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    offerId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    hash:
+                      type: string
+                  required:
+                    - offerId
+  /configs/{id}:
+    get:
+      operationId: getConfig
+      tags:
+        - Configs
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  hash:
+                    type: string
+                  projectId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  description:
+                    type: string
+                  about:
+                    type: string
+                  config:
+                    type: object
+                    allOf:
+                      - type: object
+                        properties:
+                          pages:
+                            type: array
+                            items:
+                              type: string
+                          funnels:
+                            type: array
+                            items:
+                              type: string
+                          flows:
+                            type: array
+                            items:
+                              type: string
+                          cloakers:
+                            type: array
+                            items:
+                              type: string
+                          assets:
+                            type: array
+                            items:
+                              type: string
+                        required:
+                          - pages
+                          - funnels
+                          - flows
+                          - cloakers
+                          - assets
+                      - type: object
+                        properties:
+                          offers:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                offerId:
+                                  format: uuid
+                                  minLength: 36
+                                  maxLength: 36
+                                  type: string
+                                commission:
+                                  minimum: 1
+                                  maximum: 99
+                                  type: integer
+                              required:
+                                - offerId
+                                - commission
+                        required:
+                          - offers
+                  isActive:
+                    default: false
+                    type: boolean
+                  status:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - pending
+                      - type: string
+                        enum:
+                          - refused
+                      - type: string
+                        enum:
+                          - blocked
+                      - type: string
+                        enum:
+                          - approved
+                  isEditableProject:
+                    default: false
+                    type: boolean
+                  isOnMarketplace:
+                    default: false
+                    type: boolean
+                  mainOffer:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  tags:
+                    default: []
+                    type: array
+                    items:
+                      type: string
+                  commissioningRule:
+                    type: string
+                    enum:
+                      - query_params_only
+                  thumbnail:
+                    type: string
+                  isManualApproval:
+                    default: false
+                    type: boolean
+                  isBuyerDataAllowed:
+                    default: false
+                    type: boolean
+                  isNotificationAllowed:
+                    default: false
+                    type: boolean
+                  isGlobalCommissionActive:
+                    default: false
+                    type: boolean
+                  supportEmail:
+                    type: string
+                required:
+                  - id
+                  - hash
+                  - projectId
+                  - isActive
+                  - status
+                  - isEditableProject
+                  - isOnMarketplace
+                  - tags
+                  - commissioningRule
+                  - isManualApproval
+                  - isBuyerDataAllowed
+                  - isNotificationAllowed
+                  - isGlobalCommissionActive
+    delete:
+      operationId: deleteConfig
+      tags:
+        - Configs
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /configs:
+    post:
+      operationId: createOrUpdateConfig
+      tags:
+        - Configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                description:
+                  type: string
+                about:
+                  type: string
+                config:
+                  type: object
+                  properties:
+                    offers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          offerId:
+                            format: uuid
+                            minLength: 36
+                            maxLength: 36
+                            type: string
+                          commission:
+                            minimum: 1
+                            maximum: 99
+                            type: integer
+                        required:
+                          - offerId
+                          - commission
+                    pages:
+                      type: array
+                      items:
+                        type: string
+                    funnels:
+                      type: array
+                      items:
+                        type: string
+                    flows:
+                      type: array
+                      items:
+                        type: string
+                    cloakers:
+                      type: array
+                      items:
+                        type: string
+                    assets:
+                      type: array
+                      items:
+                        type: string
+                  required:
+                    - offers
+                    - pages
+                    - funnels
+                    - flows
+                    - cloakers
+                    - assets
+                isActive:
+                  default: false
+                  type: boolean
+                isEditableProject:
+                  default: false
+                  type: boolean
+                isOnMarketplace:
+                  default: false
+                  type: boolean
+                mainOffer:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                tags:
+                  default: []
+                  type: array
+                  items:
+                    type: string
+                isManualApproval:
+                  default: false
+                  type: boolean
+                isBuyerDataAllowed:
+                  default: false
+                  type: boolean
+                isNotificationAllowed:
+                  default: false
+                  type: boolean
+                isGlobalCommissionActive:
+                  default: false
+                  type: boolean
+                supportEmail:
+                  type: string
+              required:
+                - projectId
+                - isActive
+                - isEditableProject
+                - isOnMarketplace
+                - tags
+                - isManualApproval
+                - isBuyerDataAllowed
+                - isNotificationAllowed
+                - isGlobalCommissionActive
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  hash:
+                    type: string
+                  projectId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  description:
+                    type: string
+                  about:
+                    type: string
+                  config:
+                    type: object
+                    allOf:
+                      - type: object
+                        properties:
+                          pages:
+                            type: array
+                            items:
+                              type: string
+                          funnels:
+                            type: array
+                            items:
+                              type: string
+                          flows:
+                            type: array
+                            items:
+                              type: string
+                          cloakers:
+                            type: array
+                            items:
+                              type: string
+                          assets:
+                            type: array
+                            items:
+                              type: string
+                        required:
+                          - pages
+                          - funnels
+                          - flows
+                          - cloakers
+                          - assets
+                      - type: object
+                        properties:
+                          offers:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                offerId:
+                                  format: uuid
+                                  minLength: 36
+                                  maxLength: 36
+                                  type: string
+                                commission:
+                                  minimum: 1
+                                  maximum: 99
+                                  type: integer
+                              required:
+                                - offerId
+                                - commission
+                        required:
+                          - offers
+                  isActive:
+                    default: false
+                    type: boolean
+                  status:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - pending
+                      - type: string
+                        enum:
+                          - refused
+                      - type: string
+                        enum:
+                          - blocked
+                      - type: string
+                        enum:
+                          - approved
+                  isEditableProject:
+                    default: false
+                    type: boolean
+                  isOnMarketplace:
+                    default: false
+                    type: boolean
+                  mainOffer:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  tags:
+                    default: []
+                    type: array
+                    items:
+                      type: string
+                  commissioningRule:
+                    type: string
+                    enum:
+                      - query_params_only
+                  thumbnail:
+                    type: string
+                  isManualApproval:
+                    default: false
+                    type: boolean
+                  isBuyerDataAllowed:
+                    default: false
+                    type: boolean
+                  isNotificationAllowed:
+                    default: false
+                    type: boolean
+                  isGlobalCommissionActive:
+                    default: false
+                    type: boolean
+                  supportEmail:
+                    type: string
+                required:
+                  - id
+                  - hash
+                  - projectId
+                  - isActive
+                  - status
+                  - isEditableProject
+                  - isOnMarketplace
+                  - tags
+                  - commissioningRule
+                  - isManualApproval
+                  - isBuyerDataAllowed
+                  - isNotificationAllowed
+                  - isGlobalCommissionActive
+  /configs/is-active:
+    put:
+      operationId: handleConfigActivation
+      tags:
+        - Configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                isActive:
+                  type: boolean
+              required:
+                - projectId
+                - isActive
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /configs/suspend-affiliate:
+    put:
+      operationId: handleSingleAffiliateActivation
+      tags:
+        - Configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                isActive:
+                  type: boolean
+                affiliateId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - projectId
+                - isActive
+                - affiliateId
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /configs/seed:
+    post:
+      operationId: createOrUpdateConfigSeed
+      tags:
+        - Configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                description:
+                  type: string
+                about:
+                  type: string
+                config:
+                  type: object
+                  properties:
+                    offers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          offerId:
+                            format: uuid
+                            minLength: 36
+                            maxLength: 36
+                            type: string
+                          commission:
+                            minimum: 1
+                            maximum: 99
+                            type: integer
+                        required:
+                          - offerId
+                          - commission
+                    pages:
+                      type: array
+                      items:
+                        type: string
+                    funnels:
+                      type: array
+                      items:
+                        type: string
+                    flows:
+                      type: array
+                      items:
+                        type: string
+                    cloakers:
+                      type: array
+                      items:
+                        type: string
+                    assets:
+                      type: array
+                      items:
+                        type: string
+                  required:
+                    - offers
+                    - pages
+                    - funnels
+                    - flows
+                    - cloakers
+                    - assets
+                isActive:
+                  default: false
+                  type: boolean
+                isEditableProject:
+                  default: false
+                  type: boolean
+                isOnMarketplace:
+                  default: false
+                  type: boolean
+                mainOffer:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                tags:
+                  default: []
+                  type: array
+                  items:
+                    type: string
+                isManualApproval:
+                  default: false
+                  type: boolean
+                isBuyerDataAllowed:
+                  default: false
+                  type: boolean
+                isNotificationAllowed:
+                  default: false
+                  type: boolean
+                isGlobalCommissionActive:
+                  default: false
+                  type: boolean
+                supportEmail:
+                  type: string
+                ownerId:
+                  type: string
+              required:
+                - projectId
+                - isActive
+                - isEditableProject
+                - isOnMarketplace
+                - tags
+                - isManualApproval
+                - isBuyerDataAllowed
+                - isNotificationAllowed
+                - isGlobalCommissionActive
+                - ownerId
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  hash:
+                    type: string
+                  projectId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  description:
+                    type: string
+                  about:
+                    type: string
+                  config:
+                    type: object
+                    allOf:
+                      - type: object
+                        properties:
+                          pages:
+                            type: array
+                            items:
+                              type: string
+                          funnels:
+                            type: array
+                            items:
+                              type: string
+                          flows:
+                            type: array
+                            items:
+                              type: string
+                          cloakers:
+                            type: array
+                            items:
+                              type: string
+                          assets:
+                            type: array
+                            items:
+                              type: string
+                        required:
+                          - pages
+                          - funnels
+                          - flows
+                          - cloakers
+                          - assets
+                      - type: object
+                        properties:
+                          offers:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                offerId:
+                                  format: uuid
+                                  minLength: 36
+                                  maxLength: 36
+                                  type: string
+                                commission:
+                                  minimum: 1
+                                  maximum: 99
+                                  type: integer
+                              required:
+                                - offerId
+                                - commission
+                        required:
+                          - offers
+                  isActive:
+                    default: false
+                    type: boolean
+                  status:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - pending
+                      - type: string
+                        enum:
+                          - refused
+                      - type: string
+                        enum:
+                          - blocked
+                      - type: string
+                        enum:
+                          - approved
+                  isEditableProject:
+                    default: false
+                    type: boolean
+                  isOnMarketplace:
+                    default: false
+                    type: boolean
+                  mainOffer:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  tags:
+                    default: []
+                    type: array
+                    items:
+                      type: string
+                  commissioningRule:
+                    type: string
+                    enum:
+                      - query_params_only
+                  thumbnail:
+                    type: string
+                  isManualApproval:
+                    default: false
+                    type: boolean
+                  isBuyerDataAllowed:
+                    default: false
+                    type: boolean
+                  isNotificationAllowed:
+                    default: false
+                    type: boolean
+                  isGlobalCommissionActive:
+                    default: false
+                    type: boolean
+                  supportEmail:
+                    type: string
+                required:
+                  - id
+                  - hash
+                  - projectId
+                  - isActive
+                  - status
+                  - isEditableProject
+                  - isOnMarketplace
+                  - tags
+                  - commissioningRule
+                  - isManualApproval
+                  - isBuyerDataAllowed
+                  - isNotificationAllowed
+                  - isGlobalCommissionActive
+  /configs/duplicate:
+    post:
+      operationId: duplicateByConfig
+      tags:
+        - Configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hash:
+                  type: string
+              required:
+                - hash
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  duplicatedProject:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      ownerId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      name:
+                        type: string
+                      slug:
+                        type: string
+                      active:
+                        type: boolean
+                      imageIconUrl:
+                        type: string
+                      imageCoverUrl:
+                        type: string
+                      configs: {}
+                      setup:
+                        type: object
+                        properties:
+                          funnelId:
+                            format: uuid
+                            minLength: 36
+                            maxLength: 36
+                            type: string
+                          checkoutLink:
+                            pattern: ^https:\/\/.+$
+                            type: string
+                          confirmedWebhook:
+                            type: boolean
+                          useClickmaxDomain:
+                            type: boolean
+                        required:
+                          - confirmedWebhook
+                          - useClickmaxDomain
+                      isImported:
+                        type: boolean
+                      isDefault:
+                        default: false
+                        type: boolean
+                      createdAt:
+                        format: date-time
+                        type: string
+                      updatedAt:
+                        format: date-time
+                        type: string
+                      deletedAt:
+                        format: date-time
+                        type: string
+                    required:
+                      - id
+                      - name
+                      - slug
+                      - active
+                      - isImported
+                      - isDefault
+                      - createdAt
+                      - updatedAt
+                  duplicatedDomain:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        type: string
+                      ownerId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      projectId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      pageId:
+                        format: uuid
+                        type: string
+                      name:
+                        type: string
+                      status:
+                        type: string
+                      origin:
+                        type: string
+                      reseller:
+                        type: boolean
+                      options:
+                        type: object
+                        properties:
+                          hasMetaTiktok:
+                            type: boolean
+                          hasMetaTaboola:
+                            type: boolean
+                          hasMetaTwitter:
+                            type: boolean
+                          hasMetaFacebook:
+                            type: boolean
+                          hasMetaGoogleAds:
+                            type: boolean
+                          hasMetaPinterest:
+                            type: boolean
+                          hasMetaGoogleAnalytics:
+                            type: boolean
+                        required:
+                          - hasMetaTiktok
+                          - hasMetaTaboola
+                          - hasMetaTwitter
+                          - hasMetaFacebook
+                          - hasMetaGoogleAds
+                          - hasMetaPinterest
+                          - hasMetaGoogleAnalytics
+                    required:
+                      - id
+                      - ownerId
+                      - projectId
+                      - pageId
+                      - name
+                      - status
+                      - origin
+                      - reseller
+                      - options
+                  duplicatedPages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          type: string
+                        projectId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        domainId:
+                          format: uuid
+                          type: string
+                        originalId:
+                          type: string
+                        name:
+                          type: string
+                        slug:
+                          pattern: ^[a-zA-Z0-9-]*$
+                          type: string
+                        type:
+                          type: string
+                        description:
+                          type: string
+                        body:
+                          type: string
+                        template:
+                          type: boolean
+                        script:
+                          type: string
+                        mainCss:
+                          type: string
+                        sectionCss:
+                          type: string
+                        seoName:
+                          type: string
+                        seoDescription:
+                          type: string
+                        seoKeyWords:
+                          type: string
+                        isSearchEnginesEnabled:
+                          type: boolean
+                        socialMediaShareCompanyName:
+                          type: string
+                        socialMediaShareTitle:
+                          type: string
+                        socialMediaShareDescription:
+                          type: string
+                        configs:
+                          type: object
+                          properties:
+                            formRedirectUrl:
+                              type: string
+                            scriptHead:
+                              type: string
+                            scriptPixel:
+                              type: string
+                            scriptGTM:
+                              type: string
+                        sharedInfo:
+                          type: object
+                          properties:
+                            originalOwnerName:
+                              type: string
+                      required:
+                        - id
+                        - projectId
+                        - domainId
+                        - originalId
+                        - name
+                        - slug
+                        - type
+                  duplicatedFunnels:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          type: string
+                        projectId:
+                          type: string
+                        domainId:
+                          type: string
+                        originalId:
+                          type: string
+                        startNodeId:
+                          type: string
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        path:
+                          pattern: ^[a-zA-Z0-9-]*$
+                          type: string
+                        token:
+                          type: string
+                        sharedName:
+                          type: string
+                        uniqueShare:
+                          type: boolean
+                        timesShared:
+                          type: number
+                        template:
+                          type: boolean
+                        type:
+                          type: string
+                        category:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - basic
+                            - type: string
+                              enum:
+                                - premium
+                            - type: "null"
+                        testMode:
+                          type: boolean
+                        active:
+                          type: boolean
+                        sharedInfo:
+                          type: object
+                          properties:
+                            originalOwnerName:
+                              type: string
+                          required:
+                            - originalOwnerName
+                        videos:
+                          type: array
+                          items:
+                            type: object
+                            properties: {}
+                        courseId:
+                          type: string
+                      required:
+                        - id
+                        - projectId
+                        - domainId
+                        - originalId
+                        - startNodeId
+                        - name
+                        - description
+                        - path
+                        - timesShared
+                        - testMode
+                        - active
+                        - sharedInfo
+                        - videos
+                        - courseId
+                  duplicatedCloakers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        projectId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        domainId:
+                          format: uuid
+                          type: string
+                        name:
+                          type: string
+                        route:
+                          pattern: ^[a-zA-Z0-9-]*$
+                          type: string
+                        active:
+                          type: boolean
+                        filters:
+                          type: object
+                          properties:
+                            blockedCountries:
+                              type: array
+                              items:
+                                type: string
+                            blockedOS:
+                              type: array
+                              items:
+                                type: string
+                            blockedIPs:
+                              type: array
+                              items:
+                                type: string
+                            blockedBrowsers:
+                              type: array
+                              items:
+                                type: string
+                            blockedPlatforms:
+                              type: array
+                              items:
+                                type: string
+                          required:
+                            - blockedCountries
+                            - blockedOS
+                            - blockedIPs
+                            - blockedBrowsers
+                            - blockedPlatforms
+                        neutralPageType:
+                          type: string
+                        neutralPageUrl:
+                          type: string
+                        neutralPageId:
+                          type: string
+                        adPageType:
+                          type: string
+                        adPageUrl:
+                          type: string
+                        adPageId:
+                          type: string
+                        options:
+                          type: object
+                          properties:
+                            clicksToForceNeutralPageUpTo:
+                              type: number
+                            disableBackButton:
+                              type: boolean
+                            replaceBackButtonUrl:
+                              type: string
+                            fixDestinationLinkForRepeatedHits:
+                              type: boolean
+                            blockWithoutUTM:
+                              type: boolean
+                            disableRightClick:
+                              type: boolean
+                          required:
+                            - clicksToForceNeutralPageUpTo
+                            - disableBackButton
+                            - replaceBackButtonUrl
+                            - fixDestinationLinkForRepeatedHits
+                            - blockWithoutUTM
+                            - disableRightClick
+                      required:
+                        - projectId
+                        - domainId
+                        - name
+                        - route
+                        - active
+                        - filters
+                        - options
+                  duplicatedAssets:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        userId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        folderId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        alt:
+                          type: string
+                        path:
+                          format: uri
+                          type: string
+                        type:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - video
+                            - type: string
+                              enum:
+                                - image
+                            - type: string
+                              enum:
+                                - audio
+                            - type: string
+                              enum:
+                                - file
+                            - type: string
+                              enum:
+                                - zip
+                            - type: string
+                              enum:
+                                - code
+                        createdAt:
+                          format: date-time
+                          type: string
+                        updatedAt:
+                          format: date-time
+                          type: string
+                        size:
+                          type: number
+                        deletedAt:
+                          format: date-time
+                          type: string
+                        relations:
+                          type: object
+                          properties:
+                            folder:
+                              type: object
+                              properties: {}
+                          required:
+                            - folder
+                      required:
+                        - id
+                        - userId
+                        - folderId
+                        - name
+                        - alt
+                        - path
+                        - type
+                        - createdAt
+                        - updatedAt
+                        - size
+                        - relations
+                required:
+                  - duplicatedProject
+                  - duplicatedDomain
+                  - duplicatedPages
+                  - duplicatedFunnels
+                  - duplicatedCloakers
+                  - duplicatedAssets
+  /configs/duplicate/seed:
+    post:
+      operationId: duplicateByConfigSeed
+      tags:
+        - Configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hash:
+                  type: string
+                affiliateId:
+                  type: string
+                email:
+                  type: string
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                status:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - pending_registration
+                    - type: string
+                      enum:
+                        - pending_seller
+                    - type: string
+                      enum:
+                        - active
+                    - type: string
+                      enum:
+                        - blocked
+              required:
+                - hash
+                - affiliateId
+                - email
+                - firstName
+                - lastName
+                - status
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  duplicatedProject:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      ownerId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      name:
+                        type: string
+                      slug:
+                        type: string
+                      active:
+                        type: boolean
+                      imageIconUrl:
+                        type: string
+                      imageCoverUrl:
+                        type: string
+                      configs: {}
+                      setup:
+                        type: object
+                        properties:
+                          funnelId:
+                            format: uuid
+                            minLength: 36
+                            maxLength: 36
+                            type: string
+                          checkoutLink:
+                            pattern: ^https:\/\/.+$
+                            type: string
+                          confirmedWebhook:
+                            type: boolean
+                          useClickmaxDomain:
+                            type: boolean
+                        required:
+                          - confirmedWebhook
+                          - useClickmaxDomain
+                      isImported:
+                        type: boolean
+                      isDefault:
+                        default: false
+                        type: boolean
+                      createdAt:
+                        format: date-time
+                        type: string
+                      updatedAt:
+                        format: date-time
+                        type: string
+                      deletedAt:
+                        format: date-time
+                        type: string
+                    required:
+                      - id
+                      - name
+                      - slug
+                      - active
+                      - isImported
+                      - isDefault
+                      - createdAt
+                      - updatedAt
+                  duplicatedDomain:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        type: string
+                      ownerId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      projectId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      pageId:
+                        format: uuid
+                        type: string
+                      name:
+                        type: string
+                      status:
+                        type: string
+                      origin:
+                        type: string
+                      reseller:
+                        type: boolean
+                      options:
+                        type: object
+                        properties:
+                          hasMetaTiktok:
+                            type: boolean
+                          hasMetaTaboola:
+                            type: boolean
+                          hasMetaTwitter:
+                            type: boolean
+                          hasMetaFacebook:
+                            type: boolean
+                          hasMetaGoogleAds:
+                            type: boolean
+                          hasMetaPinterest:
+                            type: boolean
+                          hasMetaGoogleAnalytics:
+                            type: boolean
+                        required:
+                          - hasMetaTiktok
+                          - hasMetaTaboola
+                          - hasMetaTwitter
+                          - hasMetaFacebook
+                          - hasMetaGoogleAds
+                          - hasMetaPinterest
+                          - hasMetaGoogleAnalytics
+                    required:
+                      - id
+                      - ownerId
+                      - projectId
+                      - pageId
+                      - name
+                      - status
+                      - origin
+                      - reseller
+                      - options
+                  duplicatedPages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          type: string
+                        projectId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        domainId:
+                          format: uuid
+                          type: string
+                        originalId:
+                          type: string
+                        name:
+                          type: string
+                        slug:
+                          pattern: ^[a-zA-Z0-9-]*$
+                          type: string
+                        type:
+                          type: string
+                        description:
+                          type: string
+                        body:
+                          type: string
+                        template:
+                          type: boolean
+                        script:
+                          type: string
+                        mainCss:
+                          type: string
+                        sectionCss:
+                          type: string
+                        seoName:
+                          type: string
+                        seoDescription:
+                          type: string
+                        seoKeyWords:
+                          type: string
+                        isSearchEnginesEnabled:
+                          type: boolean
+                        socialMediaShareCompanyName:
+                          type: string
+                        socialMediaShareTitle:
+                          type: string
+                        socialMediaShareDescription:
+                          type: string
+                        configs:
+                          type: object
+                          properties:
+                            formRedirectUrl:
+                              type: string
+                            scriptHead:
+                              type: string
+                            scriptPixel:
+                              type: string
+                            scriptGTM:
+                              type: string
+                        sharedInfo:
+                          type: object
+                          properties:
+                            originalOwnerName:
+                              type: string
+                      required:
+                        - id
+                        - projectId
+                        - domainId
+                        - originalId
+                        - name
+                        - slug
+                        - type
+                  duplicatedFunnels:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          type: string
+                        projectId:
+                          type: string
+                        domainId:
+                          type: string
+                        originalId:
+                          type: string
+                        startNodeId:
+                          type: string
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        path:
+                          pattern: ^[a-zA-Z0-9-]*$
+                          type: string
+                        token:
+                          type: string
+                        sharedName:
+                          type: string
+                        uniqueShare:
+                          type: boolean
+                        timesShared:
+                          type: number
+                        template:
+                          type: boolean
+                        type:
+                          type: string
+                        category:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - basic
+                            - type: string
+                              enum:
+                                - premium
+                            - type: "null"
+                        testMode:
+                          type: boolean
+                        active:
+                          type: boolean
+                        sharedInfo:
+                          type: object
+                          properties:
+                            originalOwnerName:
+                              type: string
+                          required:
+                            - originalOwnerName
+                        videos:
+                          type: array
+                          items:
+                            type: object
+                            properties: {}
+                        courseId:
+                          type: string
+                      required:
+                        - id
+                        - projectId
+                        - domainId
+                        - originalId
+                        - startNodeId
+                        - name
+                        - description
+                        - path
+                        - timesShared
+                        - testMode
+                        - active
+                        - sharedInfo
+                        - videos
+                        - courseId
+                  duplicatedCloakers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        projectId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        domainId:
+                          format: uuid
+                          type: string
+                        name:
+                          type: string
+                        route:
+                          pattern: ^[a-zA-Z0-9-]*$
+                          type: string
+                        active:
+                          type: boolean
+                        filters:
+                          type: object
+                          properties:
+                            blockedCountries:
+                              type: array
+                              items:
+                                type: string
+                            blockedOS:
+                              type: array
+                              items:
+                                type: string
+                            blockedIPs:
+                              type: array
+                              items:
+                                type: string
+                            blockedBrowsers:
+                              type: array
+                              items:
+                                type: string
+                            blockedPlatforms:
+                              type: array
+                              items:
+                                type: string
+                          required:
+                            - blockedCountries
+                            - blockedOS
+                            - blockedIPs
+                            - blockedBrowsers
+                            - blockedPlatforms
+                        neutralPageType:
+                          type: string
+                        neutralPageUrl:
+                          type: string
+                        neutralPageId:
+                          type: string
+                        adPageType:
+                          type: string
+                        adPageUrl:
+                          type: string
+                        adPageId:
+                          type: string
+                        options:
+                          type: object
+                          properties:
+                            clicksToForceNeutralPageUpTo:
+                              type: number
+                            disableBackButton:
+                              type: boolean
+                            replaceBackButtonUrl:
+                              type: string
+                            fixDestinationLinkForRepeatedHits:
+                              type: boolean
+                            blockWithoutUTM:
+                              type: boolean
+                            disableRightClick:
+                              type: boolean
+                          required:
+                            - clicksToForceNeutralPageUpTo
+                            - disableBackButton
+                            - replaceBackButtonUrl
+                            - fixDestinationLinkForRepeatedHits
+                            - blockWithoutUTM
+                            - disableRightClick
+                      required:
+                        - projectId
+                        - domainId
+                        - name
+                        - route
+                        - active
+                        - filters
+                        - options
+                  duplicatedAssets:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        userId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        folderId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        alt:
+                          type: string
+                        path:
+                          format: uri
+                          type: string
+                        type:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - video
+                            - type: string
+                              enum:
+                                - image
+                            - type: string
+                              enum:
+                                - audio
+                            - type: string
+                              enum:
+                                - file
+                            - type: string
+                              enum:
+                                - zip
+                            - type: string
+                              enum:
+                                - code
+                        createdAt:
+                          format: date-time
+                          type: string
+                        updatedAt:
+                          format: date-time
+                          type: string
+                        size:
+                          type: number
+                        deletedAt:
+                          format: date-time
+                          type: string
+                        relations:
+                          type: object
+                          properties:
+                            folder:
+                              type: object
+                              properties: {}
+                          required:
+                            - folder
+                      required:
+                        - id
+                        - userId
+                        - folderId
+                        - name
+                        - alt
+                        - path
+                        - type
+                        - createdAt
+                        - updatedAt
+                        - size
+                        - relations
+                required:
+                  - duplicatedProject
+                  - duplicatedDomain
+                  - duplicatedPages
+                  - duplicatedFunnels
+                  - duplicatedCloakers
+                  - duplicatedAssets
+  /configs/thumbnail/{id}:
+    put:
+      operationId: uploadConfigThumbnail
+      tags:
+        - Configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mimetype:
+                  type: string
+              required:
+                - mimetype
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  signedUrl:
+                    type: string
+                  filename:
+                    type: string
+                  finalUrl:
+                    type: string
+                required:
+                  - signedUrl
+                  - filename
+                  - finalUrl
+  /configs/thumbnail/{id}/save-url:
+    put:
+      operationId: saveThumbnailUrl
+      tags:
+        - Configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                finalUrl:
+                  format: uri
+                  type: string
+              required:
+                - finalUrl
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /configs/{id}/pages:
+    get:
+      operationId: getPagesForSelection
+      tags:
+        - Configs
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quantity:
+                    type: number
+                  pages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          type: string
+                        name:
+                          type: string
+                        slug:
+                          pattern: ^[a-zA-Z0-9-]*$
+                          type: string
+                        domainName:
+                          type: string
+                        type:
+                          type: string
+                        isInFunnel:
+                          type: boolean
+                      required:
+                        - id
+                        - name
+                        - slug
+                        - domainName
+                        - type
+                        - isInFunnel
+                required:
+                  - quantity
+                  - pages
+  /configs/{id}/funnels:
+    get:
+      operationId: getFunnelsForSelection
+      tags:
+        - Configs
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quantity:
+                    type: number
+                  funnels:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          type: string
+                        name:
+                          type: string
+                        pagesQuantity:
+                          type: number
+                      required:
+                        - id
+                        - name
+                        - pagesQuantity
+                required:
+                  - quantity
+                  - funnels
+  /configs/{id}/cloakers:
+    post:
+      operationId: getCloakersForSelection
+      tags:
+        - Configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pageIds:
+                  type: array
+                  items:
+                    format: uuid
+                    type: string
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quantity:
+                    type: number
+                  cloakers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        pagesQuantity:
+                          type: number
+                        isActiveForSelection:
+                          type: boolean
+                        missingPages:
+                          type: object
+                          properties:
+                            neutralPage:
+                              type: object
+                              properties:
+                                id:
+                                  format: uuid
+                                  minLength: 36
+                                  maxLength: 36
+                                  type: string
+                                name:
+                                  type: string
+                              required:
+                                - id
+                                - name
+                            adPage:
+                              type: object
+                              properties:
+                                id:
+                                  format: uuid
+                                  minLength: 36
+                                  maxLength: 36
+                                  type: string
+                                name:
+                                  type: string
+                              required:
+                                - id
+                                - name
+                      required:
+                        - id
+                        - name
+                        - pagesQuantity
+                        - isActiveForSelection
+                        - missingPages
+                required:
+                  - quantity
+                  - cloakers
+  /configs/{id}/flows:
+    get:
+      operationId: getFlowsForSelection
+      tags:
+        - Configs
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quantity:
+                    type: number
+                  flows:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                required:
+                  - quantity
+                  - flows
+  /configs/{id}/assets:
+    get:
+      operationId: getAssetsForSelection
+      tags:
+        - Configs
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quantity:
+                    type: number
+                  assets:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        alt:
+                          type: string
+                        path:
+                          type: string
+                        type:
+                          type: string
+                        size:
+                          type: number
+                        userId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        folderId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        createdAt:
+                          format: date-time
+                          type: string
+                        updatedAt:
+                          format: date-time
+                          type: string
+                        deletedAt:
+                          format: date-time
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - alt
+                        - path
+                        - type
+                        - size
+                        - userId
+                        - createdAt
+                        - updatedAt
+                required:
+                  - quantity
+                  - assets
+  /configs/my-projects:
+    get:
+      operationId: getOwnerProjects
+      tags:
+        - Configs
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    isAvailableForAffiliation:
+                      type: boolean
+                  required:
+                    - id
+                    - isAvailableForAffiliation
+  /configs/affiliated-projects:
+    get:
+      operationId: getAffiliatedProjects
+      tags:
+        - Configs
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    isAffiliationActive:
+                      type: boolean
+                  required:
+                    - id
+                    - isAffiliationActive
+  /external/ranking:
+    get:
+      operationId: externalGetRanking
+      tags:
+        - External
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ranking:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        email:
+                          type: string
+                        firstName:
+                          type: string
+                        lastName:
+                          type: string
+                        salesInCents:
+                          minimum: 0
+                          type: number
+                        totalSales:
+                          minimum: 0
+                          type: number
+                      required:
+                        - email
+                        - firstName
+                        - lastName
+                        - salesInCents
+                        - totalSales
+                required:
+                  - ranking
+  /external/details:
+    get:
+      operationId: externalGetDetails
+      tags:
+        - External
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: email
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  funnelUrl:
+                    anyOf:
+                      - type: string
+                      - type: "null"
+                  salesInCents:
+                    minimum: 0
+                    type: number
+                  totalSales:
+                    minimum: 0
+                    type: number
+                  hasSeller:
+                    type: boolean
+                  magicLoginUrl:
+                    anyOf:
+                      - type: string
+                      - type: "null"
+                required:
+                  - funnelUrl
+                  - salesInCents
+                  - totalSales
+                  - hasSeller
+                  - magicLoginUrl
+  /marketplace/project/{id}:
+    get:
+      operationId: getMarketplaceProject
+      tags:
+        - Marketplace
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  owner:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      about:
+                        type: string
+                      imageUrl:
+                        type: string
+                    required:
+                      - name
+                  project:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      name:
+                        type: string
+                      content:
+                        type: object
+                        properties:
+                          products:
+                            type: boolean
+                          pages:
+                            type: boolean
+                          funnels:
+                            type: boolean
+                          flows:
+                            type: boolean
+                          cloakers:
+                            type: boolean
+                          assets:
+                            type: boolean
+                        required:
+                          - products
+                          - pages
+                          - funnels
+                          - flows
+                          - cloakers
+                          - assets
+                      description:
+                        type: string
+                      thumbnail:
+                        type: string
+                      isManualApproval:
+                        default: false
+                        type: boolean
+                    required:
+                      - id
+                      - name
+                      - content
+                      - isManualApproval
+                  mainOffer:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      name:
+                        type: string
+                      price:
+                        minimum: 0
+                        type: integer
+                      commission:
+                        minimum: 1
+                        maximum: 99
+                        type: integer
+                      hash:
+                        type: string
+                      type:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - community
+                          - type: string
+                            enum:
+                              - course
+                          - type: string
+                            enum:
+                              - ebook
+                          - type: string
+                            enum:
+                              - event
+                          - type: string
+                            enum:
+                              - physical
+                          - type: string
+                            enum:
+                              - other
+                          - type: string
+                            enum:
+                              - services
+                          - type: string
+                            enum:
+                              - software
+                          - type: string
+                            enum:
+                              - consultancy
+                          - type: string
+                            enum:
+                              - mentorship
+                    required:
+                      - id
+                      - name
+                      - price
+                      - commission
+                      - hash
+                      - type
+                  otherOffers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        price:
+                          minimum: 0
+                          type: integer
+                        commission:
+                          minimum: 1
+                          maximum: 99
+                          type: integer
+                        hash:
+                          type: string
+                        type:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - community
+                            - type: string
+                              enum:
+                                - course
+                            - type: string
+                              enum:
+                                - ebook
+                            - type: string
+                              enum:
+                                - event
+                            - type: string
+                              enum:
+                                - physical
+                            - type: string
+                              enum:
+                                - other
+                            - type: string
+                              enum:
+                                - services
+                            - type: string
+                              enum:
+                                - software
+                            - type: string
+                              enum:
+                                - consultancy
+                            - type: string
+                              enum:
+                                - mentorship
+                      required:
+                        - id
+                        - name
+                        - price
+                        - commission
+                        - hash
+                        - type
+                  offersQuantity:
+                    type: number
+                  tags:
+                    default: []
+                    type: array
+                    items:
+                      type: string
+                  commissioningRule:
+                    type: string
+                    enum:
+                      - query_params_only
+                required:
+                  - owner
+                  - project
+                  - otherOffers
+                  - offersQuantity
+                  - tags
+                  - commissioningRule
+  /marketplace/project-cards:
+    get:
+      operationId: getMarketplaceProjectCards
+      tags:
+        - Marketplace
+      parameters:
+        - schema:
+            type: number
+          in: query
+          name: page
+          required: false
+        - schema:
+            type: number
+          in: query
+          name: perPage
+          required: false
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - default
+              - type: string
+                enum:
+                  - newest
+              - type: string
+                enum:
+                  - popular
+              - type: string
+                enum:
+                  - mostAffiliates
+              - type: string
+                enum:
+                  - featuredProjects
+              - type: string
+                enum:
+                  - featuredOwners
+          in: query
+          name: order
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        ownerName:
+                          type: string
+                        projectId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        projectName:
+                          type: string
+                        thumbnail:
+                          type: string
+                        content:
+                          type: object
+                          properties:
+                            products:
+                              type: boolean
+                            pages:
+                              type: boolean
+                            funnels:
+                              type: boolean
+                            flows:
+                              type: boolean
+                            cloakers:
+                              type: boolean
+                            assets:
+                              type: boolean
+                          required:
+                            - products
+                            - pages
+                            - funnels
+                            - flows
+                            - cloakers
+                            - assets
+                        offersQuantity:
+                          type: number
+                        mininumCommission:
+                          type: number
+                      required:
+                        - ownerName
+                        - projectId
+                        - projectName
+                        - content
+                        - offersQuantity
+                  meta:
+                    type: object
+                    properties:
+                      countItens:
+                        type: number
+                      countPages:
+                        type: number
+                      perPage:
+                        type: number
+                    required:
+                      - countItens
+                      - countPages
+                      - perPage
+                required:
+                  - data
+                  - meta
+  /affiliate-dashboard/project-info/{id}:
+    get:
+      operationId: getImportedProjectInfo
+      tags:
+        - AffiliateDashboard
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  funnelsLinks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        link:
+                          format: uri
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - link
+                  productsHashes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        offerHash:
+                          type: string
+                        affiliateHash:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - offerHash
+                        - affiliateHash
+                  originalProjectInfo:
+                    type: object
+                    properties:
+                      isActive:
+                        default: false
+                        type: boolean
+                      ownerName:
+                        type: string
+                      commission:
+                        minimum: 1
+                        maximum: 99
+                        type: integer
+                      isEditableProject:
+                        default: false
+                        type: boolean
+                    required:
+                      - isActive
+                      - ownerName
+                      - commission
+                      - isEditableProject
+                required:
+                  - funnelsLinks
+                  - productsHashes
+                  - originalProjectInfo
+  /ranking:
+    get:
+      operationId: getRanking
+      tags:
+        - Ranking
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ranking:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        email:
+                          type: string
+                        firstName:
+                          type: string
+                        lastName:
+                          type: string
+                        salesInCents:
+                          minimum: 0
+                          type: number
+                        totalSales:
+                          minimum: 0
+                          type: number
+                      required:
+                        - email
+                        - firstName
+                        - lastName
+                        - salesInCents
+                        - totalSales
+                required:
+                  - ranking
+  /project-affiliation:
+    post:
+      operationId: createProjectAffiliation
+      tags:
+        - ProjectAffiliations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                requestMessage:
+                  type: string
+              required:
+                - projectId
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerApprovalStatus:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - pending
+                      - type: string
+                        enum:
+                          - refused
+                      - type: string
+                        enum:
+                          - approved
+                  requestMessage:
+                    type: string
+                  affiliateId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  projectId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  configId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  affiliateName:
+                    type: string
+                  email:
+                    format: email
+                    minLength: 5
+                    maxLength: 255
+                    type: string
+                  isSuspended:
+                    default: false
+                    type: boolean
+                  deletedAt:
+                    format: date-time
+                    type: string
+                  projectName:
+                    type: string
+                  projectSlug:
+                    type: string
+                required:
+                  - id
+                  - ownerApprovalStatus
+                  - affiliateId
+                  - ownerId
+                  - projectId
+                  - configId
+                  - isSuspended
+                  - projectName
+                  - projectSlug
+  /project-affiliation/approval:
+    put:
+      operationId: updateApprovalStatus
+      tags:
+        - ProjectAffiliations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                affiliateId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                newStatus:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - pending
+                    - type: string
+                      enum:
+                        - refused
+                    - type: string
+                      enum:
+                        - approved
+              required:
+                - projectId
+                - affiliateId
+                - newStatus
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /project-affiliation/requests:
+    get:
+      operationId: getPendingRequests
+      tags:
+        - ProjectAffiliations
+      parameters:
+        - schema:
+            type: number
+          in: query
+          name: page
+          required: false
+        - schema:
+            type: number
+          in: query
+          name: perPage
+          required: false
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - asc
+              - type: string
+                enum:
+                  - desc
+          in: query
+          name: order
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        affiliateId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        affiliateName:
+                          type: string
+                        email:
+                          format: email
+                          minLength: 5
+                          maxLength: 255
+                          type: string
+                        projectId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        projectName:
+                          type: string
+                        commission:
+                          minimum: 1
+                          maximum: 99
+                          type: integer
+                        date:
+                          type: string
+                        requestMessage:
+                          type: string
+                      required:
+                        - affiliateId
+                        - affiliateName
+                        - email
+                        - projectId
+                        - projectName
+                        - date
+                  meta:
+                    type: object
+                    properties:
+                      countItens:
+                        type: number
+                      countPages:
+                        type: number
+                      perPage:
+                        type: number
+                    required:
+                      - countItens
+                      - countPages
+                      - perPage
+                required:
+                  - data
+                  - meta
+  /project-affiliation/list:
+    post:
+      operationId: getProjectAffiliations
+      tags:
+        - ProjectAffiliations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                client:
+                  type: string
+                selectedProjects:
+                  type: array
+                  items:
+                    type: string
+                commission:
+                  type: object
+                  properties:
+                    initial:
+                      type: number
+                    final:
+                      type: number
+                salesAmount:
+                  type: object
+                  properties:
+                    initial:
+                      type: number
+                    final:
+                      type: number
+                affiliationDate:
+                  type: object
+                  properties:
+                    initial:
+                      type: string
+                    final:
+                      type: string
+      parameters:
+        - schema:
+            type: number
+          in: query
+          name: page
+          required: false
+        - schema:
+            type: number
+          in: query
+          name: perPage
+          required: false
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - asc
+              - type: string
+                enum:
+                  - desc
+          in: query
+          name: order
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ownerProjects:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        projectId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        projectName:
+                          type: string
+                        numberOfAffiliates:
+                          type: number
+                      required:
+                        - projectId
+                        - projectName
+                        - numberOfAffiliates
+                  globalAffiliationsInfo:
+                    type: object
+                    properties:
+                      numberOfAffiliates:
+                        type: number
+                      salesAmount:
+                        type: number
+                      commissionsPaidValue:
+                        type: number
+                    required:
+                      - numberOfAffiliates
+                      - salesAmount
+                      - commissionsPaidValue
+                  projectAffiliations:
+                    type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            affiliateId:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            affiliateName:
+                              type: string
+                            affiliationDate:
+                              format: date-time
+                              type: string
+                            email:
+                              format: email
+                              minLength: 5
+                              maxLength: 255
+                              type: string
+                            projectId:
+                              format: uuid
+                              minLength: 36
+                              maxLength: 36
+                              type: string
+                            projectName:
+                              type: string
+                            status:
+                              type: boolean
+                            numberOfSales:
+                              type: number
+                            salesAmount:
+                              type: number
+                            commissionsPaidValue:
+                              type: number
+                            offers:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  offerId:
+                                    format: uuid
+                                    minLength: 36
+                                    maxLength: 36
+                                    type: string
+                                  offerHash:
+                                    type: string
+                                  name:
+                                    type: string
+                                  price:
+                                    minimum: 0
+                                    type: integer
+                                  affiliateCommission:
+                                    minimum: 1
+                                    maximum: 99
+                                    type: integer
+                                  affiliationId:
+                                    format: uuid
+                                    minLength: 36
+                                    maxLength: 36
+                                    type: string
+                                  affiliateHash:
+                                    type: string
+                                required:
+                                  - offerId
+                                  - offerHash
+                                  - name
+                                  - price
+                                  - affiliateCommission
+                                  - affiliationId
+                                  - affiliateHash
+                          required:
+                            - id
+                            - affiliateName
+                            - affiliationDate
+                            - email
+                            - projectId
+                            - projectName
+                            - status
+                            - numberOfSales
+                            - salesAmount
+                            - commissionsPaidValue
+                            - offers
+                      meta:
+                        type: object
+                        properties:
+                          countItens:
+                            type: number
+                          countPages:
+                            type: number
+                          perPage:
+                            type: number
+                        required:
+                          - countItens
+                          - countPages
+                          - perPage
+                    required:
+                      - data
+                      - meta
+                required:
+                  - ownerProjects
+                  - globalAffiliationsInfo
+                  - projectAffiliations
+  /project-affiliation/{id}/affiliate/{affiliateId}:
+    get:
+      operationId: getAffiliateSalesHistory
+      tags:
+        - ProjectAffiliations
+      parameters:
+        - schema:
+            type: number
+          in: query
+          name: page
+          required: false
+        - schema:
+            type: number
+          in: query
+          name: perPage
+          required: false
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - asc
+              - type: string
+                enum:
+                  - desc
+          in: query
+          name: order
+          required: false
+        - schema:
+            type: string
+          in: query
+          name: client
+          required: false
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: affiliateId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  projectAffiliationInfo:
+                    type: object
+                    properties:
+                      affiliateId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      affiliateName:
+                        type: string
+                      projectId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      projectName:
+                        type: string
+                      numberOfSales:
+                        type: number
+                      totalSalesAmount:
+                        type: number
+                    required:
+                      - affiliateId
+                      - affiliateName
+                      - projectId
+                      - projectName
+                      - numberOfSales
+                      - totalSalesAmount
+                  transactions:
+                    type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            date:
+                              type: string
+                            buyerName:
+                              type: string
+                            buyerEmail:
+                              format: email
+                              minLength: 5
+                              maxLength: 255
+                              type: string
+                            status:
+                              type: string
+                            offerName:
+                              type: string
+                            utmSource:
+                              type: string
+                            value:
+                              type: number
+                            netValue:
+                              type: number
+                          required:
+                            - date
+                            - buyerName
+                            - buyerEmail
+                            - status
+                            - offerName
+                            - value
+                            - netValue
+                      meta:
+                        type: object
+                        properties:
+                          countItens:
+                            type: number
+                          countPages:
+                            type: number
+                          perPage:
+                            type: number
+                        required:
+                          - countItens
+                          - countPages
+                          - perPage
+                    required:
+                      - data
+                      - meta
+                required:
+                  - projectAffiliationInfo
+                  - transactions
+  /project-affiliation/{id}/owner:
+    delete:
+      operationId: deleteProjectAffiliationOwner
+      tags:
+        - ProjectAffiliations
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /project-affiliation/{id}/affiliate:
+    delete:
+      operationId: deleteProjectAffiliationAffiliate
+      tags:
+        - ProjectAffiliations
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean

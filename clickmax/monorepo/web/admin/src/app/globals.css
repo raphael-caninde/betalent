@@ -1,0 +1,36 @@
+body {
+  @apply overflow-x-hidden antialiased;
+  background: linear-gradient(180deg, #f0f0f3 0%, #f7f7fb 100%), #fff;
+}
+
+body::before {
+  content: "";
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  width: 59%;
+  height: 100%;
+  opacity: 0.2;
+  background: linear-gradient(232deg, #a2c6bf -2.53%, rgba(162, 198, 191, 0) 42.35%);
+  filter: blur(2px);
+  z-index: -1;
+}
+body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  top: 0px;
+  left: 0px;
+  width: 63%;
+  height: 100%;
+  background: linear-gradient(151deg, #a2c6bf -11.22%, rgba(162, 198, 191, 0) 45.2%);
+  opacity: 0.2;
+  filter: blur(2px);
+  z-index: -1;
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-background-clip: text;
+}

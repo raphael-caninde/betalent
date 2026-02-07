@@ -1,0 +1,17 @@
+{
+  "type": "module",
+  "name": "@clickmax/cli",
+  "version": "0.0.1",
+  "bin": {
+    "clickmax": "./clickmax.js"
+  },
+  "main": "clickmax.js",
+  "files": [
+    "clickmax.js",
+    "templates/*"
+  ],
+  "dependencies": {
+    "@clickmax/environment": "workspace:^",
+    "lodash.template": "^4.5.0"
+  }
+}

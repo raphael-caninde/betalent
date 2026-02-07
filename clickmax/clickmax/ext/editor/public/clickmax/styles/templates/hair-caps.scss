@@ -1,0 +1,88 @@
+@import '../mixins/screen';
+@import '../functions/spacing';
+
+.cm-hair-caps {
+    &__hero {
+        &__slider {
+            border-radius: 8px;
+            background: transparent !important;
+
+            .pb {
+                padding: 0 !important;
+            }
+
+            .glide__slide:not(.active) {
+                opacity: 0.4;
+            }
+
+            h3, h3 p {
+                margin: 0 !important;
+            }
+
+            button.glide__bullet.glide__bullet--active {
+                background-color: #fff !important;
+            }
+        }
+
+        &__slider .glide__bullets,
+        .cm-gotasexy-testimonials__slider .glide__bullets {
+            bottom: -36px !important;
+        }
+    }
+    
+    &__offerts > div {
+        background-color: white;
+        border-radius: 10px;
+        padding: spacing(6);
+    }
+    
+    &__image-container img {
+        max-height: 325px;
+        min-height: 325px;
+    }
+    
+    &__image-container {
+        min-height: 325px;
+        max-height: 325px;
+        margin: auto;
+    }
+    
+    &__card__tag {
+        margin: 0 !important;
+    }
+    
+    @include screen(large, min) {
+        &__legal-note {
+            padding-top: spacing(4);
+        }
+    
+        &__hero__slider {
+            max-width: 320px;
+        }
+    
+        &__hero__slider img {
+            max-width: 100px;
+        }
+    }
+    
+    @include screen(large, max) {
+        .cm-hair-cups__text-center, 
+        .cm-hair-cups__text-center a,
+        .cm-hair-cups__text-center p,
+        .cm-hair-cups__text-center h1 {
+            text-align: center !important;
+        }
+    
+        &__offerts > div {
+            margin-bottom: spacing(4);
+        }
+    
+        &__image-container:not(&__image-main) {
+            display: none;
+        }
+    
+        &__image-main {
+            margin-top: spacing(8);
+        }
+    }
+}

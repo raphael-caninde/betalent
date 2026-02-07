@@ -1,0 +1,44 @@
+(tls) {
+  encode gzip
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost.key {
+    on_demand
+  }
+}
+
+api.encontrin.localhost {
+  import tls
+  reverse_proxy api:3000
+  @websockets {
+    header Connection *Upgrade*
+    header Upgrade websocket
+  }
+  reverse_proxy @websockets api:3000
+}
+
+ws.encontrin.localhost/* {
+  import tls
+  rewrite * /ws{uri}
+  reverse_proxy host.docker.internal:3000
+}
+
+s3.encontrin.localhost {
+  import tls
+  reverse_proxy s3:9090
+}
+
+*.encontrin.localhost {
+  header Content-Type "text/html; charset=utf-8"
+  respond 200 {
+    body "<html lang=\"en\">
+<head>
+  <meta charset=\"UTF-8\">
+  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
+  <title>Page Not Found</title>
+</head>
+<body>
+  <h1>Page Not Found</h1>
+</body>
+</html>"
+    close
+  }
+}

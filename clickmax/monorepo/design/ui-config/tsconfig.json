@@ -1,0 +1,4 @@
+{
+  "extends": "@clickmax/tsconfig/library-js",
+  "include": ["lib"]
+}

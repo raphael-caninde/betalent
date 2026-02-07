@@ -1,0 +1,55 @@
+// Cada usuário pode usar uma instância de WhatsApp para enviar as suas mensagens. Enquanto o número estiver conectado, ninguém poderá utilizar a mesma instância. Mas, uma vez que o processo de envio de mensagens acontecer, a instância precisa ser liberada para ser utilizada por outro número de celular.
+model WhatsAppInstances {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// ID da instância do Z-API (Unique garantido dentro do código pois em testes teremos várias instancias de teste com o mesmo ID)
+  instanceZid  String    @map("instance_zid") @db.VarChar(36)
+  /// @kyselyType(KyselyTypes.WhatsAppInstanceCredentials) Credenciais do Z-API para essa instância.
+  credentials  Json
+  /// Tempo e para quem que o ultimo QRCode foi gerado para garantir que não aconteça nenhum problema de concorrência entre usuários
+  lastTokenAt  DateTime? @map("last_token_at")
+  lastTokenFor String?   @map("last_token_for") @db.Uuid
+
+  ownerId String @map("owner_id") @db.Uuid
+
+  allocations WhatsAppInstanceAllocations[]
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @map("updated_at")
+  finalizedAt DateTime? @map("finalized_at")
+
+  @@index([instanceZid], type: Hash)
+  @@index([ownerId], type: Hash)
+  @@schema("hermes")
+}
+
+/// Registrar qual usuário está usando qual instância. Manter um log de utilização das instâncias por usuário. Uma alocação deve estar ativa durante a criação de grupos, e durante o envio de mensagens para estes grupos. Não é possível enviar uma mensagem sem uma instância alocada em nosso parceiro Z-API.
+model WhatsAppInstanceAllocations {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// Qual o número de celular que está sendo usado. Ex: 5511999999999
+  phoneNumber                        String  @map("phone_number") @db.VarChar(20)
+  /// Indica se essa instância deve ser desconectada depois de um certo tempo sem uso.
+  disconnectOnIdle                   Boolean @default(true) @map("disconnect_on_idle")
+  /// O número máximo de mensagens que podem ser enviadas nessa alocação.
+  maxCalls                           Int?    @map("max_calls")
+  /// A fim de conseguir criar grupos, sempre um número adicional precisa ser adicionado nos grupos, não pode ser o mesmo da instância.
+  defaultGroupParticipantPhoneNumber String? @map("default_group_participant_phone_number")
+
+  /// Usuário que é dono dessa alocação
+  ownerId String @map("owner_id") @db.Uuid
+
+  messages Messages[]
+
+  instanceId String            @map("instance_id") @db.Uuid
+  instance   WhatsAppInstances @relation(fields: [instanceId], references: [id])
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @map("updated_at")
+  /// Instancias finalizadas ficam apenas para histórico.
+  finalizedAt DateTime? @map("finalized_at")
+
+  @@index([phoneNumber], type: Hash)
+  @@index([ownerId], type: Hash)
+  @@schema("hermes")
+}

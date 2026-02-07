@@ -1,0 +1,2223 @@
+openapi: 3.1.0
+info:
+  version: 1.0.0
+  title: Editor Clickmax API
+  description: Internal API documentation for Editor API
+  termsOfService: https://clickmax.io/termos-de-uso
+  license:
+    name: Proprietary
+    url: https://clickmax.io
+components:
+  schemas: {}
+paths:
+  /ai/generate/text:
+    post:
+      operationId: generateAiText
+      tags:
+        - AI
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                input:
+                  type: string
+                changeType:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - translatePage
+                    - type: string
+                      enum:
+                        - correctPage
+                    - type: string
+                      enum:
+                        - changeNichePage
+                    - type: string
+                      enum:
+                        - correct
+                    - type: string
+                      enum:
+                        - expand
+                    - type: string
+                      enum:
+                        - reduce
+                    - type: string
+                      enum:
+                        - persuasive
+                    - type: string
+                      enum:
+                        - improve
+                    - type: string
+                      enum:
+                        - translate
+                lang:
+                  default: Inglês
+                  type: string
+              required:
+                - input
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: string
+  /assets-associations/project:
+    post:
+      operationId: createProjectAssetAssociation
+      tags:
+        - Asset Associations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                assetId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - assetId
+                - projectId
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  assetId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  projectId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  productId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  affiliateId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  userId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                  deletedAt:
+                    format: date-time
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - createdAt
+                  - updatedAt
+  /assets-associations/project/{assetId}:
+    delete:
+      operationId: removeProjectAssetAssociation
+      tags:
+        - Asset Associations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - projectId
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: assetId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /assets-associations/product:
+    post:
+      operationId: createProductAssetAssociation
+      tags:
+        - Asset Associations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                assetId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                productId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - assetId
+                - productId
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  assetId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  projectId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  productId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  affiliateId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  userId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                  deletedAt:
+                    format: date-time
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - createdAt
+                  - updatedAt
+  /assets-associations/product/{assetId}:
+    delete:
+      operationId: removeProductAssetAssociation
+      tags:
+        - Asset Associations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                productId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - productId
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: assetId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /assets-associations/affiliate:
+    post:
+      operationId: createAffiliateAssetAssociation
+      tags:
+        - Asset Associations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                assetId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                affiliateId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - assetId
+                - affiliateId
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  assetId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  projectId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  productId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  affiliateId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  userId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                  deletedAt:
+                    format: date-time
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - createdAt
+                  - updatedAt
+  /assets-associations/affiliate/{assetId}:
+    delete:
+      operationId: removeAffiliateAssetAssociation
+      tags:
+        - Asset Associations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                affiliateId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - affiliateId
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: assetId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /assets:
+    get:
+      operationId: listAssets
+      tags:
+        - Asset
+      parameters:
+        - schema:
+            minimum: 1
+            default: 1
+            type: number
+          in: query
+          name: page
+          required: true
+        - schema:
+            minimum: 1
+            maximum: 2000
+            default: 10
+            type: number
+          in: query
+          name: perPage
+          required: true
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: projectId
+          required: false
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: folderId
+          required: false
+        - schema:
+            type: array
+            items:
+              type: string
+          in: query
+          name: type
+          required: false
+        - schema:
+            type: string
+          in: query
+          name: searchText
+          required: false
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - asc
+              - type: string
+                enum:
+                  - desc
+          in: query
+          name: order
+          required: true
+        - schema:
+            default: createdAt
+            anyOf:
+              - type: string
+                enum:
+                  - name
+              - type: string
+                enum:
+                  - createdAt
+          in: query
+          name: column
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        alt:
+                          type: string
+                        path:
+                          type: string
+                        type:
+                          type: string
+                        size:
+                          type: number
+                        userId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        folderId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        createdAt:
+                          format: date-time
+                          type: string
+                        updatedAt:
+                          format: date-time
+                          type: string
+                        deletedAt:
+                          format: date-time
+                          type: string
+                        addedAt:
+                          format: date-time
+                          type: string
+                        folderName:
+                          type: string
+                        associations:
+                          type: object
+                          properties:
+                            projectIds:
+                              type: array
+                              items:
+                                format: uuid
+                                minLength: 36
+                                maxLength: 36
+                                type: string
+                            productIds:
+                              type: array
+                              items:
+                                format: uuid
+                                minLength: 36
+                                maxLength: 36
+                                type: string
+                            affiliateIds:
+                              type: array
+                              items:
+                                format: uuid
+                                minLength: 36
+                                maxLength: 36
+                                type: string
+                          required:
+                            - projectIds
+                            - productIds
+                            - affiliateIds
+                      required:
+                        - id
+                        - name
+                        - alt
+                        - path
+                        - type
+                        - size
+                        - userId
+                        - createdAt
+                        - updatedAt
+                        - addedAt
+                        - associations
+                  meta:
+                    type: object
+                    properties:
+                      countItens:
+                        type: number
+                      countPages:
+                        type: number
+                      perPage:
+                        type: number
+                    required:
+                      - countItens
+                      - countPages
+                      - perPage
+                required:
+                  - data
+                  - meta
+    post:
+      operationId: createAsset
+      tags:
+        - Asset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                path:
+                  type: string
+                name:
+                  type: string
+                type:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - video
+                    - type: string
+                      enum:
+                        - file
+                    - type: string
+                      enum:
+                        - audio
+                    - type: string
+                      enum:
+                        - image
+                    - type: string
+                      enum:
+                        - code
+                    - type: string
+                      enum:
+                        - zip
+                alt:
+                  type: string
+                folderId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - path
+                - name
+                - type
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  name:
+                    type: string
+                  alt:
+                    type: string
+                  path:
+                    type: string
+                  type:
+                    type: string
+                  size:
+                    type: number
+                  userId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  folderId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                  deletedAt:
+                    format: date-time
+                    type: string
+                required:
+                  - id
+                  - name
+                  - alt
+                  - path
+                  - type
+                  - size
+                  - userId
+                  - createdAt
+                  - updatedAt
+  /assets/{assetId}:
+    get:
+      operationId: getAssetById
+      tags:
+        - Asset
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: assetId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  name:
+                    type: string
+                  alt:
+                    type: string
+                  path:
+                    type: string
+                  type:
+                    type: string
+                  size:
+                    type: number
+                  userId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  folderId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                  deletedAt:
+                    format: date-time
+                    type: string
+                  addedAt:
+                    format: date-time
+                    type: string
+                  folderName:
+                    type: string
+                  associations:
+                    type: object
+                    properties:
+                      projectIds:
+                        type: array
+                        items:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                      productIds:
+                        type: array
+                        items:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                      affiliateIds:
+                        type: array
+                        items:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                    required:
+                      - projectIds
+                      - productIds
+                      - affiliateIds
+                required:
+                  - id
+                  - name
+                  - alt
+                  - path
+                  - type
+                  - size
+                  - userId
+                  - createdAt
+                  - updatedAt
+                  - addedAt
+                  - associations
+    put:
+      operationId: updateAsset
+      tags:
+        - Asset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                folderId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                name:
+                  type: string
+                alt:
+                  type: string
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: assetId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+    delete:
+      operationId: deleteAsset
+      tags:
+        - Asset
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: assetId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /assets/duplicate:
+    post:
+      operationId: duplicateAsset
+      tags:
+        - Asset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sourceAssetsIds:
+                  type: array
+                  items:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                projectName:
+                  type: string
+                isInternalDuplication:
+                  type: boolean
+                affiliateId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - sourceAssetsIds
+                - projectId
+                - projectName
+                - isInternalDuplication
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    name:
+                      type: string
+                    alt:
+                      type: string
+                    path:
+                      type: string
+                    type:
+                      type: string
+                    size:
+                      type: number
+                    userId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    folderId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    createdAt:
+                      format: date-time
+                      type: string
+                    updatedAt:
+                      format: date-time
+                      type: string
+                    deletedAt:
+                      format: date-time
+                      type: string
+                  required:
+                    - id
+                    - name
+                    - alt
+                    - path
+                    - type
+                    - size
+                    - userId
+                    - createdAt
+                    - updatedAt
+  /assets/duplicate/internal:
+    post:
+      operationId: duplicateAssetInternal
+      tags:
+        - Asset
+      description: Use duplicateAsset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sourceAssetsIds:
+                  type: array
+                  items:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                projectName:
+                  type: string
+                isInternalDuplication:
+                  type: boolean
+                affiliateId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - sourceAssetsIds
+                - projectId
+                - projectName
+                - isInternalDuplication
+        required: true
+      deprecated: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    name:
+                      type: string
+                    alt:
+                      type: string
+                    path:
+                      type: string
+                    type:
+                      type: string
+                    size:
+                      type: number
+                    userId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    folderId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    createdAt:
+                      format: date-time
+                      type: string
+                    updatedAt:
+                      format: date-time
+                      type: string
+                    deletedAt:
+                      format: date-time
+                      type: string
+                  required:
+                    - id
+                    - name
+                    - alt
+                    - path
+                    - type
+                    - size
+                    - userId
+                    - createdAt
+                    - updatedAt
+  /assets/upload:
+    get:
+      operationId: getAssetUploadUrl
+      tags:
+        - Asset
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: mimetype
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  signedUrl:
+                    type: string
+                  finalUrl:
+                    type: string
+                required:
+                  - signedUrl
+                  - finalUrl
+  /assets/project/{projectId}:
+    get:
+      operationId: getAssetsNumbers
+      tags:
+        - Asset
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: projectId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  project:
+                    type: object
+                    properties:
+                      video:
+                        type: number
+                      file:
+                        type: number
+                      audio:
+                        type: number
+                      image:
+                        type: number
+                      code:
+                        type: number
+                      zip:
+                        type: number
+                      total:
+                        type: number
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                    required:
+                      - video
+                      - file
+                      - audio
+                      - image
+                      - code
+                      - zip
+                      - total
+                      - id
+                  folders:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        video:
+                          type: number
+                        file:
+                          type: number
+                        audio:
+                          type: number
+                        image:
+                          type: number
+                        code:
+                          type: number
+                        zip:
+                          type: number
+                        total:
+                          type: number
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        isGlobal:
+                          type: boolean
+                        name:
+                          type: string
+                      required:
+                        - video
+                        - file
+                        - audio
+                        - image
+                        - code
+                        - zip
+                        - total
+                        - id
+                required:
+                  - project
+                  - folders
+  /asset-folders:
+    get:
+      operationId: listFolders
+      tags:
+        - Asset
+      parameters:
+        - schema:
+            minimum: 1
+            default: 1
+            type: number
+          in: query
+          name: page
+          required: true
+        - schema:
+            minimum: 1
+            maximum: 2000
+            default: 10
+            type: number
+          in: query
+          name: perPage
+          required: true
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: projectId
+          required: false
+        - schema:
+            type: array
+            items:
+              anyOf:
+                - type: string
+                  enum:
+                    - video
+                - type: string
+                  enum:
+                    - file
+                - type: string
+                  enum:
+                    - audio
+                - type: string
+                  enum:
+                    - image
+                - type: string
+                  enum:
+                    - code
+                - type: string
+                  enum:
+                    - zip
+          in: query
+          name: types
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        userId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        projectId:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        isGlobal:
+                          type: boolean
+                      required:
+                        - id
+                        - userId
+                        - name
+                        - isGlobal
+                  meta:
+                    type: object
+                    properties:
+                      countItens:
+                        type: number
+                      countPages:
+                        type: number
+                      perPage:
+                        type: number
+                    required:
+                      - countItens
+                      - countPages
+                      - perPage
+                required:
+                  - data
+                  - meta
+    post:
+      operationId: createFolder
+      tags:
+        - Asset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - name
+                - projectId
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /asset-folders/{folderId}:
+    get:
+      operationId: getFolderById
+      tags:
+        - Asset
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: folderId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  userId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  name:
+                    type: string
+                  projectId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  isGlobal:
+                    type: boolean
+                required:
+                  - id
+                  - userId
+                  - name
+                  - isGlobal
+    put:
+      operationId: updateFolder
+      tags:
+        - Asset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                isGlobal:
+                  type: boolean
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: folderId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+    delete:
+      operationId: deleteFolder
+      tags:
+        - Asset
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: folderId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /content-versions:
+    get:
+      operationId: listContentVersions
+      tags:
+        - Content Versions
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: pageId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    createdAt:
+                      format: date-time
+                      type: string
+                    model: {}
+                    contentId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                  required:
+                    - id
+                    - createdAt
+                    - model
+                    - contentId
+  /content-versions/{id}:
+    get:
+      operationId: getContentVersion
+      tags:
+        - Content Versions
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  model: {}
+                  contentId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                required:
+                  - id
+                  - createdAt
+                  - model
+                  - contentId
+    put:
+      operationId: changeContentVersion
+      tags:
+        - Content Versions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pageId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - pageId
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+    delete:
+      operationId: deleteContentVersion
+      tags:
+        - Content Versions
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /pages:
+    get:
+      operationId: listPages
+      tags:
+        - Pages
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    isTemplate:
+                      type: boolean
+                    userId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    styleGuideId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    contentId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    createdAt:
+                      format: date-time
+                      type: string
+                    updatedAt:
+                      format: date-time
+                      type: string
+                  required:
+                    - id
+                    - isTemplate
+                    - userId
+                    - contentId
+                    - createdAt
+                    - updatedAt
+  /pages/{pageId}:
+    get:
+      operationId: getOrCreatePage
+      tags:
+        - Pages
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: pageId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  isTemplate:
+                    type: boolean
+                  userId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  styleGuideId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  contentId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                required:
+                  - id
+                  - isTemplate
+                  - userId
+                  - contentId
+                  - createdAt
+                  - updatedAt
+    put:
+      operationId: upsertPage
+      tags:
+        - Pages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                styleGuideId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - styleGuideId
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: pageId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+    delete:
+      operationId: deletePage
+      tags:
+        - Pages
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: pageId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /pages/{pageId}/publish:
+    post:
+      operationId: publishPage
+      tags:
+        - Pages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                model: {}
+                css:
+                  type: string
+                html:
+                  type: string
+              required:
+                - model
+                - css
+                - html
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: pageId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /pages/{pageId}/duplicate:
+    post:
+      operationId: duplicatePage
+      tags:
+        - Pages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                templateId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                templateProjectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                templateNode: {}
+              required:
+                - templateId
+                - templateProjectId
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: pageId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /pages/{pageId}/duplicate/internal:
+    post:
+      operationId: duplicatePageInternal
+      tags:
+        - Pages
+      description: Use duplicatePage
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                templateId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                affiliateId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                templateProjectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                templateNode: {}
+              required:
+                - templateId
+                - affiliateId
+                - templateProjectId
+                - templateNode
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: pageId
+          required: true
+      deprecated: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /pages/{pageId}/auto-save:
+    get:
+      operationId: getPageAutoSave
+      tags:
+        - Pages
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: pageId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema: {}
+    put:
+      operationId: updatePageAutoSave
+      tags:
+        - Pages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                model: {}
+                css:
+                  type: string
+                html:
+                  type: string
+                isAutoSave:
+                  default: true
+                  type: boolean
+              required:
+                - model
+                - css
+                - html
+                - isAutoSave
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: pageId
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /style-guides:
+    get:
+      operationId: listStyleGuides
+      tags:
+        - Style Guide
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    name:
+                      type: string
+                    configs: {}
+                    cssPath:
+                      type: string
+                    userId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    createdAt:
+                      format: date-time
+                      type: string
+                    updatedAt:
+                      format: date-time
+                      type: string
+                    pages:
+                      type: array
+                      items:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                  required:
+                    - id
+                    - configs
+                    - cssPath
+                    - userId
+                    - createdAt
+                    - updatedAt
+                    - pages
+    post:
+      operationId: createStyleGuide
+      tags:
+        - Style Guide
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                css:
+                  type: string
+                name:
+                  type: string
+                configs: {}
+              required:
+                - css
+                - name
+                - configs
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                required:
+                  - id
+  /style-guides/{id}:
+    get:
+      operationId: getStyleGuideById
+      tags:
+        - Style Guide
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  name:
+                    type: string
+                  configs: {}
+                  cssPath:
+                    type: string
+                  userId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                required:
+                  - id
+                  - configs
+                  - cssPath
+                  - userId
+                  - createdAt
+                  - updatedAt
+    put:
+      operationId: updateStyleGuide
+      tags:
+        - Style Guide
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                css:
+                  type: string
+                name:
+                  type: string
+                configs: {}
+              required:
+                - css
+                - name
+                - configs
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+    delete:
+      operationId: deleteStyleGuide
+      tags:
+        - Style Guide
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /block-templates:
+    get:
+      operationId: listBlockTemplates
+      tags:
+        - Templates
+      parameters:
+        - schema:
+            minimum: 1
+            default: 1
+            type: number
+          in: query
+          name: page
+          required: true
+        - schema:
+            minimum: 1
+            maximum: 2000
+            default: 10
+            type: number
+          in: query
+          name: perPage
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        category:
+                          type: string
+                        thumbnail:
+                          type: string
+                        css:
+                          type: string
+                        html:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - category
+                        - thumbnail
+                  meta:
+                    type: object
+                    properties:
+                      countItens:
+                        type: number
+                      countPages:
+                        type: number
+                      perPage:
+                        type: number
+                    required:
+                      - countItens
+                      - countPages
+                      - perPage
+                required:
+                  - data
+                  - meta
+    put:
+      operationId: updateBlockTemplate
+      tags:
+        - Templates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pageId:
+                  type: string
+                projectId:
+                  type: string
+                name:
+                  type: string
+                category:
+                  type: string
+                thumbnail:
+                  type: string
+                isActive:
+                  type: boolean
+              required:
+                - pageId
+                - projectId
+                - name
+                - category
+                - thumbnail
+                - isActive
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /unsplash:
+    get:
+      operationId: searchUnsplashImages
+      tags:
+        - Unsplash
+      parameters:
+        - schema:
+            minimum: 1
+            default: 1
+            type: number
+          in: query
+          name: page
+          required: true
+        - schema:
+            minimum: 1
+            maximum: 2000
+            default: 10
+            type: number
+          in: query
+          name: perPage
+          required: true
+        - schema:
+            type: string
+          in: query
+          name: query
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: number
+                  pages:
+                    type: number
+                  images:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        thumb:
+                          type: string
+                        full:
+                          type: string
+                      required:
+                        - id
+                        - thumb
+                        - full
+                required:
+                  - total
+                  - pages
+                  - images

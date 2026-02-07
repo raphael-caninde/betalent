@@ -1,0 +1,4255 @@
+openapi: 3.1.0
+info:
+  version: 1.0.0
+  title: Products Clickmax API
+  description: Internal API documentation for Products API
+  termsOfService: https://clickmax.io/termos-de-uso
+  license:
+    name: Proprietary
+    url: https://clickmax.io
+components:
+  schemas: {}
+paths:
+  /offers/{id}/checkout/images:
+    put:
+      operationId: updateOfferCheckoutImages
+      tags:
+        - Offer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                imageType:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - side
+                    - type: string
+                      enum:
+                        - cover
+                    - type: string
+                      enum:
+                        - product
+                title:
+                  type: string
+                type:
+                  type: string
+                size:
+                  type: string
+              required:
+                - imageType
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /coproductions:
+    get:
+      operationId: getCoproductions
+      tags:
+        - Coproduction
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    commission:
+                      minimum: 1
+                      maximum: 99
+                      type: integer
+                    name:
+                      type: string
+                    originalPrice:
+                      minimum: 0
+                      type: integer
+                    newPrice:
+                      minimum: 0
+                      type: integer
+                    type:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - community
+                        - type: string
+                          enum:
+                            - course
+                        - type: string
+                          enum:
+                            - ebook
+                        - type: string
+                          enum:
+                            - event
+                        - type: string
+                          enum:
+                            - physical
+                        - type: string
+                          enum:
+                            - other
+                        - type: string
+                          enum:
+                            - services
+                        - type: string
+                          enum:
+                            - software
+                        - type: string
+                          enum:
+                            - consultancy
+                        - type: string
+                          enum:
+                            - mentorship
+                  required:
+                    - commission
+                    - name
+                    - originalPrice
+                    - type
+  /deliverables:
+    post:
+      operationId: createDeliverable
+      tags:
+        - Deliverable
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - type: object
+                  properties:
+                    offerId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                  required:
+                    - offerId
+                - anyOf:
+                    - type: object
+                      properties:
+                        url:
+                          pattern: ^https:\/\/.+$
+                          type: string
+                        title:
+                          type: string
+                        description:
+                          type: string
+                        type:
+                          type: string
+                        size:
+                          type: string
+                        category:
+                          type: string
+                          enum:
+                            - file
+                      required:
+                        - category
+                    - type: object
+                      properties:
+                        links:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              title:
+                                type: string
+                              url:
+                                pattern: ^https:\/\/.+$
+                                type: string
+                            required:
+                              - title
+                              - url
+                        category:
+                          type: string
+                          enum:
+                            - link
+                      required:
+                        - links
+                        - category
+                    - type: object
+                      properties:
+                        event:
+                          type: object
+                          properties:
+                            startDate:
+                              format: date-time
+                              type: string
+                            endDate:
+                              format: date-time
+                              type: string
+                            startTime:
+                              type: string
+                            endTime:
+                              type: string
+                          required:
+                            - startDate
+                            - endDate
+                            - startTime
+                            - endTime
+                        category:
+                          type: string
+                          enum:
+                            - event
+                      required:
+                        - category
+                    - type: object
+                      properties:
+                        email:
+                          type: object
+                          properties:
+                            bodyText:
+                              type: string
+                            buttonText:
+                              type: string
+                          required:
+                            - bodyText
+                            - buttonText
+                        category:
+                          type: string
+                          enum:
+                            - email
+                      required:
+                        - category
+                    - type: object
+                      properties:
+                        membership:
+                          type: object
+                          properties:
+                            tokens:
+                              type: object
+                              properties:
+                                apiKey:
+                                  type: string
+                                apiSecret:
+                                  type: string
+                              required:
+                                - apiKey
+                            productId:
+                              type: string
+                            platform:
+                              type: string
+                            adminAccess:
+                              type: object
+                              properties:
+                                email:
+                                  type: string
+                                password:
+                                  type: string
+                                link:
+                                  type: string
+                              required:
+                                - email
+                                - password
+                                - link
+                          required:
+                            - tokens
+                            - productId
+                            - platform
+                            - adminAccess
+                        category:
+                          type: string
+                          enum:
+                            - membership
+                      required:
+                        - category
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  url:
+                    pattern: ^https:\/\/.+$
+                    type: string
+                  title:
+                    type: string
+                  description:
+                    type: string
+                  type:
+                    type: string
+                  size:
+                    type: string
+                  category:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - file
+                      - type: string
+                        enum:
+                          - link
+                      - type: string
+                        enum:
+                          - event
+                      - type: string
+                        enum:
+                          - email
+                      - type: string
+                        enum:
+                          - membership
+                  links:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        title:
+                          type: string
+                        url:
+                          pattern: ^https:\/\/.+$
+                          type: string
+                      required:
+                        - title
+                        - url
+                  event:
+                    type: object
+                    properties:
+                      startDate:
+                        format: date-time
+                        type: string
+                      endDate:
+                        format: date-time
+                        type: string
+                      startTime:
+                        type: string
+                      endTime:
+                        type: string
+                    required:
+                      - startDate
+                      - endDate
+                      - startTime
+                      - endTime
+                  email:
+                    type: object
+                    properties:
+                      bodyText:
+                        type: string
+                      buttonText:
+                        type: string
+                    required:
+                      - bodyText
+                      - buttonText
+                  membership:
+                    type: object
+                    properties:
+                      tokens:
+                        type: object
+                        properties:
+                          apiKey:
+                            type: string
+                          apiSecret:
+                            type: string
+                        required:
+                          - apiKey
+                      productId:
+                        type: string
+                      platform:
+                        type: string
+                      adminAccess:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                          password:
+                            type: string
+                          link:
+                            type: string
+                        required:
+                          - email
+                          - password
+                          - link
+                    required:
+                      - tokens
+                      - productId
+                      - platform
+                      - adminAccess
+                  createdAt:
+                    format: date-time
+                    type: string
+                required:
+                  - id
+                  - category
+                  - createdAt
+  /deliverables/{id}:
+    put:
+      operationId: updateDeliverable
+      tags:
+        - Deliverable
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - type: object
+                  properties:
+                    offerId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                  required:
+                    - offerId
+                - anyOf:
+                    - type: object
+                      properties:
+                        url:
+                          pattern: ^https:\/\/.+$
+                          type: string
+                        title:
+                          type: string
+                        description:
+                          type: string
+                        type:
+                          type: string
+                        size:
+                          type: string
+                        category:
+                          type: string
+                          enum:
+                            - file
+                      required:
+                        - category
+                    - type: object
+                      properties:
+                        links:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              title:
+                                type: string
+                              url:
+                                pattern: ^https:\/\/.+$
+                                type: string
+                            required:
+                              - title
+                              - url
+                        category:
+                          type: string
+                          enum:
+                            - link
+                      required:
+                        - links
+                        - category
+                    - type: object
+                      properties:
+                        event:
+                          type: object
+                          properties:
+                            startDate:
+                              format: date-time
+                              type: string
+                            endDate:
+                              format: date-time
+                              type: string
+                            startTime:
+                              type: string
+                            endTime:
+                              type: string
+                          required:
+                            - startDate
+                            - endDate
+                            - startTime
+                            - endTime
+                        category:
+                          type: string
+                          enum:
+                            - event
+                      required:
+                        - category
+                    - type: object
+                      properties:
+                        email:
+                          type: object
+                          properties:
+                            bodyText:
+                              type: string
+                            buttonText:
+                              type: string
+                          required:
+                            - bodyText
+                            - buttonText
+                        category:
+                          type: string
+                          enum:
+                            - email
+                      required:
+                        - category
+                    - type: object
+                      properties:
+                        membership:
+                          type: object
+                          properties:
+                            tokens:
+                              type: object
+                              properties:
+                                apiKey:
+                                  type: string
+                                apiSecret:
+                                  type: string
+                              required:
+                                - apiKey
+                            productId:
+                              type: string
+                            platform:
+                              type: string
+                            adminAccess:
+                              type: object
+                              properties:
+                                email:
+                                  type: string
+                                password:
+                                  type: string
+                                link:
+                                  type: string
+                              required:
+                                - email
+                                - password
+                                - link
+                          required:
+                            - tokens
+                            - productId
+                            - platform
+                            - adminAccess
+                        category:
+                          type: string
+                          enum:
+                            - membership
+                      required:
+                        - category
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  url:
+                    pattern: ^https:\/\/.+$
+                    type: string
+                  title:
+                    type: string
+                  description:
+                    type: string
+                  type:
+                    type: string
+                  size:
+                    type: string
+                  category:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - file
+                      - type: string
+                        enum:
+                          - link
+                      - type: string
+                        enum:
+                          - event
+                      - type: string
+                        enum:
+                          - email
+                      - type: string
+                        enum:
+                          - membership
+                  links:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        title:
+                          type: string
+                        url:
+                          pattern: ^https:\/\/.+$
+                          type: string
+                      required:
+                        - title
+                        - url
+                  event:
+                    type: object
+                    properties:
+                      startDate:
+                        format: date-time
+                        type: string
+                      endDate:
+                        format: date-time
+                        type: string
+                      startTime:
+                        type: string
+                      endTime:
+                        type: string
+                    required:
+                      - startDate
+                      - endDate
+                      - startTime
+                      - endTime
+                  email:
+                    type: object
+                    properties:
+                      bodyText:
+                        type: string
+                      buttonText:
+                        type: string
+                    required:
+                      - bodyText
+                      - buttonText
+                  membership:
+                    type: object
+                    properties:
+                      tokens:
+                        type: object
+                        properties:
+                          apiKey:
+                            type: string
+                          apiSecret:
+                            type: string
+                        required:
+                          - apiKey
+                      productId:
+                        type: string
+                      platform:
+                        type: string
+                      adminAccess:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                          password:
+                            type: string
+                          link:
+                            type: string
+                        required:
+                          - email
+                          - password
+                          - link
+                    required:
+                      - tokens
+                      - productId
+                      - platform
+                      - adminAccess
+                  createdAt:
+                    format: date-time
+                    type: string
+                required:
+                  - id
+                  - category
+                  - createdAt
+    delete:
+      operationId: deleteDeliverable
+      tags:
+        - Deliverable
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /membership:
+    post:
+      operationId: createMembershipOffer
+      tags:
+        - Membership
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                offerId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                membershipData:
+                  type: object
+                  properties:
+                    tokens:
+                      type: object
+                      properties:
+                        apiKey:
+                          type: string
+                        apiSecret:
+                          type: string
+                      required:
+                        - apiKey
+                    url:
+                      type: string
+                    productId:
+                      type: string
+                    platform:
+                      type: string
+                    adminAccess:
+                      type: object
+                      properties:
+                        email:
+                          type: string
+                        password:
+                          type: string
+                        link:
+                          type: string
+                      required:
+                        - email
+                        - password
+                        - link
+              required:
+                - offerId
+                - membershipData
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  offerId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  membershipData:
+                    type: object
+                    properties:
+                      tokens:
+                        type: object
+                        properties:
+                          apiKey:
+                            type: string
+                          apiSecret:
+                            type: string
+                        required:
+                          - apiKey
+                      url:
+                        type: string
+                      productId:
+                        type: string
+                      platform:
+                        type: string
+                      adminAccess:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                          password:
+                            type: string
+                          link:
+                            type: string
+                        required:
+                          - email
+                          - password
+                          - link
+                required:
+                  - offerId
+                  - membershipData
+  /membership/rooms:
+    get:
+      operationId: listMembershipRooms
+      tags:
+        - Membership
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: apiKey
+          required: true
+        - schema:
+            type: string
+          in: query
+          name: apiSecret
+          required: true
+        - schema:
+            type: string
+          in: query
+          name: url
+          required: true
+        - schema:
+            type: string
+          in: query
+          name: platform
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                    ordem:
+                      type: number
+                    category:
+                      type: string
+                  required:
+                    - id
+                    - name
+  /offers:
+    post:
+      operationId: createOffer
+      tags:
+        - Offer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                productId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                name:
+                  type: string
+                type:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - community
+                    - type: string
+                      enum:
+                        - course
+                    - type: string
+                      enum:
+                        - ebook
+                    - type: string
+                      enum:
+                        - event
+                    - type: string
+                      enum:
+                        - physical
+                    - type: string
+                      enum:
+                        - other
+                    - type: string
+                      enum:
+                        - services
+                    - type: string
+                      enum:
+                        - software
+                    - type: string
+                      enum:
+                        - consultancy
+                    - type: string
+                      enum:
+                        - mentorship
+                currency:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - BRL
+                    - type: string
+                      enum:
+                        - EUR
+                    - type: string
+                      enum:
+                        - USD
+                originalPrice:
+                  minimum: 0
+                  type: integer
+                newPrice:
+                  minimum: 0
+                  type: integer
+                externalUrl:
+                  pattern: ^https:\/\/.+$
+                  type: string
+                description:
+                  type: string
+                language:
+                  type: string
+                country:
+                  type: string
+                limitToRefund:
+                  type: integer
+                showTimer:
+                  type: boolean
+                paymentConfig:
+                  anyOf:
+                    - type: object
+                      properties:
+                        pix:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                          required:
+                            - active
+                        boleto:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                          required:
+                            - active
+                        credit:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                            installments:
+                              minimum: 1
+                              maximum: 12
+                              type: integer
+                          required:
+                            - active
+                        recurrence:
+                          type: "null"
+                      required:
+                        - pix
+                        - boleto
+                        - credit
+                        - recurrence
+                    - type: object
+                      properties:
+                        pix:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                              enum:
+                                - false
+                          required:
+                            - active
+                        boleto:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                              enum:
+                                - false
+                          required:
+                            - active
+                        credit:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                              enum:
+                                - true
+                          required:
+                            - active
+                        recurrence:
+                          type: object
+                          properties:
+                            frequency:
+                              type: string
+                            interval:
+                              minimum: 0
+                              type: integer
+                            duration:
+                              minimum: 0
+                              type: integer
+                            tolerancePeriod:
+                              minimum: 0
+                              type: integer
+                            gracePeriod:
+                              minimum: 0
+                              type: integer
+                          required:
+                            - frequency
+                            - interval
+                            - duration
+                            - tolerancePeriod
+                            - gracePeriod
+                      required:
+                        - pix
+                        - boleto
+                        - credit
+                        - recurrence
+                requiredAddress:
+                  default: true
+                  type: boolean
+              required:
+                - productId
+                - name
+                - currency
+                - originalPrice
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  productId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  isMain:
+                    type: boolean
+                  hash:
+                    type: string
+                  externalUrl:
+                    pattern: ^https:\/\/.+$
+                    type: string
+                  name:
+                    type: string
+                  description:
+                    type: string
+                  language:
+                    type: string
+                  country:
+                    type: string
+                  limitToRefund:
+                    type: integer
+                  supportEmail:
+                    type: string
+                  currency:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - BRL
+                      - type: string
+                        enum:
+                          - EUR
+                      - type: string
+                        enum:
+                          - USD
+                  originalPrice:
+                    minimum: 0
+                    type: integer
+                  newPrice:
+                    minimum: 0
+                    type: integer
+                  showTimer:
+                    type: boolean
+                  requiredAddress:
+                    default: true
+                    type: boolean
+                  checkoutImages:
+                    type: object
+                    properties:
+                      side:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                      cover:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                      product:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                    required:
+                      - side
+                      - cover
+                  type:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - community
+                      - type: string
+                        enum:
+                          - course
+                      - type: string
+                        enum:
+                          - ebook
+                      - type: string
+                        enum:
+                          - event
+                      - type: string
+                        enum:
+                          - physical
+                      - type: string
+                        enum:
+                          - other
+                      - type: string
+                        enum:
+                          - services
+                      - type: string
+                        enum:
+                          - software
+                      - type: string
+                        enum:
+                          - consultancy
+                      - type: string
+                        enum:
+                          - mentorship
+                  status:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - pending
+                      - type: string
+                        enum:
+                          - refused
+                      - type: string
+                        enum:
+                          - blocked
+                      - type: string
+                        enum:
+                          - approved
+                      - type: string
+                        enum:
+                          - incomplete
+                      - type: string
+                        enum:
+                          - archived
+                  paymentMethods:
+                    anyOf:
+                      - type: object
+                        properties:
+                          pix:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                            required:
+                              - active
+                          boleto:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                            required:
+                              - active
+                          credit:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                              installments:
+                                minimum: 1
+                                maximum: 12
+                                type: integer
+                            required:
+                              - active
+                          recurrence:
+                            type: "null"
+                        required:
+                          - pix
+                          - boleto
+                          - credit
+                          - recurrence
+                      - type: object
+                        properties:
+                          pix:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - false
+                            required:
+                              - active
+                          boleto:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - false
+                            required:
+                              - active
+                          credit:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - true
+                            required:
+                              - active
+                          recurrence:
+                            type: object
+                            properties:
+                              frequency:
+                                type: string
+                              interval:
+                                minimum: 0
+                                type: integer
+                              duration:
+                                minimum: 0
+                                type: integer
+                              tolerancePeriod:
+                                minimum: 0
+                                type: integer
+                              gracePeriod:
+                                minimum: 0
+                                type: integer
+                            required:
+                              - frequency
+                              - interval
+                              - duration
+                              - tolerancePeriod
+                              - gracePeriod
+                        required:
+                          - pix
+                          - boleto
+                          - credit
+                          - recurrence
+                  membershipData:
+                    type: object
+                    properties:
+                      tokens:
+                        type: object
+                        properties:
+                          apiKey:
+                            type: string
+                          apiSecret:
+                            type: string
+                        required:
+                          - apiKey
+                      url:
+                        type: string
+                      productId:
+                        type: string
+                      platform:
+                        type: string
+                      adminAccess:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                          password:
+                            type: string
+                          link:
+                            type: string
+                        required:
+                          - email
+                          - password
+                          - link
+                  additionalInfo:
+                    type: object
+                    additionalProperties: {}
+                  isRecurrent:
+                    type: boolean
+                  defaultCommission:
+                    minimum: 1
+                    maximum: 99
+                    type: integer
+                  defaultInstallment:
+                    minimum: 0
+                    maximum: 12
+                    type: integer
+                  salesCount:
+                    minimum: 0
+                    type: integer
+                  firstSaleAt:
+                    format: date-time
+                    type: string
+                  pendingModeration:
+                    default: false
+                    type: boolean
+                  refusedReason:
+                    type: string
+                  moderatorId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  moderatedAt:
+                    format: date-time
+                    type: string
+                  internalNotes:
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                  deletedAt:
+                    format: date-time
+                    type: string
+                  offerSupportEmailId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                required:
+                  - id
+                  - ownerId
+                  - productId
+                  - isMain
+                  - hash
+                  - name
+                  - currency
+                  - originalPrice
+                  - showTimer
+                  - requiredAddress
+                  - checkoutImages
+                  - type
+                  - status
+                  - paymentMethods
+                  - membershipData
+                  - additionalInfo
+                  - isRecurrent
+                  - defaultInstallment
+                  - salesCount
+                  - pendingModeration
+                  - createdAt
+                  - updatedAt
+  /offers/{id}:
+    get:
+      operationId: getOffer
+      tags:
+        - Offer
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  name:
+                    type: string
+                  isMain:
+                    type: boolean
+                  hash:
+                    type: string
+                  externalUrl:
+                    pattern: ^https:\/\/.+$
+                    type: string
+                  thumbnail:
+                    type: string
+                  currency:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - BRL
+                      - type: string
+                        enum:
+                          - EUR
+                      - type: string
+                        enum:
+                          - USD
+                  originalPrice:
+                    minimum: 0
+                    type: integer
+                  newPrice:
+                    minimum: 0
+                    type: integer
+                  type:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - community
+                      - type: string
+                        enum:
+                          - course
+                      - type: string
+                        enum:
+                          - ebook
+                      - type: string
+                        enum:
+                          - event
+                      - type: string
+                        enum:
+                          - physical
+                      - type: string
+                        enum:
+                          - other
+                      - type: string
+                        enum:
+                          - services
+                      - type: string
+                        enum:
+                          - software
+                      - type: string
+                        enum:
+                          - consultancy
+                      - type: string
+                        enum:
+                          - mentorship
+                  country:
+                    type: string
+                  description:
+                    type: string
+                  language:
+                    type: string
+                  limitToRefund:
+                    type: integer
+                  supportEmail:
+                    type: string
+                  showTimer:
+                    type: boolean
+                  requiredAddress:
+                    default: true
+                    type: boolean
+                  checkoutImages:
+                    type: object
+                    properties:
+                      side:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                      cover:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                      product:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                    required:
+                      - side
+                      - cover
+                  productType:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - external
+                      - type: string
+                        enum:
+                          - internal
+                  offerSupportEmailId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  paymentConfig:
+                    anyOf:
+                      - type: object
+                        properties:
+                          pix:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                            required:
+                              - active
+                          boleto:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                            required:
+                              - active
+                          credit:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                              installments:
+                                minimum: 1
+                                maximum: 12
+                                type: integer
+                            required:
+                              - active
+                          recurrence:
+                            type: "null"
+                        required:
+                          - pix
+                          - boleto
+                          - credit
+                          - recurrence
+                      - type: object
+                        properties:
+                          pix:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - false
+                            required:
+                              - active
+                          boleto:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - false
+                            required:
+                              - active
+                          credit:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - true
+                            required:
+                              - active
+                          recurrence:
+                            type: object
+                            properties:
+                              frequency:
+                                type: string
+                              interval:
+                                minimum: 0
+                                type: integer
+                              duration:
+                                minimum: 0
+                                type: integer
+                              tolerancePeriod:
+                                minimum: 0
+                                type: integer
+                              gracePeriod:
+                                minimum: 0
+                                type: integer
+                            required:
+                              - frequency
+                              - interval
+                              - duration
+                              - tolerancePeriod
+                              - gracePeriod
+                        required:
+                          - pix
+                          - boleto
+                          - credit
+                          - recurrence
+                  defaultInstallment:
+                    minimum: 0
+                    maximum: 12
+                    type: integer
+                  membershipData:
+                    type: object
+                    properties:
+                      tokens:
+                        type: object
+                        properties:
+                          apiKey:
+                            type: string
+                          apiSecret:
+                            type: string
+                        required:
+                          - apiKey
+                      productId:
+                        type: string
+                      platform:
+                        type: string
+                      adminAccess:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                          password:
+                            type: string
+                          link:
+                            type: string
+                        required:
+                          - email
+                          - password
+                          - link
+                      url:
+                        pattern: ^https:\/\/.+$
+                        type: string
+                    required:
+                      - tokens
+                      - productId
+                      - platform
+                      - adminAccess
+                  deliverables:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        url:
+                          pattern: ^https:\/\/.+$
+                          type: string
+                        title:
+                          type: string
+                        description:
+                          type: string
+                        type:
+                          type: string
+                        size:
+                          type: string
+                        category:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - file
+                            - type: string
+                              enum:
+                                - link
+                            - type: string
+                              enum:
+                                - event
+                            - type: string
+                              enum:
+                                - email
+                            - type: string
+                              enum:
+                                - membership
+                        links:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              title:
+                                type: string
+                              url:
+                                pattern: ^https:\/\/.+$
+                                type: string
+                            required:
+                              - title
+                              - url
+                        event:
+                          type: object
+                          properties:
+                            startDate:
+                              format: date-time
+                              type: string
+                            endDate:
+                              format: date-time
+                              type: string
+                            startTime:
+                              type: string
+                            endTime:
+                              type: string
+                          required:
+                            - startDate
+                            - endDate
+                            - startTime
+                            - endTime
+                        email:
+                          type: object
+                          properties:
+                            bodyText:
+                              type: string
+                            buttonText:
+                              type: string
+                          required:
+                            - bodyText
+                            - buttonText
+                        membership:
+                          type: object
+                          properties:
+                            tokens:
+                              type: object
+                              properties:
+                                apiKey:
+                                  type: string
+                                apiSecret:
+                                  type: string
+                              required:
+                                - apiKey
+                            productId:
+                              type: string
+                            platform:
+                              type: string
+                            adminAccess:
+                              type: object
+                              properties:
+                                email:
+                                  type: string
+                                password:
+                                  type: string
+                                link:
+                                  type: string
+                              required:
+                                - email
+                                - password
+                                - link
+                          required:
+                            - tokens
+                            - productId
+                            - platform
+                            - adminAccess
+                        createdAt:
+                          format: date-time
+                          type: string
+                      required:
+                        - id
+                        - category
+                        - createdAt
+                  coproductions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        email:
+                          type: string
+                        commission:
+                          type: number
+                      required:
+                        - email
+                        - commission
+                required:
+                  - id
+                  - name
+                  - isMain
+                  - hash
+                  - thumbnail
+                  - currency
+                  - originalPrice
+                  - type
+                  - showTimer
+                  - checkoutImages
+                  - productType
+                  - defaultInstallment
+    put:
+      operationId: updateOffer
+      tags:
+        - Offer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                type:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - community
+                    - type: string
+                      enum:
+                        - course
+                    - type: string
+                      enum:
+                        - ebook
+                    - type: string
+                      enum:
+                        - event
+                    - type: string
+                      enum:
+                        - physical
+                    - type: string
+                      enum:
+                        - other
+                    - type: string
+                      enum:
+                        - services
+                    - type: string
+                      enum:
+                        - software
+                    - type: string
+                      enum:
+                        - consultancy
+                    - type: string
+                      enum:
+                        - mentorship
+                country:
+                  type: string
+                description:
+                  type: string
+                language:
+                  type: string
+                limitToRefund:
+                  type: integer
+                offerSupportEmailId:
+                  type: string
+                productType:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - external
+                    - type: string
+                      enum:
+                        - internal
+                currency:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - BRL
+                    - type: string
+                      enum:
+                        - EUR
+                    - type: string
+                      enum:
+                        - USD
+                originalPrice:
+                  minimum: 0
+                  type: integer
+                newPrice:
+                  minimum: 0
+                  type: integer
+                requiredAddress:
+                  default: true
+                  type: boolean
+                showTimer:
+                  type: boolean
+                coproductions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      email:
+                        type: string
+                      commission:
+                        type: number
+                    required:
+                      - email
+                      - commission
+                defaultInstallment:
+                  minimum: 0
+                  maximum: 12
+                  type: integer
+                externalUrl:
+                  anyOf:
+                    - pattern: ^https:\/\/.+$
+                      type: string
+                    - type: "null"
+                paymentConfig:
+                  anyOf:
+                    - type: "null"
+                    - anyOf:
+                        - type: object
+                          properties:
+                            pix:
+                              type: object
+                              properties:
+                                active:
+                                  type: boolean
+                              required:
+                                - active
+                            boleto:
+                              type: object
+                              properties:
+                                active:
+                                  type: boolean
+                              required:
+                                - active
+                            credit:
+                              type: object
+                              properties:
+                                active:
+                                  type: boolean
+                                installments:
+                                  minimum: 1
+                                  maximum: 12
+                                  type: integer
+                              required:
+                                - active
+                            recurrence:
+                              type: "null"
+                          required:
+                            - pix
+                            - boleto
+                            - credit
+                            - recurrence
+                        - type: object
+                          properties:
+                            pix:
+                              type: object
+                              properties:
+                                active:
+                                  type: boolean
+                                  enum:
+                                    - false
+                              required:
+                                - active
+                            boleto:
+                              type: object
+                              properties:
+                                active:
+                                  type: boolean
+                                  enum:
+                                    - false
+                              required:
+                                - active
+                            credit:
+                              type: object
+                              properties:
+                                active:
+                                  type: boolean
+                                  enum:
+                                    - true
+                              required:
+                                - active
+                            recurrence:
+                              type: object
+                              properties:
+                                frequency:
+                                  type: string
+                                interval:
+                                  minimum: 0
+                                  type: integer
+                                duration:
+                                  minimum: 0
+                                  type: integer
+                                tolerancePeriod:
+                                  minimum: 0
+                                  type: integer
+                                gracePeriod:
+                                  minimum: 0
+                                  type: integer
+                              required:
+                                - frequency
+                                - interval
+                                - duration
+                                - tolerancePeriod
+                                - gracePeriod
+                          required:
+                            - pix
+                            - boleto
+                            - credit
+                            - recurrence
+                defaultCommission:
+                  anyOf:
+                    - type: "null"
+                    - minimum: 1
+                      maximum: 99
+                      type: integer
+                affiliations:
+                  anyOf:
+                    - type: "null"
+                    - type: array
+                      items:
+                        type: object
+                        properties: {}
+              required:
+                - name
+                - type
+                - productType
+                - currency
+                - originalPrice
+                - defaultInstallment
+        required: true
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  productId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  isMain:
+                    type: boolean
+                  hash:
+                    type: string
+                  externalUrl:
+                    pattern: ^https:\/\/.+$
+                    type: string
+                  name:
+                    type: string
+                  description:
+                    type: string
+                  language:
+                    type: string
+                  country:
+                    type: string
+                  limitToRefund:
+                    type: integer
+                  supportEmail:
+                    type: string
+                  currency:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - BRL
+                      - type: string
+                        enum:
+                          - EUR
+                      - type: string
+                        enum:
+                          - USD
+                  originalPrice:
+                    minimum: 0
+                    type: integer
+                  newPrice:
+                    minimum: 0
+                    type: integer
+                  showTimer:
+                    type: boolean
+                  requiredAddress:
+                    default: true
+                    type: boolean
+                  checkoutImages:
+                    type: object
+                    properties:
+                      side:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                      cover:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                      product:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                    required:
+                      - side
+                      - cover
+                  type:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - community
+                      - type: string
+                        enum:
+                          - course
+                      - type: string
+                        enum:
+                          - ebook
+                      - type: string
+                        enum:
+                          - event
+                      - type: string
+                        enum:
+                          - physical
+                      - type: string
+                        enum:
+                          - other
+                      - type: string
+                        enum:
+                          - services
+                      - type: string
+                        enum:
+                          - software
+                      - type: string
+                        enum:
+                          - consultancy
+                      - type: string
+                        enum:
+                          - mentorship
+                  status:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - pending
+                      - type: string
+                        enum:
+                          - refused
+                      - type: string
+                        enum:
+                          - blocked
+                      - type: string
+                        enum:
+                          - approved
+                      - type: string
+                        enum:
+                          - incomplete
+                      - type: string
+                        enum:
+                          - archived
+                  paymentMethods:
+                    anyOf:
+                      - type: object
+                        properties:
+                          pix:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                            required:
+                              - active
+                          boleto:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                            required:
+                              - active
+                          credit:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                              installments:
+                                minimum: 1
+                                maximum: 12
+                                type: integer
+                            required:
+                              - active
+                          recurrence:
+                            type: "null"
+                        required:
+                          - pix
+                          - boleto
+                          - credit
+                          - recurrence
+                      - type: object
+                        properties:
+                          pix:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - false
+                            required:
+                              - active
+                          boleto:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - false
+                            required:
+                              - active
+                          credit:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - true
+                            required:
+                              - active
+                          recurrence:
+                            type: object
+                            properties:
+                              frequency:
+                                type: string
+                              interval:
+                                minimum: 0
+                                type: integer
+                              duration:
+                                minimum: 0
+                                type: integer
+                              tolerancePeriod:
+                                minimum: 0
+                                type: integer
+                              gracePeriod:
+                                minimum: 0
+                                type: integer
+                            required:
+                              - frequency
+                              - interval
+                              - duration
+                              - tolerancePeriod
+                              - gracePeriod
+                        required:
+                          - pix
+                          - boleto
+                          - credit
+                          - recurrence
+                  membershipData:
+                    type: object
+                    properties:
+                      tokens:
+                        type: object
+                        properties:
+                          apiKey:
+                            type: string
+                          apiSecret:
+                            type: string
+                        required:
+                          - apiKey
+                      url:
+                        type: string
+                      productId:
+                        type: string
+                      platform:
+                        type: string
+                      adminAccess:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                          password:
+                            type: string
+                          link:
+                            type: string
+                        required:
+                          - email
+                          - password
+                          - link
+                  additionalInfo:
+                    type: object
+                    additionalProperties: {}
+                  isRecurrent:
+                    type: boolean
+                  defaultCommission:
+                    minimum: 1
+                    maximum: 99
+                    type: integer
+                  defaultInstallment:
+                    minimum: 0
+                    maximum: 12
+                    type: integer
+                  salesCount:
+                    minimum: 0
+                    type: integer
+                  firstSaleAt:
+                    format: date-time
+                    type: string
+                  pendingModeration:
+                    default: false
+                    type: boolean
+                  refusedReason:
+                    type: string
+                  moderatorId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  moderatedAt:
+                    format: date-time
+                    type: string
+                  internalNotes:
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                  deletedAt:
+                    format: date-time
+                    type: string
+                  offerSupportEmailId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                required:
+                  - id
+                  - ownerId
+                  - productId
+                  - isMain
+                  - hash
+                  - name
+                  - currency
+                  - originalPrice
+                  - showTimer
+                  - requiredAddress
+                  - checkoutImages
+                  - type
+                  - status
+                  - paymentMethods
+                  - membershipData
+                  - additionalInfo
+                  - isRecurrent
+                  - defaultInstallment
+                  - salesCount
+                  - pendingModeration
+                  - createdAt
+                  - updatedAt
+    delete:
+      operationId: deleteOffer
+      tags:
+        - Offer
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /offers/list-support-email:
+    get:
+      operationId: getSupportEmail
+      tags:
+        - Offer
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    email:
+                      format: email
+                      minLength: 5
+                      maxLength: 255
+                      type: string
+                    ownerId:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    verifiedAt:
+                      format: date-time
+                      type: string
+                  required:
+                    - id
+                    - email
+                    - ownerId
+  /offers/validate-support-email:
+    post:
+      operationId: validateSupportEmail
+      tags:
+        - Offer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+              required:
+                - token
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /offers/create-support-email:
+    post:
+      operationId: createSupportEmail
+      tags:
+        - Offer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  format: email
+                  minLength: 5
+                  maxLength: 255
+                  type: string
+              required:
+                - email
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /offers/resend-support-email-validation:
+    post:
+      operationId: resendSupportEmailValidation
+      tags:
+        - Offer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                offerSupportEmailId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+              required:
+                - offerSupportEmailId
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /offers/{id}/archive:
+    put:
+      operationId: archiveOffer
+      tags:
+        - Offer
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  productId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  isMain:
+                    type: boolean
+                  hash:
+                    type: string
+                  externalUrl:
+                    pattern: ^https:\/\/.+$
+                    type: string
+                  name:
+                    type: string
+                  description:
+                    type: string
+                  language:
+                    type: string
+                  country:
+                    type: string
+                  limitToRefund:
+                    type: integer
+                  supportEmail:
+                    type: string
+                  currency:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - BRL
+                      - type: string
+                        enum:
+                          - EUR
+                      - type: string
+                        enum:
+                          - USD
+                  originalPrice:
+                    minimum: 0
+                    type: integer
+                  newPrice:
+                    minimum: 0
+                    type: integer
+                  showTimer:
+                    type: boolean
+                  requiredAddress:
+                    default: true
+                    type: boolean
+                  checkoutImages:
+                    type: object
+                    properties:
+                      side:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                      cover:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                      product:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                    required:
+                      - side
+                      - cover
+                  type:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - community
+                      - type: string
+                        enum:
+                          - course
+                      - type: string
+                        enum:
+                          - ebook
+                      - type: string
+                        enum:
+                          - event
+                      - type: string
+                        enum:
+                          - physical
+                      - type: string
+                        enum:
+                          - other
+                      - type: string
+                        enum:
+                          - services
+                      - type: string
+                        enum:
+                          - software
+                      - type: string
+                        enum:
+                          - consultancy
+                      - type: string
+                        enum:
+                          - mentorship
+                  status:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - pending
+                      - type: string
+                        enum:
+                          - refused
+                      - type: string
+                        enum:
+                          - blocked
+                      - type: string
+                        enum:
+                          - approved
+                      - type: string
+                        enum:
+                          - incomplete
+                      - type: string
+                        enum:
+                          - archived
+                  paymentMethods:
+                    anyOf:
+                      - type: object
+                        properties:
+                          pix:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                            required:
+                              - active
+                          boleto:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                            required:
+                              - active
+                          credit:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                              installments:
+                                minimum: 1
+                                maximum: 12
+                                type: integer
+                            required:
+                              - active
+                          recurrence:
+                            type: "null"
+                        required:
+                          - pix
+                          - boleto
+                          - credit
+                          - recurrence
+                      - type: object
+                        properties:
+                          pix:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - false
+                            required:
+                              - active
+                          boleto:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - false
+                            required:
+                              - active
+                          credit:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - true
+                            required:
+                              - active
+                          recurrence:
+                            type: object
+                            properties:
+                              frequency:
+                                type: string
+                              interval:
+                                minimum: 0
+                                type: integer
+                              duration:
+                                minimum: 0
+                                type: integer
+                              tolerancePeriod:
+                                minimum: 0
+                                type: integer
+                              gracePeriod:
+                                minimum: 0
+                                type: integer
+                            required:
+                              - frequency
+                              - interval
+                              - duration
+                              - tolerancePeriod
+                              - gracePeriod
+                        required:
+                          - pix
+                          - boleto
+                          - credit
+                          - recurrence
+                  membershipData:
+                    type: object
+                    properties:
+                      tokens:
+                        type: object
+                        properties:
+                          apiKey:
+                            type: string
+                          apiSecret:
+                            type: string
+                        required:
+                          - apiKey
+                      url:
+                        type: string
+                      productId:
+                        type: string
+                      platform:
+                        type: string
+                      adminAccess:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                          password:
+                            type: string
+                          link:
+                            type: string
+                        required:
+                          - email
+                          - password
+                          - link
+                  additionalInfo:
+                    type: object
+                    additionalProperties: {}
+                  isRecurrent:
+                    type: boolean
+                  defaultCommission:
+                    minimum: 1
+                    maximum: 99
+                    type: integer
+                  defaultInstallment:
+                    minimum: 0
+                    maximum: 12
+                    type: integer
+                  salesCount:
+                    minimum: 0
+                    type: integer
+                  firstSaleAt:
+                    format: date-time
+                    type: string
+                  pendingModeration:
+                    default: false
+                    type: boolean
+                  refusedReason:
+                    type: string
+                  moderatorId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  moderatedAt:
+                    format: date-time
+                    type: string
+                  internalNotes:
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                  deletedAt:
+                    format: date-time
+                    type: string
+                  offerSupportEmailId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                required:
+                  - id
+                  - ownerId
+                  - productId
+                  - isMain
+                  - hash
+                  - name
+                  - currency
+                  - originalPrice
+                  - showTimer
+                  - requiredAddress
+                  - checkoutImages
+                  - type
+                  - status
+                  - paymentMethods
+                  - membershipData
+                  - additionalInfo
+                  - isRecurrent
+                  - defaultInstallment
+                  - salesCount
+                  - pendingModeration
+                  - createdAt
+                  - updatedAt
+  /offers/{id}/unarchive:
+    put:
+      operationId: unarchiveOffer
+      tags:
+        - Offer
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  ownerId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  productId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  isMain:
+                    type: boolean
+                  hash:
+                    type: string
+                  externalUrl:
+                    pattern: ^https:\/\/.+$
+                    type: string
+                  name:
+                    type: string
+                  description:
+                    type: string
+                  language:
+                    type: string
+                  country:
+                    type: string
+                  limitToRefund:
+                    type: integer
+                  supportEmail:
+                    type: string
+                  currency:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - BRL
+                      - type: string
+                        enum:
+                          - EUR
+                      - type: string
+                        enum:
+                          - USD
+                  originalPrice:
+                    minimum: 0
+                    type: integer
+                  newPrice:
+                    minimum: 0
+                    type: integer
+                  showTimer:
+                    type: boolean
+                  requiredAddress:
+                    default: true
+                    type: boolean
+                  checkoutImages:
+                    type: object
+                    properties:
+                      side:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                      cover:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                      product:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          type:
+                            type: string
+                          size:
+                            type: string
+                    required:
+                      - side
+                      - cover
+                  type:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - community
+                      - type: string
+                        enum:
+                          - course
+                      - type: string
+                        enum:
+                          - ebook
+                      - type: string
+                        enum:
+                          - event
+                      - type: string
+                        enum:
+                          - physical
+                      - type: string
+                        enum:
+                          - other
+                      - type: string
+                        enum:
+                          - services
+                      - type: string
+                        enum:
+                          - software
+                      - type: string
+                        enum:
+                          - consultancy
+                      - type: string
+                        enum:
+                          - mentorship
+                  status:
+                    anyOf:
+                      - type: string
+                        enum:
+                          - pending
+                      - type: string
+                        enum:
+                          - refused
+                      - type: string
+                        enum:
+                          - blocked
+                      - type: string
+                        enum:
+                          - approved
+                      - type: string
+                        enum:
+                          - incomplete
+                      - type: string
+                        enum:
+                          - archived
+                  paymentMethods:
+                    anyOf:
+                      - type: object
+                        properties:
+                          pix:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                            required:
+                              - active
+                          boleto:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                            required:
+                              - active
+                          credit:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                              installments:
+                                minimum: 1
+                                maximum: 12
+                                type: integer
+                            required:
+                              - active
+                          recurrence:
+                            type: "null"
+                        required:
+                          - pix
+                          - boleto
+                          - credit
+                          - recurrence
+                      - type: object
+                        properties:
+                          pix:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - false
+                            required:
+                              - active
+                          boleto:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - false
+                            required:
+                              - active
+                          credit:
+                            type: object
+                            properties:
+                              active:
+                                type: boolean
+                                enum:
+                                  - true
+                            required:
+                              - active
+                          recurrence:
+                            type: object
+                            properties:
+                              frequency:
+                                type: string
+                              interval:
+                                minimum: 0
+                                type: integer
+                              duration:
+                                minimum: 0
+                                type: integer
+                              tolerancePeriod:
+                                minimum: 0
+                                type: integer
+                              gracePeriod:
+                                minimum: 0
+                                type: integer
+                            required:
+                              - frequency
+                              - interval
+                              - duration
+                              - tolerancePeriod
+                              - gracePeriod
+                        required:
+                          - pix
+                          - boleto
+                          - credit
+                          - recurrence
+                  membershipData:
+                    type: object
+                    properties:
+                      tokens:
+                        type: object
+                        properties:
+                          apiKey:
+                            type: string
+                          apiSecret:
+                            type: string
+                        required:
+                          - apiKey
+                      url:
+                        type: string
+                      productId:
+                        type: string
+                      platform:
+                        type: string
+                      adminAccess:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                          password:
+                            type: string
+                          link:
+                            type: string
+                        required:
+                          - email
+                          - password
+                          - link
+                  additionalInfo:
+                    type: object
+                    additionalProperties: {}
+                  isRecurrent:
+                    type: boolean
+                  defaultCommission:
+                    minimum: 1
+                    maximum: 99
+                    type: integer
+                  defaultInstallment:
+                    minimum: 0
+                    maximum: 12
+                    type: integer
+                  salesCount:
+                    minimum: 0
+                    type: integer
+                  firstSaleAt:
+                    format: date-time
+                    type: string
+                  pendingModeration:
+                    default: false
+                    type: boolean
+                  refusedReason:
+                    type: string
+                  moderatorId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  moderatedAt:
+                    format: date-time
+                    type: string
+                  internalNotes:
+                    type: string
+                  createdAt:
+                    format: date-time
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    type: string
+                  deletedAt:
+                    format: date-time
+                    type: string
+                  offerSupportEmailId:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                required:
+                  - id
+                  - ownerId
+                  - productId
+                  - isMain
+                  - hash
+                  - name
+                  - currency
+                  - originalPrice
+                  - showTimer
+                  - requiredAddress
+                  - checkoutImages
+                  - type
+                  - status
+                  - paymentMethods
+                  - membershipData
+                  - additionalInfo
+                  - isRecurrent
+                  - defaultInstallment
+                  - salesCount
+                  - pendingModeration
+                  - createdAt
+                  - updatedAt
+  /offers/multiple:
+    delete:
+      operationId: deleteMultipleOffers
+      tags:
+        - Offer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                offerIds:
+                  type: array
+                  items:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+              required:
+                - offerIds
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /products:
+    get:
+      operationId: getProducts
+      tags:
+        - Product
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: query
+          name: projectId
+          required: false
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    name:
+                      type: string
+                    productType:
+                      anyOf:
+                        - type: string
+                          enum:
+                            - external
+                        - type: string
+                          enum:
+                            - internal
+                    offers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          id:
+                            format: uuid
+                            minLength: 36
+                            maxLength: 36
+                            type: string
+                          name:
+                            type: string
+                          isMain:
+                            type: boolean
+                          hash:
+                            type: string
+                          externalUrl:
+                            pattern: ^https:\/\/.+$
+                            type: string
+                          internalUrl:
+                            type: string
+                          currency:
+                            anyOf:
+                              - type: string
+                                enum:
+                                  - BRL
+                              - type: string
+                                enum:
+                                  - EUR
+                              - type: string
+                                enum:
+                                  - USD
+                          originalPrice:
+                            minimum: 0
+                            type: integer
+                          newPrice:
+                            minimum: 0
+                            type: integer
+                          type:
+                            anyOf:
+                              - type: string
+                                enum:
+                                  - community
+                              - type: string
+                                enum:
+                                  - course
+                              - type: string
+                                enum:
+                                  - ebook
+                              - type: string
+                                enum:
+                                  - event
+                              - type: string
+                                enum:
+                                  - physical
+                              - type: string
+                                enum:
+                                  - other
+                              - type: string
+                                enum:
+                                  - services
+                              - type: string
+                                enum:
+                                  - software
+                              - type: string
+                                enum:
+                                  - consultancy
+                              - type: string
+                                enum:
+                                  - mentorship
+                          status:
+                            anyOf:
+                              - type: string
+                                enum:
+                                  - pending
+                              - type: string
+                                enum:
+                                  - refused
+                              - type: string
+                                enum:
+                                  - blocked
+                              - type: string
+                                enum:
+                                  - approved
+                              - type: string
+                                enum:
+                                  - incomplete
+                              - type: string
+                                enum:
+                                  - archived
+                          createdAt:
+                            format: date-time
+                            type: string
+                          thumbnail:
+                            type: string
+                          incompleteReason:
+                            type: array
+                            items:
+                              type: string
+                          isRecurrent:
+                            type: boolean
+                          recurrentInterval:
+                            type: integer
+                          requiredAddress:
+                            default: true
+                            type: boolean
+                        required:
+                          - id
+                          - name
+                          - isMain
+                          - hash
+                          - currency
+                          - originalPrice
+                          - type
+                          - status
+                          - createdAt
+                          - thumbnail
+                          - incompleteReason
+                          - isRecurrent
+                          - requiredAddress
+                  required:
+                    - id
+                    - name
+                    - productType
+                    - offers
+    post:
+      operationId: createProduct
+      tags:
+        - Product
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectId:
+                  format: uuid
+                  minLength: 36
+                  maxLength: 36
+                  type: string
+                productType:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - external
+                    - type: string
+                      enum:
+                        - internal
+                name:
+                  type: string
+                type:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - community
+                    - type: string
+                      enum:
+                        - course
+                    - type: string
+                      enum:
+                        - ebook
+                    - type: string
+                      enum:
+                        - event
+                    - type: string
+                      enum:
+                        - physical
+                    - type: string
+                      enum:
+                        - other
+                    - type: string
+                      enum:
+                        - services
+                    - type: string
+                      enum:
+                        - software
+                    - type: string
+                      enum:
+                        - consultancy
+                    - type: string
+                      enum:
+                        - mentorship
+                currency:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - BRL
+                    - type: string
+                      enum:
+                        - EUR
+                    - type: string
+                      enum:
+                        - USD
+                originalPrice:
+                  minimum: 0
+                  type: integer
+                newPrice:
+                  minimum: 0
+                  type: integer
+                externalUrl:
+                  pattern: ^https:\/\/.+$
+                  type: string
+                description:
+                  type: string
+                language:
+                  type: string
+                country:
+                  type: string
+                limitToRefund:
+                  type: integer
+                paymentConfig:
+                  anyOf:
+                    - type: object
+                      properties:
+                        pix:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                          required:
+                            - active
+                        boleto:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                          required:
+                            - active
+                        credit:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                            installments:
+                              minimum: 1
+                              maximum: 12
+                              type: integer
+                          required:
+                            - active
+                        recurrence:
+                          type: "null"
+                      required:
+                        - pix
+                        - boleto
+                        - credit
+                        - recurrence
+                    - type: object
+                      properties:
+                        pix:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                              enum:
+                                - false
+                          required:
+                            - active
+                        boleto:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                              enum:
+                                - false
+                          required:
+                            - active
+                        credit:
+                          type: object
+                          properties:
+                            active:
+                              type: boolean
+                              enum:
+                                - true
+                          required:
+                            - active
+                        recurrence:
+                          type: object
+                          properties:
+                            frequency:
+                              type: string
+                            interval:
+                              minimum: 0
+                              type: integer
+                            duration:
+                              minimum: 0
+                              type: integer
+                            tolerancePeriod:
+                              minimum: 0
+                              type: integer
+                            gracePeriod:
+                              minimum: 0
+                              type: integer
+                          required:
+                            - frequency
+                            - interval
+                            - duration
+                            - tolerancePeriod
+                            - gracePeriod
+                      required:
+                        - pix
+                        - boleto
+                        - credit
+                        - recurrence
+              required:
+                - projectId
+                - name
+                - currency
+                - originalPrice
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  product:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      ownerId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      projectId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      name:
+                        type: string
+                      type:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - external
+                          - type: string
+                            enum:
+                              - internal
+                      createdAt:
+                        format: date-time
+                        type: string
+                      updatedAt:
+                        format: date-time
+                        type: string
+                      deletedAt:
+                        format: date-time
+                        type: string
+                    required:
+                      - id
+                      - ownerId
+                      - projectId
+                      - name
+                      - type
+                      - createdAt
+                      - updatedAt
+                  offer:
+                    type: object
+                    properties:
+                      id:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      ownerId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      productId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      isMain:
+                        type: boolean
+                      hash:
+                        type: string
+                      externalUrl:
+                        pattern: ^https:\/\/.+$
+                        type: string
+                      name:
+                        type: string
+                      description:
+                        type: string
+                      language:
+                        type: string
+                      country:
+                        type: string
+                      limitToRefund:
+                        type: integer
+                      supportEmail:
+                        type: string
+                      currency:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - BRL
+                          - type: string
+                            enum:
+                              - EUR
+                          - type: string
+                            enum:
+                              - USD
+                      originalPrice:
+                        minimum: 0
+                        type: integer
+                      newPrice:
+                        minimum: 0
+                        type: integer
+                      showTimer:
+                        type: boolean
+                      requiredAddress:
+                        default: true
+                        type: boolean
+                      checkoutImages:
+                        type: object
+                        properties:
+                          side:
+                            type: object
+                            properties:
+                              title:
+                                type: string
+                              type:
+                                type: string
+                              size:
+                                type: string
+                          cover:
+                            type: object
+                            properties:
+                              title:
+                                type: string
+                              type:
+                                type: string
+                              size:
+                                type: string
+                          product:
+                            type: object
+                            properties:
+                              title:
+                                type: string
+                              type:
+                                type: string
+                              size:
+                                type: string
+                        required:
+                          - side
+                          - cover
+                      type:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - community
+                          - type: string
+                            enum:
+                              - course
+                          - type: string
+                            enum:
+                              - ebook
+                          - type: string
+                            enum:
+                              - event
+                          - type: string
+                            enum:
+                              - physical
+                          - type: string
+                            enum:
+                              - other
+                          - type: string
+                            enum:
+                              - services
+                          - type: string
+                            enum:
+                              - software
+                          - type: string
+                            enum:
+                              - consultancy
+                          - type: string
+                            enum:
+                              - mentorship
+                      status:
+                        anyOf:
+                          - type: string
+                            enum:
+                              - pending
+                          - type: string
+                            enum:
+                              - refused
+                          - type: string
+                            enum:
+                              - blocked
+                          - type: string
+                            enum:
+                              - approved
+                          - type: string
+                            enum:
+                              - incomplete
+                          - type: string
+                            enum:
+                              - archived
+                      paymentMethods:
+                        anyOf:
+                          - type: object
+                            properties:
+                              pix:
+                                type: object
+                                properties:
+                                  active:
+                                    type: boolean
+                                required:
+                                  - active
+                              boleto:
+                                type: object
+                                properties:
+                                  active:
+                                    type: boolean
+                                required:
+                                  - active
+                              credit:
+                                type: object
+                                properties:
+                                  active:
+                                    type: boolean
+                                  installments:
+                                    minimum: 1
+                                    maximum: 12
+                                    type: integer
+                                required:
+                                  - active
+                              recurrence:
+                                type: "null"
+                            required:
+                              - pix
+                              - boleto
+                              - credit
+                              - recurrence
+                          - type: object
+                            properties:
+                              pix:
+                                type: object
+                                properties:
+                                  active:
+                                    type: boolean
+                                    enum:
+                                      - false
+                                required:
+                                  - active
+                              boleto:
+                                type: object
+                                properties:
+                                  active:
+                                    type: boolean
+                                    enum:
+                                      - false
+                                required:
+                                  - active
+                              credit:
+                                type: object
+                                properties:
+                                  active:
+                                    type: boolean
+                                    enum:
+                                      - true
+                                required:
+                                  - active
+                              recurrence:
+                                type: object
+                                properties:
+                                  frequency:
+                                    type: string
+                                  interval:
+                                    minimum: 0
+                                    type: integer
+                                  duration:
+                                    minimum: 0
+                                    type: integer
+                                  tolerancePeriod:
+                                    minimum: 0
+                                    type: integer
+                                  gracePeriod:
+                                    minimum: 0
+                                    type: integer
+                                required:
+                                  - frequency
+                                  - interval
+                                  - duration
+                                  - tolerancePeriod
+                                  - gracePeriod
+                            required:
+                              - pix
+                              - boleto
+                              - credit
+                              - recurrence
+                      membershipData:
+                        type: object
+                        properties:
+                          tokens:
+                            type: object
+                            properties:
+                              apiKey:
+                                type: string
+                              apiSecret:
+                                type: string
+                            required:
+                              - apiKey
+                          url:
+                            type: string
+                          productId:
+                            type: string
+                          platform:
+                            type: string
+                          adminAccess:
+                            type: object
+                            properties:
+                              email:
+                                type: string
+                              password:
+                                type: string
+                              link:
+                                type: string
+                            required:
+                              - email
+                              - password
+                              - link
+                      additionalInfo:
+                        type: object
+                        additionalProperties: {}
+                      isRecurrent:
+                        type: boolean
+                      defaultCommission:
+                        minimum: 1
+                        maximum: 99
+                        type: integer
+                      defaultInstallment:
+                        minimum: 0
+                        maximum: 12
+                        type: integer
+                      salesCount:
+                        minimum: 0
+                        type: integer
+                      firstSaleAt:
+                        format: date-time
+                        type: string
+                      pendingModeration:
+                        default: false
+                        type: boolean
+                      refusedReason:
+                        type: string
+                      moderatorId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                      moderatedAt:
+                        format: date-time
+                        type: string
+                      internalNotes:
+                        type: string
+                      createdAt:
+                        format: date-time
+                        type: string
+                      updatedAt:
+                        format: date-time
+                        type: string
+                      deletedAt:
+                        format: date-time
+                        type: string
+                      offerSupportEmailId:
+                        format: uuid
+                        minLength: 36
+                        maxLength: 36
+                        type: string
+                    required:
+                      - id
+                      - ownerId
+                      - productId
+                      - isMain
+                      - hash
+                      - name
+                      - currency
+                      - originalPrice
+                      - showTimer
+                      - requiredAddress
+                      - checkoutImages
+                      - type
+                      - status
+                      - paymentMethods
+                      - membershipData
+                      - additionalInfo
+                      - isRecurrent
+                      - defaultInstallment
+                      - salesCount
+                      - pendingModeration
+                      - createdAt
+                      - updatedAt
+                required:
+                  - product
+                  - offer
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags:
+        - Product
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  name:
+                    type: string
+                  offers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          format: uuid
+                          minLength: 36
+                          maxLength: 36
+                          type: string
+                        name:
+                          type: string
+                        isMain:
+                          type: boolean
+                        externalUrl:
+                          pattern: ^https:\/\/.+$
+                          type: string
+                        internalUrl:
+                          type: string
+                        thumbnail:
+                          type: string
+                        currency:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - BRL
+                            - type: string
+                              enum:
+                                - EUR
+                            - type: string
+                              enum:
+                                - USD
+                        originalPrice:
+                          minimum: 0
+                          type: integer
+                        newPrice:
+                          minimum: 0
+                          type: integer
+                        type:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - community
+                            - type: string
+                              enum:
+                                - course
+                            - type: string
+                              enum:
+                                - ebook
+                            - type: string
+                              enum:
+                                - event
+                            - type: string
+                              enum:
+                                - physical
+                            - type: string
+                              enum:
+                                - other
+                            - type: string
+                              enum:
+                                - services
+                            - type: string
+                              enum:
+                                - software
+                            - type: string
+                              enum:
+                                - consultancy
+                            - type: string
+                              enum:
+                                - mentorship
+                        incompleteReason:
+                          type: array
+                          items:
+                            type: string
+                      required:
+                        - id
+                        - name
+                        - isMain
+                        - thumbnail
+                        - currency
+                        - originalPrice
+                        - type
+                        - incompleteReason
+                required:
+                  - id
+                  - name
+                  - offers
+    delete:
+      operationId: deleteProduct
+      tags:
+        - Product
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /products/multiple:
+    delete:
+      operationId: deleteMultipleProducts
+      tags:
+        - Product
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                productIds:
+                  type: array
+                  items:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+              required:
+                - productIds
+        required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /products/internal:
+    get:
+      operationId: getInternalProducts
+      tags:
+        - Product
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      format: uuid
+                      minLength: 36
+                      maxLength: 36
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+  /products/internal/{id}:
+    get:
+      operationId: getInternalProduct
+      tags:
+        - Product
+      parameters:
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    format: uuid
+                    minLength: 36
+                    maxLength: 36
+                    type: string
+                  name:
+                    type: string
+                required:
+                  - id
+                  - name
+  /offers/{id}/uploads:
+    get:
+      operationId: getOfferUploads
+      tags:
+        - Offer
+      parameters:
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - deliverable
+              - type: string
+                enum:
+                  - checkoutSide
+              - type: string
+                enum:
+                  - checkoutCover
+              - type: string
+                enum:
+                  - checkoutProduct
+          in: query
+          name: type
+          required: true
+        - schema:
+            type: string
+          in: query
+          name: mimetype
+          required: true
+        - schema:
+            format: uuid
+            minLength: 36
+            maxLength: 36
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        2XX:
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                  signedUrl:
+                    type: string
+                required:
+                  - url
+                  - signedUrl

@@ -1,0 +1,21 @@
+{
+  "name": "@clickmax/ui-config",
+  "version": "1.0.0",
+  "private": true,
+  "sideEffects": true,
+  "type": "module",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "files": [
+    "lib"
+  ],
+  "scripts": {
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^"
+  }
+}

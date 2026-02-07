@@ -1,0 +1,51 @@
+run-name: Build turing APP ${{ github.ref == 'refs/heads/main' && 'Prod' || 'Stage' }}
+
+on:
+  push:
+    branches:
+      - main
+      - stage
+    paths:
+      - "**"
+  workflow_dispatch:
+
+env:
+  BUCKET_URL: ${{ github.ref == 'refs/heads/main' && 's3://turing-app' || 's3://turing-app-stage'  }}
+  API_URL: ${{ github.ref == 'refs/heads/main' && 'https://api.turing.com.br' || 'https://api-stage.turing.com.br'  }}
+  ACCESS_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.PROD_ACCESS_TOKEN || secrets.STAGE_ACCESS_TOKEN }}
+  VITE_PUBLIC_POSTHOG_KEY: ${{ github.ref == 'refs/heads/main' && secrets.VITE_PUBLIC_POSTHOG_KEY_PROD || secrets.VITE_PUBLIC_POSTHOG_KEY_STAGE }}
+
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone
+        uses: actions/checkout@v3
+
+      - name: Use Node.js  23.5.0
+        uses: actions/setup-node@v3
+        with:
+          node-version: 23.5.0
+      - name: Use bun latest
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: echo "VITE_API_BASE_URL=${{ env.API_URL }}" > .env
+      - run: echo "VITE_MAPBOX_ACCESS_TOKEN=${{ env.ACCESS_TOKEN }}" >> .env
+      - run: echo "VITE_PUBLIC_POSTHOG_KEY=${{ env.VITE_PUBLIC_POSTHOG_KEY }}" >> .env
+      - run: echo "VITE_PUBLIC_POSTHOG_HOST=${{ secrets.VITE_PUBLIC_POSTHOG_HOST }}" >> .env
+      - run: bun run build
+      - name: Setup AWS credentials
+        uses: aws-actions/configure-aws-credentials@v3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_DEPLOY_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_DEPLOY_SECRET }}
+          aws-region: ${{ secrets.AWS_DEPLOY_REGION }}
+
+      - name: Deploy to S3
+        run: aws s3 sync dist/ ${{ env.BUCKET_URL }} --acl public-read
+
+      - name: Creating invalidation
+        run: aws cloudfront create-invalidation --distribution-id ${{ github.ref == 'refs/heads/main' && secrets.CLOUDFRONT_PROD || secrets.CLOUDFRONT_STAGE }} --paths "/*"

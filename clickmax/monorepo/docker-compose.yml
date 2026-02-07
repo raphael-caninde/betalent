@@ -1,0 +1,114 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: clickmax-postgres
+    restart: ${RESTART_POLICY:-on-failure:3}
+    command: postgres -c max_connections=300
+    ports:
+      - ${CLICKMAX_DB_PORT}:5432
+    environment:
+      POSTGRES_USER: ${CLICKMAX_DB_USER}
+      POSTGRES_PASSWORD: ${CLICKMAX_DB_PASSWORD}
+    volumes:
+      - postgresql:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${CLICKMAX_DB_USER:-postgres}']
+      interval: 1s
+      timeout: 5s
+      retries: 10
+    logging:
+      options:
+        max-size: 100m
+
+  redis:
+    image: redis:7-alpine
+    container_name: clickmax-redis
+    restart: ${RESTART_POLICY:-on-failure:3}
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - redis:/data
+    ports:
+      - ${CLICKMAX_REDIS_PORT}:6379
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 1s
+      timeout: 5s
+      retries: 10
+    logging:
+      options:
+        max-size: 100m
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.3-alpine
+    container_name: clickmax-clickhouse
+    restart: ${RESTART_POLICY:-on-failure:3}
+    user: '101:101'
+    # port exposed through clickhouse.clickmax.localhost
+    volumes:
+      - ./libs/clickhouse/db/config.xml:/etc/clickhouse-server/config.d/config.xml
+      - ./libs/clickhouse/db/migration.sh:/docker-entrypoint-initdb.d/1_clickhouse.sh
+      - ./libs/clickhouse/db/users.xml:/etc/clickhouse-server/users.d/users.xml
+      - clickhouse:/var/lib/clickhouse
+    environment:
+      CLICKHOUSE_USER: ${CLICKMAX_CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKMAX_CLICKHOUSE_PASSWORD}
+    cap_add:
+      - SYS_NICE
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://localhost:8123 || exit 1']
+      interval: 1s
+      timeout: 5s
+      retries: 10
+    logging:
+      options:
+        max-size: 100m
+
+  s3mock:
+    image: adobe/s3mock:latest
+    container_name: clickmax-s3mock
+    restart: ${RESTART_POLICY:-on-failure:3}
+    environment:
+      - initialBuckets=${CLICKMAX_LIB_S3_PROJECTS}, ${CLICKMAX_LIB_S3_AVATARS}
+      - retainFilesOnExit=true
+      - root=/data/
+    volumes:
+      - s3mock:/data
+    # port exposed through s3.clickmax.localhost
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:9090']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging:
+      options:
+        max-size: 100m
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: clickmax-caddy
+    restart: ${RESTART_POLICY:-on-failure:3}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile
+      - ./infra/caddy/localhost.pem:/etc/caddy/localhost.pem
+      - ./infra/caddy/localhost-key.pem:/etc/caddy/localhost-key.pem
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost || exit 1']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    env_file:
+      - ./.env
+    logging:
+      options:
+        max-size: 100m
+
+volumes:
+  postgresql:
+  redis:
+  clickhouse:
+  s3mock:

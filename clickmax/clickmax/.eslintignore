@@ -1,0 +1,8 @@
+ext/editor/public/
+**/html
+**/coverage
+**/dist
+web/checkout/out
+
+web/user/query/index.schemas.ts
+web/user/query/index.ts

@@ -1,0 +1,20 @@
+model ServiceOrderSignatureTable {
+  id             String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @default(now()) @updatedAt @map("updated_at")
+ 
+  serviceOrderId String            @map("service_order_id") @db.Uuid
+  ServiceOrder   ServiceOrderTable @relation(fields: [serviceOrderId], references: [id])
+
+  employeeId      String?           @map("employee_id") @db.Uuid
+  Employee        EmployeeTable?    @relation(fields: [employeeId], references: [id])
+  
+  type           String            @db.VarChar
+  section        String            @db.VarChar
+  url            String
+  
+  
+  ServiceOrderQuestionAnswerTable ServiceOrderQuestionAnswerTable[]
+  
+  @@map("service_order_signatures")
+}

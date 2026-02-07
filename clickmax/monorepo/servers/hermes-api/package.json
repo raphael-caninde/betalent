@@ -1,0 +1,48 @@
+{
+  "name": "@clickmax/hermes-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx --watch src/entrypoint.ts | pino-pretty",
+    "prestart": "pnpm models-migrate",
+    "start": "node --trace-exit --enable-source-maps dist/entrypoint.js | clickmax-sentry Hermes Api",
+    "test": "vitest run",
+    "test-dev": "bash scripts/test.sh",
+    "test-types": "tsc --noEmit"
+  },
+  "config": {
+    "deploy": "docker"
+  },
+  "dependencies": {
+    "@clickmax/api-utils": "workspace:^",
+    "@clickmax/auth": "workspace:^",
+    "@clickmax/constants": "workspace:^",
+    "@clickmax/envs": "workspace:^",
+    "@clickmax/hermes-core": "workspace:^",
+    "@clickmax/hermes-events": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@clickmax/sentry": "workspace:^",
+    "@fastify/cookie": "catalog:fastify",
+    "@fastify/redis": "catalog:fastify",
+    "@fastify/sensible": "catalog:fastify",
+    "@sinclair/typebox": "catalog:db",
+    "close-with-grace": "catalog:fastify",
+    "fastify": "catalog:fastify",
+    "fastify-plugin": "catalog:fastify",
+    "kysely": "catalog:db",
+    "medicus": "catalog:fastify",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/node": "catalog:node",
+    "@vitest/coverage-istanbul": "catalog:vite",
+    "pino": "catalog:fastify",
+    "pino-pretty": "catalog:fastify",
+    "tsx": "catalog:node",
+    "typescript": "catalog:node",
+    "vitest": "catalog:vite"
+  }
+}

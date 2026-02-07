@@ -1,0 +1,144 @@
+/// Boilerplate de uma mensagem a ser enviada
+model Messages {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// Nome da mensagem (label para identificação).
+  name String? @db.VarChar(255)
+
+  /// Tipo de mensagem      (email, sms, etc).
+  platform MessagePlatform
+  /// Modo da mensagem      (individual, broadcast, etc).
+  mode     MessageMode
+  /// Serviço da mensagem   (workflows, system, etc).
+  service  MessageService
+
+  /// Data de envio da mensagem.
+  scheduledAt    DateTime? @map("scheduled_at")
+  /// Id do job agendado caso essa mensagem tenha sido agendada.
+  scheduledJobId String?   @map("scheduled_job_id") @db.Uuid
+  /// Data do ultimo envio da mensagem.
+  lastSentAt     DateTime? @map("last_sent_at")
+
+  /// Caso esta mensagem seja para uma ou mais Leads          (CrmDb).
+  leadIds String[] @default([]) @map("lead_ids") @db.Uuid
+  /// Caso esta mensagem seja para uma ou mais Lista de Leads (CrmDb).
+  listIds String[] @default([]) @map("list_ids") @db.Uuid
+  /// User do qual esta mensagem pertence                     (ApiDb).
+  ownerId String   @map("owner_id") @db.Uuid
+
+  whatsappInstanceAllocationId String?                      @map("whatsapp_instance_allocation_id") @db.Uuid
+  whatsappInstanceAllocation   WhatsAppInstanceAllocations? @relation(fields: [whatsappInstanceAllocationId], references: [id])
+
+  telegramBotId String?      @map("telegram_bot_id") @db.Uuid
+  telegramBot   TelegramBot? @relation(fields: [telegramBotId], references: [id])
+
+  /// Type da Caixa de messagem usada para enviar o email (inbound , broadcast, etc)
+  emailStreamType        EmailStreamType?       @map("email_stream_type")
+  /// Assunto do email
+  emailSubject           String?                @map("email_subject") @db.VarChar(255)
+  /// ID do senderSignature do Postmark (email usado para o 'FROM')
+  emailSenderSignatureId String?                @map("email_sender_signature_id") @db.Uuid
+  emailSenderSignatures  EmailSenderSignatures? @relation(fields: [emailSenderSignatureId], references: [id])
+
+  contents  MessageContents[]
+  instances MessageInstances[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([ownerId, whatsappInstanceAllocationId])
+  @@index([ownerId, emailSenderSignatureId])
+  @@index([ownerId, telegramBotId])
+  @@schema("hermes")
+}
+
+/// Conteúdo de um boilerplate de mensagem
+model MessageContents {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// Ordem da parte da mensagem.
+  order   Int           @default(0) @db.SmallInt
+  /// Conteúdo da mensagem ou um link para o conteúdo.
+  content String        @db.Text
+  /// Formato (texto faz o content ser puro, o resto é url do S3)
+  format  MessageFormat @default(text)
+
+  /// Nome do arquivo (caso content seja um url de arquivo ou attachment)
+  fileName      String? @map("file_name")
+  /// WhatsApp format file only
+  fileExtension String? @map("file_extension")
+  /// WhatsApp only
+  delayTyping   Float?  @map("delay_typing")
+  /// WhatsApp only
+  delayMessage  Float?  @map("delay_message")
+
+  buttonLink ButtonLink[]
+
+  messageId String   @map("message_id") @db.Uuid
+  message   Messages @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId, order], type: BTree)
+  @@schema("hermes")
+}
+
+model ButtonLink {
+  id String @id @default(dbgenerated("nanoid(16)")) @db.Char(16)
+
+  label      String  @db.VarChar(255)
+  /// vai ser aberto pelo client
+  browserUrl String? @map("browser_url") @db.Text
+
+  contentId String          @map("content_id") @db.Uuid
+  content   MessageContents @relation(fields: [contentId], references: [id])
+
+  firstClickAt DateTime? @map("first_click_at")
+
+  @@schema("hermes")
+}
+
+/// Status da mensagem individual.
+model MessageInstances {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// Status da mensagem individual.
+  status            MessageInstanceStatus @default(queued)
+  /// Caso este job tenha falhado, este campo irá conter o erro
+  error             String?               @db.Text
+  /// Status de falha do envio de email (postmark)
+  emailFailedStatus EmailFailedStatus?    @map("email_failed_status")
+
+  /// Canal onde a mensagem foi enviada (Número de telefone do recipiente, email do recipiente ou id do chat do telegram do recipiente)
+  channel        String? @db.VarChar(255)
+  /// Webhook para ser chamado caso chegue uma resposta e esta for a ultima mensagem enviada.
+  replyWebhook   String? @map("reply_webhook")
+  /// Se essa mensagem já foi respondida
+  webhookReplied Boolean @default(false) @map("webhook_replied")
+
+  /// Mensagem a ser enviada
+  messageId String   @map("message_id") @db.Uuid
+  message   Messages @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  /// Lead ao qual esta mensagem pertence. (CrmDb)
+  leadId         String @map("lead_id") @db.Uuid
+  /// Variáveis extras que podem ser usadas para personalizar a mensagem.
+  extraVariables Json?  @map("extra_variables")
+
+  /// Id do job que está executando ou deve executar esta mensagem esta mensagem
+  jobId String @map("job_id") @db.Uuid
+
+  /// ID que a API da integração vai atrelar a ultima parte de mensagem enviada (whatsappId, postmarkEmailId, etc).
+  lastContentSentId String? @map("last_content_sent_id") @db.VarChar(64)
+
+  queuedAt     DateTime? @default(now()) @map("queued_at")
+  sentAt       DateTime? @map("sent_at")
+  deliveredAt  DateTime? @map("delivered_at")
+  visualizedAt DateTime? @map("visualized_at")
+  clickedAt    DateTime? @map("clicked_at")
+  failedAt     DateTime? @map("failed_at")
+
+  @@index([leadId], type: Hash)
+  @@index([messageId, leadId], type: BTree)
+  @@index([sentAt], type: BTree)
+  @@index([lastContentSentId], type: Hash)
+  @@index([channel], type: Hash)
+  @@schema("hermes")
+}

@@ -1,0 +1,17 @@
+{
+  "enableAllProjectMcpServers": true,
+  "model": "claude-sonnet-4-20250514",
+  "permissions": {
+    "allow": [
+      "Bash(gh:*)",
+      "Bash(git:*)",
+      "Bash(pnpm:*)",
+      "BatchTool",
+      "GlobTool",
+      "GrepTool",
+      "View",
+      "mcp__serena"
+    ],
+    "deny": []
+  }
+}

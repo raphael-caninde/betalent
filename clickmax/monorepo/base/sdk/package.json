@@ -1,0 +1,24 @@
+{
+  "name": "@clickmax/base-sdk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "bin": {
+    "cmsdk-fix-imports": "bin/fix-relative-imports.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clickmax/constants": "workspace:^",
+    "orval": "catalog:query",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:node",
+    "typescript": "catalog:node"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "name": "@clickmax/temis",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx --watch src/entrypoint.ts | pino-pretty",
+    "prestart": "pnpm models-migrate",
+    "start": "node --trace-exit --enable-source-maps dist/entrypoint.js | clickmax-sentry Temis",
+    "test": "vitest run",
+    "test-dev": "bash scripts/test.sh",
+    "test-types": "tsc --noEmit"
+  },
+  "config": {
+    "deploy": "docker"
+  },
+  "dependencies": {
+    "@clickmax/api-events": "workspace:^",
+    "@clickmax/api-utils": "workspace:^",
+    "@clickmax/auth": "workspace:^",
+    "@clickmax/base-events": "workspace:^",
+    "@clickmax/clickhouse": "workspace:^",
+    "@clickmax/constants": "workspace:^",
+    "@clickmax/envs": "workspace:^",
+    "@clickmax/funnels-sdk": "workspace:^",
+    "@clickmax/hermes-events": "workspace:^",
+    "@clickmax/payments-events": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@clickmax/queues": "workspace:^",
+    "@clickmax/sentry": "workspace:^",
+    "@clickmax/storage": "workspace:^",
+    "@fastify/cookie": "catalog:fastify",
+    "@fastify/redis": "catalog:fastify",
+    "@fastify/sensible": "catalog:fastify",
+    "@fastify/session": "^11.1.0",
+    "@sinclair/typebox": "catalog:db",
+    "axios": "catalog:query",
+    "bcrypt": "5.1.1",
+    "close-with-grace": "catalog:fastify",
+    "date-fns": "^4.1.0",
+    "expo-server-sdk": "^3.15.0",
+    "fastify": "catalog:fastify",
+    "fastify-plugin": "catalog:fastify",
+    "ioredis": "catalog:db",
+    "kysely": "catalog:db",
+    "medicus": "catalog:fastify",
+    "try": "catalog:node",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/bcrypt": "5.0.2",
+    "@types/node": "catalog:node",
+    "@vitest/coverage-istanbul": "catalog:vite",
+    "pino": "catalog:fastify",
+    "pino-pretty": "catalog:fastify",
+    "tsx": "catalog:node",
+    "typescript": "catalog:node",
+    "vitest": "catalog:vite"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    /* Emit */
+    "declaration": true,
+    "declarationMap": true,
+    "removeComments": false
+  },
+  "extends": "./base.json"
+}

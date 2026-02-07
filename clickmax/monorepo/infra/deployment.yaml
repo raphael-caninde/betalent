@@ -1,0 +1,1361 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: hermes-api-production
+  name: hermes-api-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hermes-api-production
+  template:
+    metadata:
+      labels:
+        app: hermes-api-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/hermes-api:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: hermes-api-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final hermes-api-production
+
+#hermes-api-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: hermes-api-staging
+  name: hermes-api-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hermes-api-staging
+  template:
+    metadata:
+      labels:
+        app: hermes-api-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/hermes-api:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: hermes-api-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final hermes-api-staging
+#hermes-worker-production
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: hermes-worker-production
+  name: hermes-worker-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hermes-worker-production
+  template:
+    metadata:
+      labels:
+        app: hermes-worker-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/hermes-worker:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: hermes-worker-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final hermes-worker-production
+
+#hermes-worker-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: hermes-worker-staging
+  name: hermes-worker-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hermes-worker-staging
+  template:
+    metadata:
+      labels:
+        app: hermes-worker-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/hermes-worker:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: hermes-worker-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final hermes-worker-staging
+#crm-production
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: crm-production
+  name: crm-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crm-production
+  template:
+    metadata:
+      labels:
+        app: crm-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/crm:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: crm-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final crm-production
+
+#crm-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: crm-staging
+  name: crm-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crm-staging
+  template:
+    metadata:
+      labels:
+        app: crm-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/crm:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: crm-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final crm-staging
+
+#temis-production
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: temis-production
+  name: temis-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: temis-production
+  template:
+    metadata:
+      labels:
+        app: temis-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/temis:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: temis-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final temis-production
+
+#temis-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: temis-staging
+  name: temis-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: temis-staging
+  template:
+    metadata:
+      labels:
+        app: temis-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/temis:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: temis-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final temis-staging
+
+#flows-api-production
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: flows-api-production
+  name: flows-api-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flows-api-production
+  template:
+    metadata:
+      labels:
+        app: flows-api-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/flows-api:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: flows-api-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final flows-api-production
+
+#flows-api-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: flows-api-staging
+  name: flows-api-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flows-api-staging
+  template:
+    metadata:
+      labels:
+        app: flows-api-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/flows-api:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: flows-api-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final flows-api-staging
+
+#flows-worker-production
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: flows-worker-production
+  name: flows-worker-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flows-worker-production
+  template:
+    metadata:
+      labels:
+        app: flows-worker-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/flows-worker:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: flows-worker-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final flows-worker-production
+
+#flows-worker-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: flows-worker-staging
+  name: flows-worker-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flows-worker-staging
+  template:
+    metadata:
+      labels:
+        app: flows-worker-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/flows-worker:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: flows-worker-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final flows-worker-staging
+#payments-api-production
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: payments-api-production
+  name: payments-api-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payments-api-production
+  template:
+    metadata:
+      labels:
+        app: payments-api-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/payments-api:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: payments-api-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final payments-api-production
+
+#payments-api-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: payments-api-staging
+  name: payments-api-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payments-api-staging
+  template:
+    metadata:
+      labels:
+        app: payments-api-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/payments-api:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: payments-api-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final payments-api-staging
+
+#payments-worker-production
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: payments-worker-production
+  name: payments-worker-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payments-worker-production
+  template:
+    metadata:
+      labels:
+        app: payments-worker-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/payments-worker:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: payments-worker-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final payments-worker-production
+
+#payments-worker-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: payments-worker-staging
+  name: payments-worker-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payments-worker-staging
+  template:
+    metadata:
+      labels:
+        app: payments-worker-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/payments-worker:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: payments-worker-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault
+            subPath: .env.vault
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config
+            items:
+              - key: .env.vault
+                path: .env.vault
+#final payments-worker-staging
+
+#payments-web-production
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: payments-web-production
+  name: payments-web-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payments-web-production
+  template:
+    metadata:
+      labels:
+        app: payments-web-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/payments-web:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: payments-web-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final payments-web-production
+
+#payments-web-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: payments-web-staging
+  name: payments-web-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payments-web-staging
+  template:
+    metadata:
+      labels:
+        app: payments-web-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/payments-web:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: payments-web-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final payments-web-staging
+#funnels-api-production
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: funnels-api-production
+  name: funnels-api-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: funnels-api-production
+  template:
+    metadata:
+      labels:
+        app: funnels-api-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/funnels-api:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: funnels-api-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final funnels-api-production
+
+#funnels-api-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: funnels-api-staging
+  name: funnels-api-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: funnels-api-staging
+  template:
+    metadata:
+      labels:
+        app: funnels-api-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/funnels-api:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: funnels-api-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final funnels-api-staging
+
+#admin-api-production
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: admin-api-production
+  name: admin-api-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: admin-api-production
+  template:
+    metadata:
+      labels:
+        app: admin-api-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/admin-api:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: admin-api-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final admin-api-production
+
+#admin-api-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: admin-api-staging
+  name: admin-api-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: admin-api-staging
+  template:
+    metadata:
+      labels:
+        app: admin-api-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/admin-api:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: admin-api-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final admin-api-staging
+---
+apiVersion: apps/v1
+#affiliates-api-production
+kind: Deployment
+metadata:
+  labels:
+    app: affiliates-api-production
+  name: affiliates-api-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: affiliates-api-production
+  template:
+    metadata:
+      labels:
+        app: affiliates-api-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/affiliates-api:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: affiliates-api-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final affiliates-api-production
+
+#affiliates-api-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: affiliates-api-staging
+  name: affiliates-api-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: affiliates-api-staging
+  template:
+    metadata:
+      labels:
+        app: affiliates-api-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/affiliates-api:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: affiliates-api-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final affiliates-api-staging
+---
+apiVersion: apps/v1
+#products-api-production
+kind: Deployment
+metadata:
+  labels:
+    app: products-api-production
+  name: products-api-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: products-api-production
+  template:
+    metadata:
+      labels:
+        app: products-api-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/products-api:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: products-api-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final products-api-production
+
+#products-api-staging
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: products-api-staging
+  name: products-api-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: products-api-staging
+  template:
+    metadata:
+      labels:
+        app: products-api-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/products-api:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: products-api-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final products-api-staging
+---
+apiVersion: apps/v1
+#editor-api-production
+kind: Deployment
+metadata:
+  labels:
+    app: editor-api-production
+  name: editor-api-production
+  namespace: monorepo-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: editor-api-production
+  template:
+    metadata:
+      labels:
+        app: editor-api-production
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/editor-api:latest
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: editor-api-production
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final editor-api-production
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: editor-api-staging
+  name: editor-api-staging
+  namespace: monorepo-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: editor-api-staging
+  template:
+    metadata:
+      labels:
+        app: editor-api-staging
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: ghcr.io/bilhon-technologies/clickmax/editor-api:trunk
+        imagePullPolicy: Always
+        env:
+            - name: DOTENV_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dotenv-secret
+                  key: DOTENV_KEY
+        name: editor-api-staging
+        volumeMounts:
+          - name: dotenv-volume
+            mountPath: /env/.env.vault  
+            subPath: .env.vault 
+        ports:
+        - containerPort: 3002
+        securityContext:
+          privileged: true
+      imagePullSecrets:
+      - name: ghcr-secret     
+      volumes:
+        - name: dotenv-volume
+          configMap:
+            name: dotenv-config          
+            items:
+              - key: .env.vault         
+                path: .env.vault 
+#final editor-api-staging

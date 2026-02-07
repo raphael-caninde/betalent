@@ -1,0 +1,1 @@
+Usar esse diretório para serviços externos de suporte (non-JavaScript).

@@ -1,0 +1,16 @@
+export default {
+  Google: /Googlebot/i,
+  Facebook: /facebookexternalhit/i,
+  Twitter: /Twitterbot/i,
+  Pinterest: /Pinterestbot/i,
+  LinkedIn: /LinkedInbot/i,
+  Apple: /Applebot\/0.1/,
+  Slack: /Slackbot-LinkExpanding/i,
+  Telegram: /TelegramBot/i,
+  WhatsApp: /WhatsApp/i,
+  Bing: /bingbot/i,
+  Yandex: /YandexBot/i,
+  Baidu: /Baiduspider/i,
+  Discord: /Discordbot/i,
+  DuckDuckGo: /DuckDuckBot/i,
+}

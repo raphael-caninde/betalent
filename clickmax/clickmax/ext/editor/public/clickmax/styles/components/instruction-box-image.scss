@@ -1,0 +1,56 @@
+@import '../mixins/screen';
+
+
+.cm-instruction-box-image {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 0;
+
+  @include screen(medium, min) {
+    padding: 80px 0 51px;
+  }
+}
+
+.cm-instruction-box-image__box {
+  width: 100%;
+  max-width: 335px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 24px;
+
+  @include screen(medium, min) {
+    max-width: 640px;
+  }
+}
+
+div .cm-instruction-box-image .cm-instruction-box-image__box img {
+  width: 100%;
+  max-width: 195px;
+
+  @include screen(medium, min) {
+    width: 100%;
+    max-width: 195px;
+  }
+}
+
+div .cm-instruction-box-image .cm-instruction-box-image__box p {
+  font-size: 20px;
+  
+  @include screen(medium, min) {
+    font-size: 32px;
+  }
+}
+
+div .cm-instruction-box-image .cm-instruction-box-image__box li {
+  font-size: 14px;
+  
+  @include screen(medium, min) {
+    font-size: 16px;
+  }
+}

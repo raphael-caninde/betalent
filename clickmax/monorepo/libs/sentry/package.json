@@ -1,0 +1,31 @@
+{
+  "name": "@clickmax/sentry",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "exports": {
+    ".": "./dist/index.js",
+    "./options": "./dist/options.mjs"
+  },
+  "main": "dist/index.js",
+  "bin": {
+    "clickmax-sentry": "bin/index.mjs"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@appsignal/opentelemetry-instrumentation-bullmq": "0.7.3",
+    "@clickmax/envs": "workspace:^",
+    "@opentelemetry/api": "1.9.0",
+    "@sentry/node": "^9.30.0",
+    "@sinclair/typebox": "catalog:db",
+    "pino-abstract-transport": "^2.0.0"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "tslib": "catalog:node",
+    "typescript": "catalog:node"
+  }
+}

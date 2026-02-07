@@ -1,0 +1,58 @@
+name: Deploy Aura
+
+on:
+  push:
+    branches:
+      - main
+      - stage
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+
+      - name: Get branch name
+        id: branch_name
+        run: echo "::set-output name=SOURCE_BRANCH::${GITHUB_REF#refs/heads/}"
+
+      - name: Update Aura Prod
+        if: steps.branch_name.outputs.SOURCE_BRANCH == 'main'
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd ~/app.aurapsi.com.br/
+            git checkout main
+            git pull origin main
+            pnpm install
+            pnpm run build
+            composer install --no-dev --optimize-autoloader
+            php artisan migrate --force
+            php artisan cache:clear
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
+      
+      - name: Update Aura Stage
+        if: steps.branch_name.outputs.SOURCE_BRANCH == 'stage'
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd ~/app-stage.aurapsi.com.br/
+            git checkout stage
+            git pull origin stage
+            pnpm install
+            pnpm run build
+            composer install --no-dev --optimize-autoloader
+            php artisan migrate --force
+            php artisan cache:clear
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache

@@ -1,0 +1,126 @@
+datasource db {
+  provider   = "postgresql"
+  url        = env("CLICKMAX_DB_URL")
+  schemas    = ["affiliates", "crm", "api", "editor", "events", "flows", "funnels", "hermes", "payments", "products"]
+  extensions = [citext(schema: "public")]
+}
+
+generator client {
+  camelCase       = true
+  dbTypeName      = "ClickmaxDb"
+  groupBySchema   = true
+  output          = "../src/clickmax"
+  previewFeatures = ["postgresqlExtensions", "views"]
+  provider        = "prisma-kysely"
+}
+
+// dedicated generators for each schema
+generator affiliatesKysely {
+  camelCase       = true
+  dbTypeName      = "AffiliatesDb"
+  defaultSchema   = "affiliates"
+  filterBySchema  = ["affiliates"]
+  groupBySchema   = true
+  output          = "../src/affiliates"
+  previewFeatures = ["postgresqlExtensions", "views"]
+  provider        = "prisma-kysely"
+}
+
+generator apiKysely {
+  camelCase       = true
+  dbTypeName      = "ApiDb"
+  defaultSchema   = "api"
+  filterBySchema  = ["api"]
+  groupBySchema   = true
+  output          = "../src/api"
+  previewFeatures = ["postgresqlExtensions", "views"]
+  provider        = "prisma-kysely"
+}
+
+generator crmKysely {
+  camelCase       = true
+  dbTypeName      = "CrmDb"
+  defaultSchema   = "crm"
+  filterBySchema  = ["crm"]
+  groupBySchema   = true
+  output          = "../src/crm"
+  previewFeatures = ["postgresqlExtensions", "views"]
+  provider        = "prisma-kysely"
+}
+
+generator editorKysely {
+  camelCase       = true
+  dbTypeName      = "EditorDb"
+  defaultSchema   = "editor"
+  filterBySchema  = ["editor"]
+  groupBySchema   = true
+  output          = "../src/editor"
+  previewFeatures = ["postgresqlExtensions", "views"]
+  provider        = "prisma-kysely"
+}
+
+generator eventsKysely {
+  camelCase       = true
+  dbTypeName      = "EventsDb"
+  defaultSchema   = "events"
+  filterBySchema  = ["events"]
+  groupBySchema   = true
+  output          = "../src/events"
+  previewFeatures = ["postgresqlExtensions", "views"]
+  provider        = "prisma-kysely"
+}
+
+generator flowsKysely {
+  camelCase       = true
+  dbTypeName      = "FlowsDb"
+  defaultSchema   = "flows"
+  filterBySchema  = ["flows"]
+  groupBySchema   = true
+  output          = "../src/flows"
+  previewFeatures = ["postgresqlExtensions", "views"]
+  provider        = "prisma-kysely"
+}
+
+generator funnelsKysely {
+  camelCase       = true
+  dbTypeName      = "FunnelsDb"
+  defaultSchema   = "funnels"
+  filterBySchema  = ["funnels"]
+  groupBySchema   = true
+  output          = "../src/funnels"
+  previewFeatures = ["postgresqlExtensions", "views"]
+  provider        = "prisma-kysely"
+}
+
+generator hermesKysely {
+  camelCase       = true
+  dbTypeName      = "HermesDb"
+  defaultSchema   = "hermes"
+  filterBySchema  = ["hermes"]
+  groupBySchema   = true
+  output          = "../src/hermes"
+  previewFeatures = ["postgresqlExtensions", "views"]
+  provider        = "prisma-kysely"
+}
+
+generator paymentsKysely {
+  camelCase       = true
+  dbTypeName      = "PaymentsDb"
+  defaultSchema   = "payments"
+  filterBySchema  = ["payments"]
+  groupBySchema   = true
+  output          = "../src/payments"
+  previewFeatures = ["postgresqlExtensions", "views"]
+  provider        = "prisma-kysely"
+}
+
+generator productsKysely {
+  camelCase       = true
+  dbTypeName      = "ProductsDb"
+  defaultSchema   = "products"
+  filterBySchema  = ["products"]
+  groupBySchema   = true
+  output          = "../src/products"
+  previewFeatures = ["postgresqlExtensions", "views"]
+  provider        = "prisma-kysely"
+}

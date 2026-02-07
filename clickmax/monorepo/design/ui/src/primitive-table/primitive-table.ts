@@ -1,0 +1,6 @@
+export { PrimitiveTableBody as Body } from './primitive-table-body'
+export { PrimitiveTableDataCell as DataCell } from './primitive-table-data-cell'
+export { PrimitiveTableHeader as Header } from './primitive-table-header'
+export { PrimitiveTableHeaderCell as HeaderCell } from './primitive-table-header-cell'
+export { PrimitiveTableRoot as Root } from './primitive-table-root'
+export { PrimitiveTableRow as Row } from './primitive-table-row'

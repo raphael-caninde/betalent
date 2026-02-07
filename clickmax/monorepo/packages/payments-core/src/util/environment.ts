@@ -1,0 +1,72 @@
+import { ClickmaxEnvSchema, fromSchema } from '@clickmax/envs'
+import {
+  ClickmaxKyselyDbOptions,
+  ClickmaxLogLevelSchema,
+  EmailSchema,
+  HttpSchema,
+  HttpsSchema,
+} from '@clickmax/models/base/schema'
+import { StoragePluginOptionsSchema } from '@clickmax/storage/dist/options.js'
+import { Type } from '@sinclair/typebox'
+import { ConfigurationSchema } from './configuration.js'
+
+export const Env = fromSchema(
+  Type.Composite([
+    Type.Object({
+      ASTRONMEMBERS_BASE_URL: HttpsSchema,
+      CLICKMAX_API_COOKIE_NAME: Type.String(),
+      CLICKMAX_API_COOKIE_SECRET: Type.String(),
+      CLICKMAX_APP_COOKIE_DOMAIN: Type.String({ default: 'clickmax.localhost' }),
+      CLICKMAX_CRM_BASE_URL: HttpSchema,
+      CLICKMAX_ENV: ClickmaxEnvSchema,
+      CLICKMAX_HELP_CENTER_URL: Type.String({ default: 'https://clickmax.elevio.help' }),
+      CLICKMAX_HERMES_API_BASE_URL: HttpSchema,
+      CLICKMAX_INTERNAL_HEADER_OID: Type.String({ pattern: /^[a-z]{4,}$/gm.source }),
+      CLICKMAX_INTERNAL_HEADER: Type.String({ pattern: /^[a-z]{3,}$/gm.source }),
+      CLICKMAX_INTERNAL_SECRET: Type.String({ minLength: 3 }),
+      CLICKMAX_IOPAY_EMAIL: Type.String(),
+      CLICKMAX_IOPAY_SECRET: Type.String(),
+      CLICKMAX_IOPAY_SELLER_ID: Type.String(),
+      CLICKMAX_URL_HOW_CREATE_SALES_FUNNEL: Type.String({
+        default: 'https://clickmax.elevio.help/pt-br/articles/47-como-criar-um-funil-do-zero',
+      }),
+      CLICKMAX_LOG_LEVEL: ClickmaxLogLevelSchema,
+      CLICKMAX_MAIL_FROM_CONTATO: EmailSchema,
+      CLICKMAX_OWNER_ID: Type.String(),
+      CLICKMAX_PAYMENTS_API_BASE_URL: HttpSchema,
+      CLICKMAX_PAYMENTS_COOKIE_EXPIRES_IN_MS: Type.Integer({ default: 1000 * 60 * 60 }),
+      CLICKMAX_PAYMENTS_COOKIE_NAME: Type.String(),
+      CLICKMAX_PAYMENTS_EVENTS_SLUG: Type.String({ default: 'payments' }),
+      CLICKMAX_PAYMENTS_EVENTS: Type.Boolean({ default: false }),
+      CLICKMAX_PAYMENTS_HOST: Type.String({ default: '0.0.0.0' }),
+      CLICKMAX_PAYMENTS_PORT: Type.Integer({ default: 3002 }),
+      CLICKMAX_PAYMENTS_WORKER_EVENTS_SLUG: Type.String({ default: 'payments-worker' }),
+      CLICKMAX_RECAPTCHA_SECRET: Type.String(),
+      CLICKMAX_REDIS_URL: Type.String(),
+      CLICKMAX_SELLER_NAME: Type.String({ default: 'Clickmax' }),
+      CLICKMAX_STRIPE_API_SECRET_KEY: Type.String(),
+      CLICKMAX_SUPPORT_EMAIL: Type.String({ default: 'suporte@clickmax.io' }),
+      CLICKMAX_TERMS_AND_POLICIES: Type.String({ default: 'https://clickmax.io/termos-de-uso' }),
+      CLICKMAX_TEST_IOPAY: Type.Optional(Type.Boolean()),
+      CLICKMAX_TEST_PROCESS_CHECKOUT_OFFER: Type.Optional(Type.Boolean()),
+      CLICKMAX_TEST_REPORT: Type.Optional(Type.Boolean()),
+      CLICKMAX_WORKERS_REDIS_NAMESPACE: Type.String({ default: 'bullmq' }),
+      CLICKMAX_WORKERS_REDIS_URL: Type.String(),
+      CLICKMAX_ZERO_BOUNCE_API_KEY: Type.String(),
+      MEMBERKIT_BASE_URL: HttpsSchema,
+      MONEY_CLUB_BUMP_OFFER_ID: Type.String(),
+      MONEY_CLUB_OFFER_ID: Type.String(),
+      OUTSIDER_API_URL: Type.String(),
+      OUTSIDER_OFFER_ID: Type.String(),
+      OUTSIDER_TOKEN: Type.String(),
+      VITE_DELIVERY_BASE_URL: HttpSchema,
+      VITE_PAYMENTS_API_BASE_URL: HttpSchema,
+      VITE_PAYMENTS_BASE_URL: HttpSchema,
+      VITE_USER_BASE_URL: HttpsSchema,
+    }),
+
+    ClickmaxKyselyDbOptions,
+    StoragePluginOptionsSchema,
+    ConfigurationSchema,
+  ]),
+)

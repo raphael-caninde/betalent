@@ -1,0 +1,27 @@
+model UserTable {
+  id             String            @id @db.Text
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @default(now()) @map("updated_at")
+  deletedAt      DateTime?         @map("deleted_at")
+
+  employeeId    String?            @unique @db.Uuid @map("employee_id")
+  employee      EmployeeTable?     @relation(fields: [employeeId], references: [id])
+  
+  roleId        String?            @db.Uuid @map("role_id")
+  Role          RoleTable?         @relation(fields: [roleId], references: [id])
+
+  name           String            @db.Text
+  email          String            @unique @db.Text
+  emailVerified  Boolean           @default(false) @map("email_verified")
+  image          String?           @db.Text
+
+
+  AccountTable                     AccountTable[]
+  SessionTable                     SessionTable[]
+  WorkspaceMemberTable             WorkspaceMemberTable[]
+
+  @@index([email])
+  @@index([emailVerified])
+
+  @@map("users")
+}

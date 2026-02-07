@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class () extends Migration {
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('properties', function (Blueprint $table) {
+            $table->string('registration_number')->nullable();
+            $table->string('garage_number')->nullable();
+            $table->string('water_register')->nullable();
+            $table->string('unity_tax_number')->nullable();
+
+            $table->longText('description')->nullable()->change();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('properties', function (Blueprint $table) {
+            $table->dropColumn('registration_number');
+            $table->dropColumn('garage_number');
+            $table->dropColumn('water_register');
+            $table->dropColumn('unity_tax_number');
+
+            $table->longText('description')->change();
+        });
+    }
+};

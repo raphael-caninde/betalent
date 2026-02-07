@@ -1,0 +1,58 @@
+name: Deploy main
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  check_version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Check Version
+        run: |
+          chmod +x ./tools/check-version.sh
+          ./tools/check-version.sh
+  build:
+    needs: check_version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 16
+      - uses: pnpm/action-setup@v2
+        with:
+          version: 7
+      - name: Build
+        run: |
+          echo "VITE_API_BASE_URL=https://api.sofoto.com.br/v1" > .env
+          echo "NODE_ENV=Production" >> .env
+          pnpm env use --global 16
+          pnpm i --production --no-frozen-lockfile
+          pnpm run build
+      - uses: actions/upload-artifact@v4
+        name: Upload dist folder
+        with:
+          name: dist
+          path: ./dist
+          retention-days: 1
+  deploy:
+    needs: [check_version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        name: Download dist folder
+        with:
+          name: dist
+          path: ./dist
+      - uses: aws-actions/configure-aws-credentials@v2
+        name: Deploy to AWS
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - run: |
+          aws s3 sync ./dist s3://so-foto-admin --acl public-read
+          aws cloudfront create-invalidation --distribution-id E3VZNZF138LF9O --paths "/*"

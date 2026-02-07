@@ -1,0 +1,25 @@
+"$schema" = "node_modules/wrangler/config-schema.json"
+main = "src/index.ts"
+compatibility_date = "2025-05-04"
+
+account_id = "57af28f425ba090da5422bd3a70764ba"
+
+[observability]
+enabled = false
+
+
+[env.staging]
+name = "cx-traces-proxy-staging"
+routes = [{ pattern = "traces.clickmax.dev", zone_name = "clickmax.dev" }]
+
+[env.staging.vars]
+SENTRY_PROJECT_ID = '4509498570178560'
+SENTRY_HOST = 'o4509482188931072.ingest.us.sentry.io'
+
+[env.production]
+name = "cx-traces-proxy-production"
+routes = [{ pattern = "traces.clickmax.io", zone_name = "clickmax.io" }]
+
+[env.production.vars]
+SENTRY_PROJECT_ID = '4509498570178560'
+SENTRY_HOST = 'o4509482188931072.ingest.us.sentry.io'

@@ -1,0 +1,14 @@
+{
+  "exclude": [
+    "node_modules"
+  ],
+  "include": [
+    "**/*.js",
+  ],
+  "compilerOptions": {
+    "rootDir": ".",
+    "allowJs": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  }
+}

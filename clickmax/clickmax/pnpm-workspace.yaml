@@ -1,0 +1,8 @@
+packages:
+  - "cli"
+  - "api"
+  - "web/*"
+  - "gui"
+  - "wrk"
+  - "lib/*"
+  - "ext/editor"

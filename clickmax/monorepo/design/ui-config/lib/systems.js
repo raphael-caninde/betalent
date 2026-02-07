@@ -1,0 +1,41 @@
+const linux = new Map(
+  [
+    'Arch',
+    'CentOS',
+    'Chromium OS',
+    'Debian',
+    'Deepin',
+    'Fedora',
+    'Gentoo',
+    'GhostBSD',
+    'GNU',
+    'Haiku',
+    'KaiOS',
+    'Linpus',
+    'Linux',
+    'Mageia',
+    'Mandriva',
+    'Manjaro',
+    'Mint',
+    'NetBSD',
+    'OpenBSD',
+    'PCLinuxOS',
+    'Raspbian',
+    'RedHat',
+    'Sabayon',
+    'Slackware',
+    'SUSE',
+    'Ubuntu',
+    'VectorLinux',
+    'Zenwalk',
+  ].map((os) => [os, true]),
+)
+
+export default {
+  android: /^Android/,
+  iOS: 'iOS',
+  /** @param {string} os */
+  linux: (os) => linux.has(os),
+  macOS: 'Mac OS',
+  windows: /^Windows/,
+}

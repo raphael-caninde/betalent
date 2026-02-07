@@ -1,0 +1,75 @@
+@import '../mixins/screen';
+@import '../functions/spacing';
+
+.cm-gotasexy {
+    &-hero {
+        &__banner, &__slider {
+            border-radius: 8px;
+        }
+
+        &__banner__cta{
+            padding-left: spacing(5);
+            padding-right: spacing(5);
+        }
+
+        &__slider .pb {
+            padding: 0 !important;
+        }
+    }
+
+    &-hero__slider h3, &-hero__slider h3 p {
+        margin: 0 !important;
+    }
+
+    &-hero__slider .glide__bullets,
+    &-testimonials__slider .glide__bullets {
+        bottom: -36px !important;
+    }
+
+    
+    &-offerts > div {
+        background-color: white;
+        border-radius: 10px;
+        padding: spacing(6);
+    }
+    
+    &-faq .cm-accordion-box__list-item {
+        background-color: #fff;
+        border-radius: 8px;
+        padding: spacing(4) spacing(8);
+    }
+    
+    &-faq .cm-accordion-box__list-item p {
+        text-align: left;
+    }
+
+
+    @media only screen and (min-width: 761px) and (max-width: 970px){
+        &-hero__slider {
+            width: 80% !important;
+            margin: 0 auto !important;
+        }
+    }
+
+    @include screen(large, max) {
+        &-hero__banner {
+            margin-bottom: 40px !important;
+        }
+    
+        &__footer .column.text-center {
+            text-align: left;
+        }
+    
+        &__benefits {
+            gap: spacing(4);
+        }
+    
+        &-offerts > div {
+            margin-bottom: spacing(4);
+        }
+    
+        &-logo--end img {
+            margin-bottom: spacing(5);
+        }
+    }
+}

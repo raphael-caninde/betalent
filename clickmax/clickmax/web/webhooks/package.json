@@ -1,0 +1,53 @@
+{
+  "name": "webhooks",
+  "version": "1.0.0",
+  "description": "Public webhooks",
+  "type": "module",
+  "main": "index.js",
+  "files": [
+    ".eslintrc.yml",
+    "index.js"
+  ],
+  "scripts": {
+    "dev": "node --watch index.js",
+    "lint": "eslint . --ext .js,.jsx --fix",
+    "migrate": "ley",
+    "start": "node index.js",
+    "test": "vitest run",
+    "test:cov": "vitest run --coverage",
+    "test:ui": "vitest --ui",
+    "test:ui:cov": "vitest --ui --coverage"
+  },
+  "dependencies": {
+    "@bilhon/database": "^1.0.7",
+    "@bilhon/queues": "^1.0.1",
+    "@bilhon/redis": "^1.1.2",
+    "@bilhon/tsconfig": "1.0.3",
+    "@clickmax/api-models": "5.0.1",
+    "@clickmax/base-events": "^5.0.1",
+    "@clickmax/config": "workspace:^",
+    "@clickmax/crm-events": "1.1.11",
+    "@clickmax/environment": "workspace:^",
+    "@clickmax/events-models": "^5.0.1",
+    "@clickmax/igaming-events": "2.0.38",
+    "@clickmax/payments-events": "^1.0.75",
+    "@fastify/formbody": "^8.0.1",
+    "@fastify/one-line-logger": "^2.0.0",
+    "@fastify/reply-from": "^11.0.1",
+    "@fastify/sensible": "6.0.1",
+    "crypto-random-string": "^5.0.0",
+    "fastify": "^5.0.0",
+    "fastify-plugin": "^5.0.1",
+    "jsontypedef": "^0.0.2",
+    "ley": "^0.8.1"
+  },
+  "devDependencies": {
+    "@vitest/coverage-istanbul": "^2.1.3",
+    "@vitest/ui": "^2.1.3",
+    "vitest": "^2.1.3"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://packages.clickmax.io"
+  }
+}

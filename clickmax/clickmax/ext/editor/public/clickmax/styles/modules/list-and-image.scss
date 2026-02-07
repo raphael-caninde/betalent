@@ -1,0 +1,21 @@
+@import '../mixins/screen';
+
+
+.cm-list-and-image {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 32px;
+  
+  @include screen(medium, min) {
+    justify-content: space-between;
+  }
+}
+
+.cm-list-and-image__list {
+  width: 100%;
+  max-width: 257px;
+  padding: 0;
+}

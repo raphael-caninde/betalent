@@ -1,0 +1,1 @@
+- Always use the laravel Requests to validate the requests in our controllers

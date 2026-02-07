@@ -1,0 +1,43 @@
+name: Deploy Workflow
+
+on:
+  push:
+    branches:
+      - main
+      - stage
+  workflow_dispatch:
+
+jobs:
+  deploy_main:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy to Master
+        run: ssh deploy@${{ secrets.SSH_HOST }} "export DOTENV_KEY=${{ secrets.DOTENV_PROD }} && cd ~/api-prod/ && git checkout main && git pull origin main && pnpm install --frozen-lockfile && pnpm env:sync && pnpm build && pnpm db:migrate && pm2 restart api-prod --update-env && exit"
+
+  deploy_stage:
+    if: github.ref == 'refs/heads/stage'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy to Stage
+        run: ssh deploy@${{ secrets.SSH_HOST }} "export DOTENV_KEY=${{ secrets.DOTENV_STAGE }} && cd ~/api-stage/ && git checkout stage && git pull origin stage && pnpm install --frozen-lockfile && pnpm env:sync && pnpm build && pnpm db:migrate && pm2 restart api-stage --update-env && exit"

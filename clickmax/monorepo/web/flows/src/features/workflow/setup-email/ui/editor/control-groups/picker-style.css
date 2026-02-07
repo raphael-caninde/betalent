@@ -1,0 +1,7 @@
+em-emoji-picker {
+  width: 100%;
+  min-width: 250px;
+  overflow: auto;
+  height: 300px;
+  border-radius: 0px;
+}

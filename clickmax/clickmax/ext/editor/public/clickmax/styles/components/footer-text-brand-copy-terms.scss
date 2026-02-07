@@ -1,0 +1,13 @@
+@import '../mixins/screen';
+
+@include screen(medium, max) {
+    .cm-footer {
+        &__title {
+            text-align: center;
+        }
+    
+        &__description {
+            text-align: center;
+        }
+    }
+}

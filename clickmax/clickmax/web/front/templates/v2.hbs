@@ -1,0 +1,68 @@
+<html lang='pt-br'>
+
+  <head>
+    <meta charset='utf-8' />
+
+    {{#if headDomainScripts}}{{{headDomainScripts}}}{{/if}}
+
+    <title>{{{title}}}</title>
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <meta name='description' content='{{{description}}}' />
+    <link rel='shortcut icon' href='{{{favIcon}}}' />
+
+    <style>{{{css}}}</style>
+
+    <meta property='og:title' content='{{{title}}}' />
+    <meta property='og:description' content='{{{description}}}' />
+    <meta property='og:image' content='{{{ogImage}}}' />
+    <meta property='fav:icon' content='{{{favIcon}}}' />
+
+    <link rel='preconnect' href='https://fonts.googleapis.com' />
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin />
+    <link
+      href='https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Saira:ital,wght@0,100..900;1,100..900&display=swap'
+      rel='stylesheet'
+    />
+    <link rel='stylesheet' href='https://unpkg.com/modern-normalize' />
+    <link
+      rel='stylesheet'
+      href='https://cdn.clickmax.io/fontawesome/fontawesome-free-6.6.0-web/css/all.min.css'
+    />
+    <link
+      rel='stylesheet'
+      href='https://editor.clickmax.localhost/scripts-generated/main.css'
+    />
+    <link
+      rel='stylesheet'
+      href='https://editor.clickmax.localhost/styles/utils.css'
+    />
+    {{#if styleGuide}}{{{styleGuide}}}{{/if}}
+
+    <script
+      src='https://cdn.clickmax.io/fontawesome/fontawesome-free-6.6.0-web/js/all.min.js'
+      data-auto-replace-svg='false'
+      crossorigin='anonymous'
+    ></script>
+
+    {{#if headScripts}}{{{headScripts}}}{{/if}}
+
+  </head>
+
+  {{#if body}}
+    {{{body}}}
+  {{else}}
+    <body>
+    </body>
+  {{/if}}
+
+  {{#if bodyScripts}}{{{bodyScripts}}}{{/if}}
+
+  {{#if bodyDomainScripts}}{{{bodyDomainScripts}}}{{/if}}
+  {{#if scriptPixel}}{{{scriptPixel}}}{{/if}}
+  {{#if scriptGTM}}{{{scriptGTM}}}{{/if}}
+
+  <script
+    src='https://editor.clickmax.localhost/scripts-generated/main.js'
+  ></script>
+
+</html>

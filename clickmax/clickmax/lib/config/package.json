@@ -1,0 +1,14 @@
+{
+  "name": "@clickmax/config",
+  "version": "1.0.1",
+  "description": "Configuration items",
+  "type": "module",
+  "main": "index.js",
+  "files": [
+    "*"
+  ],
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://packages.clickmax.io"
+  }
+}

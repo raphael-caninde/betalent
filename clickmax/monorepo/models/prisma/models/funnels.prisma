@@ -1,0 +1,107 @@
+model Edges {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  type      EdgeTypes
+  direction Handles?
+  /// @kyselyType(KyselyTypes.FunnelsEdgesConfigs)
+  configs   Json      @default("{}")
+
+  fromNodeId String @map("from_node_id") @db.Uuid
+  fromNode   Nodes  @relation("edgesFromNode", fields: [fromNodeId], references: [id], onDelete: Cascade)
+
+  toNodeId String @map("to_node_id") @db.Uuid
+  toNode   Nodes  @relation("edgesToNode", fields: [toNodeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([fromNodeId], type: Hash)
+  @@index([toNodeId], type: Hash)
+  @@schema("funnels")
+}
+
+model Funnels {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  ownerId   String @map("owner_id") @db.Uuid
+  projectId String @map("project_id") @db.Uuid
+
+  funnelNodes Nodes[] @relation("funnelNodes")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@index([projectId], type: Hash)
+  @@schema("funnels")
+}
+
+model Nodes {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  type               NodeTypes
+  handle             Handles?
+  start              Boolean?  @default(false)
+  isStartOffer       Boolean?  @default(false) @map("is_start_offer")
+  isMainStartOffer   Boolean?  @default(false) @map("is_main_start_offer")
+  isStartTraffic     Boolean?  @default(false) @map("is_start_traffic")
+  isMainStartTraffic Boolean?  @default(false) @map("is_main_start_traffic")
+  /// @kyselyType(KyselyTypes.FunnelsNodesPosition)
+  position           Json      @default("{}")
+  tagIds             String[]  @map("tag_ids") @db.VarChar
+  conditionIds       String[]  @map("condition_ids") @db.VarChar
+  /// UUID
+  offerId            String?   @map("offer_id") @db.Uuid
+  /// UUID
+  pageId             String?   @map("page_id") @db.Uuid
+  /// UUID
+  workflowId         String?   @map("workflow_id") @db.Uuid
+
+  funnelId String  @map("funnel_id") @db.Uuid
+  funnel   Funnels @relation("funnelNodes", fields: [funnelId], references: [id], onDelete: Cascade)
+
+  parentNodeId String? @map("parent_node_id") @db.Uuid
+  parentNode   Nodes?  @relation(name: "parentNode", fields: [parentNodeId], references: [id], onDelete: NoAction)
+  childNode    Nodes[] @relation("parentNode")
+
+  edgesFromNode Edges[] @relation("edgesFromNode")
+  edgesToNode   Edges[] @relation("edgesToNode")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([offerId], type: Hash)
+  @@index([funnelId], type: Hash)
+  @@index([workflowId], type: Hash)
+  @@index([pageId], type: Hash)
+  @@schema("funnels")
+}
+
+enum NodeTypes {
+  traffic
+  product
+  conditional
+  thankyou
+
+  @@schema("funnels")
+}
+
+enum EdgeTypes {
+  traffic
+  product
+  conditional
+
+  @@schema("funnels")
+}
+
+enum Handles {
+  upsell
+  downsell
+  truthy
+  falsy
+
+  @@schema("funnels")
+}

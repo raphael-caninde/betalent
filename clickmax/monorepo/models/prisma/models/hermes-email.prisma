@@ -1,0 +1,59 @@
+/// Message stream usada para enviar emails
+model EmailStream {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// ID do server API token do postmark
+  serverId Int @map("server_id")
+
+  /// ID do EmailStream do Postmark
+  postmarkId String @map("postmark_id") @db.Citext
+
+  /// ID do server API token do postmark (Unique garantido dentro do código pois em testes teremos várias instancias de teste com o mesmo ID)
+  serverToken String @map("server_token") @db.VarChar(36)
+
+  /// Nome de identificação do email message stream
+  name String @db.VarChar(255)
+
+  /// Descrição do email message stream
+  description String? @db.VarChar(255)
+
+  /// Tipo do email stream (broadcast, transactional, inbound)
+  streamType EmailStreamType @map("stream_type")
+
+  /// User do qual esse emailStream pertence     (ApiDb).
+  ownerId String @map("owner_id") @db.Uuid
+
+  @@index([ownerId], type: Hash)
+  @@index([postmarkId], type: Hash)
+  @@schema("hermes")
+}
+
+model EmailSenderSignatures {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// ID do senderSignature do Postmark
+  postmarkId Int @map("postmark_id")
+
+  /// Domínio em que o senderSignature foi registrado
+  domain String @db.VarChar(255)
+
+  /// Nome do senderSignature
+  name String @db.VarChar(255)
+
+  /// Email do senderSignature
+  emailAddress String @map("email_address") @db.Citext
+
+  /// Email de resposta do senderSignature
+  replyToEmailAddress String? @map("reply_to_email_address") @db.Citext
+
+  /// senderSignature válido
+  confirmed Boolean
+
+  /// User do qual esse signature pertence     (ApiDb).
+  ownerId String @map("owner_id") @db.Uuid
+
+  messages Messages[]
+
+  @@index([ownerId, domain])
+  @@schema("hermes")
+}

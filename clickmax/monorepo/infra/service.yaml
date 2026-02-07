@@ -1,0 +1,370 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hermes-api-production
+  namespace: monorepo-production
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: hermes-api-production
+#final hermes-api-production
+
+#hermes-api-staging
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hermes-api-staging
+  namespace: monorepo-staging
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: hermes-api-staging
+#final hermes-api-staging
+#crm-production
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crm-production
+  namespace: monorepo-production
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: crm-production
+#final crm-production
+
+#crm-staging
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crm-staging
+  namespace: monorepo-staging
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: crm-staging
+#final crm-staging
+
+#temis-production
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: temis-production
+  namespace: monorepo-production
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: temis-production
+#final temis-production
+
+#temis-staging
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: temis-staging
+  namespace: monorepo-staging
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: temis-staging
+#final temis-staging
+#flows-api-production
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flows-api-production
+  namespace: monorepo-production
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: flows-api-production
+#final flows-api-production
+
+#flows-api-staging
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flows-api-staging
+  namespace: monorepo-staging
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: flows-api-staging
+#final flows-api-staging
+
+#payments-api-production
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-api-production
+  namespace: monorepo-production
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80
+      targetPort: 3002
+  selector:
+    app: payments-api-production
+#final payments-api-production
+
+#payments-api-staging
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-api-staging
+  namespace: monorepo-staging
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: payments-api-staging
+#final payments-api-staging
+
+
+#payments-web-production
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-web-production
+  namespace: monorepo-production
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: payments-web-production
+#final payments-web-production
+
+#payments-web-staging
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-web-staging
+  namespace: monorepo-staging
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80
+      targetPort: 3002
+  selector:
+    app: payments-web-staging
+#final payments-web-staging
+
+#funnels-api-staging
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: funnels-api-staging
+  namespace: monorepo-staging
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80
+      targetPort: 3002
+  selector:
+    app: funnels-api-staging
+#final funnels-api-staging
+
+#admin-api-production
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-api-production
+  namespace: monorepo-production
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: admin-api-production
+#final admin-api-production
+
+#admin-api-staging
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-api-staging
+  namespace: monorepo-staging
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: admin-api-staging
+#final admin-api-staging
+---
+apiVersion: v1
+#affiliates-api-production
+kind: Service
+metadata:
+  name: affiliates-api-production
+  namespace: monorepo-production
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: affiliates-api-production
+#final affiliates-api-production
+
+#affiliates-api-staging
+kind: Service
+metadata:
+  name: affiliates-api-staging
+  namespace: monorepo-staging
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: affiliates-api-staging
+#final affiliates-api-staging
+---
+apiVersion: v1
+#products-api-production
+kind: Service
+metadata:
+  name: products-api-production
+  namespace: monorepo-production
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: products-api-production
+#final products-api-production
+
+#products-api-staging
+kind: Service
+metadata:
+  name: products-api-staging
+  namespace: monorepo-staging
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: products-api-staging
+#final products-api-staging
+#
+---
+apiVersion: v1
+#editor-api-production
+kind: Service
+metadata:
+  name: editor-api-production
+  namespace: monorepo-production
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: editor-api-production
+#final editor-api-production
+
+#editor-api-staging
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: editor-api-staging
+  namespace: monorepo-staging
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 80  
+      targetPort: 3002
+  selector:
+    app: editor-api-staging
+#final editor-api-staging

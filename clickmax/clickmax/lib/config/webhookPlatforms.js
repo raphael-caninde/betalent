@@ -1,0 +1,18 @@
+export default {
+  hotmart: 'Hotmart',
+  ticto: 'Ticto',
+  kiwify: 'Kiwify',
+  eduzz: 'Eduzz',
+  monetizze: 'Monetizze',
+  pagarme: 'Pagar.me',
+  perfectpay: 'Perfect Pay',
+  vunel: 'Vunel',
+  manychat: 'Manychat',
+  startbet: 'StartBet',
+  yampi: 'Yampi',
+  stripe: 'Stripe',
+  activecampaign: 'Active Campaign',
+  vstage: 'VStage',
+  webinarkit: 'WebinarKit',
+  tmb: 'TMB',
+}

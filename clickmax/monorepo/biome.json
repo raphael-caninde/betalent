@@ -1,0 +1,72 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.2.0/schema.json",
+  "extends": ["@arthurfiorette/biomejs-config"],
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.min.css",
+      "!**/route-tree.gen.ts",
+      "!**/base/models/oclif.manifest.json",
+      "!**/infra/traces-proxy/worker-configuration.d.ts",
+      "!**/models/**/src/types.ts",
+      "!**/web/**/*/src/query/**/*.ts",
+      "!**/web/admin/src/query.schemas.ts",
+      "!**/web/admin/src/query.ts",
+      "!**/web/editor/public/**/*",
+      "!**/web/payments/src/**/*.css"
+    ]
+  },
+  "javascript": {
+    "formatter": {
+      "semicolons": "asNeeded",
+      "trailingCommas": "all"
+    }
+  },
+  "linter": {
+    "includes": ["**", "!**/web/editor"],
+    "rules": {
+      "a11y": {
+        "noLabelWithoutControl": "off",
+        "useMediaCaption": "off"
+      },
+      "complexity": {
+        "noStaticOnlyClass": "off",
+        "noUselessUndefinedInitialization": "off",
+        "noImportantStyles": "off"
+      },
+      "correctness": {
+        "noUnusedVariables": {
+          "level": "error",
+          "options": {
+            "ignoreRestSiblings": true
+          }
+        },
+        "useExhaustiveDependencies": "off"
+      },
+      "nursery": {
+        "useSortedClasses": {
+          "fix": "safe",
+          "level": "error",
+          "options": {}
+        }
+      },
+      "performance": {
+        "noAccumulatingSpread": "off"
+      },
+      "suspicious": {
+        "noArrayIndexKey": "off",
+        "noAssignInExpressions": "off",
+        "noConsole": {
+          "level": "warn",
+          "options": {
+            "allow": ["error"]
+          }
+        },
+        "noTsIgnore": "off"
+      }
+    }
+  },
+  "vcs": {
+    "defaultBranch": "trunk"
+  }
+}

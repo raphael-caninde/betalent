@@ -1,0 +1,13 @@
+@import '/vendor/filament/filament/resources/css/theme.css';
+
+@config 'tailwind.config.js';
+
+.fi-in-entry-wrp-label span {
+    font-weight: bold !important;
+    font-size: 16px;
+}
+
+.fi-in-text {
+    padding-left: 8px;
+    opacity: .8;
+}

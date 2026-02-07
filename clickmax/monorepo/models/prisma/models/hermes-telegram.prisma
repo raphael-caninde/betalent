@@ -1,0 +1,33 @@
+model TelegramBot {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  /// ID do bot no telegram "numérico vem do telegram"
+  telegramTid BigInt @map("telegram_tid")
+  /// Nome do bot no telegram
+  username    String @db.VarChar(255)
+  /// Api Token do bot no telegram
+  token       String @db.VarChar(64)
+
+  /// ID do dono do bot
+  ownerId String @map("owner_id") @db.Uuid
+
+  messages Messages[]
+  leads    TelegramBotLead[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([telegramTid, ownerId])
+  @@schema("hermes")
+}
+
+/// Lista quais leads podem receber mensagens de um bot
+model TelegramBotLead {
+  botId String      @map("bot_id") @db.Uuid
+  bots  TelegramBot @relation(fields: [botId], references: [id])
+
+  leadId String @map("lead_id") @db.Uuid
+
+  // esse nome é usado para fazer UPDATE ON CONFLICT DO NOTHING, não o altere!
+  @@id([botId, leadId], name: "TelegramBotLead_pkey")
+  @@schema("hermes")
+}

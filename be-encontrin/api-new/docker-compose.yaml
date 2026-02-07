@@ -1,0 +1,106 @@
+services:
+  caddy:
+    image: caddy:2.9
+    container_name: encontrin-caddy
+    restart: always
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ./ops/dev/Caddyfile:/etc/caddy/Caddyfile
+      - ./ops/dev/localhost.pem:/etc/caddy/localhost.pem
+      - ./ops/dev/localhost.key:/etc/caddy/localhost.key
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    networks:
+      network:
+
+  database:
+    image: postgis/postgis
+    container_name: encontrin-database
+    platform: linux/amd64
+    hostname: ${DOCKER_DATABASE_HOST}
+    restart: always
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    ports:
+      - "5432:${DOCKER_DATABASE_PORT}"
+    volumes:
+      - ./.docker_data/database:/var/lib/postgresql/data
+    healthcheck:
+      test: 
+      - CMD-SHELL
+      - pg_isready -U postgres
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      network:
+
+  redis: 
+    image: redis:7.4.1
+    container_name: encontrin-redis
+    hostname: ${DOCKER_REDIS_HOST}
+    restart: always
+    ports:
+      - "6379:${DOCKER_REDIS_PORT}"
+    healthcheck:
+      test: 
+        - CMD
+        - redis-cli
+        - ping
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      network:
+
+  api:
+    image: encontrin-api
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: encontrin-api
+    hostname: ${DOCKER_API_HOST}
+    restart: always
+    command: pnpm dev
+    ports:
+      - "3000:${DOCKER_API_PORT}"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    develop:
+      watch:
+        - action: rebuild
+          path: package.json
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      network:
+
+  s3:
+    image: adobe/s3mock:3.11.0
+    container_name: encontrin-s3
+    hostname: ${DOCKER_S3_HOST}
+    restart: always
+    ports:
+      - 9090:${DOCKER_S3_PORT}
+    volumes:
+      - ./.docker_data/s3:/data
+    environment:
+      - initialBuckets=${DOCKER_S3_USERS_BUCKET}, ${DOCKER_S3_CHATS_BUCKET}, ${DOCKER_S3_EVENTS_BUCKET}
+      - retainFilesOnExit=true
+      - root=/data/
+    networks:
+      network:
+
+networks:
+  network:
+    driver: bridge
+  
+volumes:
+  node_modules:

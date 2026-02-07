@@ -1,0 +1,31 @@
+model KanbanSettings {
+  id   String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Nome do quadro
+  name String
+
+  isMain      Boolean @default(false) @map("is_main")
+  /// Descrição do quadro
+  description String?
+  /// Cor do quadro em hexadecimal sem o #
+  color       String  @default("A821D8") @db.VarChar(6)
+  /// (UUID) O User do qual esse quadro pertence. Isso aqui está em outro banco de dados.
+  ownerId     String  @map("owner_id") @db.Uuid
+
+  kanbanSettingsTags KanbanSettingsTags[]
+
+  @@index([ownerId], type: Hash)
+  @@schema("crm")
+}
+
+model KanbanSettingsTags {
+  /// Posição da tag no quadro
+  position Int
+
+  kanbanSettingsId String         @map("kanban_settings_id") @db.Uuid
+  kanbanSettings   KanbanSettings @relation(fields: [kanbanSettingsId], references: [id])
+  tagId            String         @map("tag_id") @db.Uuid
+  tag              Tags           @relation(fields: [tagId], references: [id])
+
+  @@id([kanbanSettingsId, tagId])
+  @@schema("crm")
+}

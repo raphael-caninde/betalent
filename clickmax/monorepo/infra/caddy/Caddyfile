@@ -1,0 +1,228 @@
+#
+# Apis
+#
+
+# servers/temis
+{$CLICKMAX_TEMIS_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_TEMIS_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# servers/crm
+{$CLICKMAX_CRM_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_CRM_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# servers/hermes-api
+{$CLICKMAX_HERMES_API_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_HERMES_API_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# servers/flows-api
+{$CLICKMAX_FLOWS_API_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_FLOWS_API_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# servers/payments-api
+{$CLICKMAX_PAYMENTS_API_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_PAYMENTS_API_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# servers/payments-iopay-proxy
+iopay-proxy.clickmax.localhost {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:3018 {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# servers/funnels-api
+{$CLICKMAX_FUNNELS_API_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_FUNNELS_API_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# servers/affiliates-api
+{$CLICKMAX_AFFILIATES_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_AFFILIATES_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# servers/products-api
+{$CLICKMAX_PRODUCTS_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_PRODUCTS_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# servers/editor
+{$CLICKMAX_EDITOR_API_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_EDITOR_API_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# servers/editor3
+{$CLICKMAX_EDITOR3_API_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_EDITOR3_API_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+#
+# Frontends
+#
+
+# web/user
+{$CLICKMAX_USER_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_USER_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# web/flows
+{$CLICKMAX_FLOWS_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_FLOWS_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# web/payments
+{$CLICKMAX_PAYMENTS_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_PAYMENTS_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# servers/admin
+{$CLICKMAX_ADMIN_API_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_ADMIN_API_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# web/funnels
+{$CLICKMAX_FUNNELS_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_FUNNELS_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# web/admin
+{$CLICKMAX_ADMIN_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_ADMIN_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# web/editor (old)
+{$CLICKMAX_EDITOR_OLD_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_EDITOR_OLD_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# web/editor
+{$CLICKMAX_EDITOR_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_EDITOR_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# web/editor3
+{$CLICKMAX_EDITOR3_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_EDITOR3_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+# web/delivery
+{$CLICKMAX_DELIVERY_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:{$CLICKMAX_DELIVERY_PORT} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+#
+# Docker
+#
+
+{$CLICKMAX_LIB_S3_ENDPOINT} {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy s3mock:9090
+}
+
+{$CLICKMAX_CLICKHOUSE_URL} {
+  tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+  reverse_proxy clickhouse:8123
+}
+
+#
+# Serviços antigos
+#
+
+{$CLICKMAX_PLATFORM_BASE_URL} {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:3025 {
+		header_up Host {upstream_hostport}
+	}
+}
+
+accounts.clickmax.localhost {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:3027 {
+		header_up Host {upstream_hostport}
+	}
+}
+
+webhooks.clickmax.localhost {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:3026 {
+		header_up Host {upstream_hostport}
+	}
+}
+
+members-area.clickmax.localhost {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:3050 {
+		header_up Host {upstream_hostport}
+	}
+}
+
+*.clickmax.localhost {
+	tls /etc/caddy/localhost.pem /etc/caddy/localhost-key.pem
+	reverse_proxy host.docker.internal:3024 {
+		header_up Host {upstream_hostport}
+	}
+}

@@ -1,0 +1,42 @@
+{
+  "[typescript]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[prisma]": {
+    "editor.defaultFormatter": "Prisma.prisma"
+  },
+
+  "docker.containers.sortBy": "Label",
+  "docker.containers.groupBy": "State",
+  "docker.containers.label": "ContainerName",
+  "docker.containers.description": [
+    "Image",
+    "Status"
+  ],
+  "docker.images.sortBy": "Label",
+  "docker.volumes.sortBy": "Label",
+  "docker.volumes.groupBy": "None",
+
+  "editor.formatOnSave": true,
+  "editor.wordWrapColumn": 100,
+  "editor.tabSize": 2,
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit",
+    "source.organizeImports.biome": "explicit"
+  },
+  "cSpell.words": [
+    "dbgenerated",
+    "medicus",
+    "sinclair",
+    "SSOT",
+    "typebox",
+    "uuid"
+  ],
+
+}

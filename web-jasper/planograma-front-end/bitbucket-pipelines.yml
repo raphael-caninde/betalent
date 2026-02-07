@@ -1,0 +1,46 @@
+image: 
+  name: node:latest
+pipelines:
+  branches:
+    stage:
+      - step:
+          name: Build and Deploy
+          script:
+            - echo "VITE_API_BASE_URL=$VITE_API_BASE_URL_STAGE" > .env 
+            - npm install pnpm -g
+            - pnpm i --no-frozen-lockfile && pnpm build
+            - npm install wrangler -g
+            - wrangler pages deploy 
+    main:
+      - step:
+          name: Build and Deploy
+          script:
+            - echo "VITE_API_BASE_URL=$VITE_API_BASE_URL_PROD" > .env 
+            - npm install pnpm -g
+            - pnpm i --no-frozen-lockfile && pnpm build
+            - npm install wrangler -g
+            - wrangler pages deploy
+  custom:
+    deploy-dev:
+      - variables:
+          - name: BRANCH_NAME
+            default: 'dev'
+      - step:
+          name: check branch
+          script:
+            - echo "$BRANCH_NAME"
+      - step:
+          name: Deploy para ambiente dev
+          trigger: manual
+          deployment: Staging
+          script:
+            - echo "Configurando chave SSH..."
+            - apt-get update && apt-get install openssh-client -y
+            - (umask 077 ; echo $DEV_KEY | base64 --decode > ~/.ssh/id_rsa)
+            - chmod 600  ~/.ssh/id_rsa 
+            - echo "Atualizando dev com branch $BRANCH_NAME"
+            - ssh -o StrictHostKeyChecking=no webjasper@$DEV_HOST "
+                cd ~/ || exit;
+                ./prepara_ambiente_front.sh $BRANCH_NAME || exit;
+                echo 'Deploy com sucesso!';
+              "

@@ -1,0 +1,42 @@
+{
+  "name": "@clickmax/payments-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx --watch src/entrypoint.ts | pino-pretty",
+    "prestart": "pnpm models-migrate",
+    "start": "node --trace-exit --enable-source-maps dist/entrypoint.js | clickmax-sentry Payments Worker",
+    "test-types": "tsc --noEmit"
+  },
+  "config": {
+    "deploy": "docker",
+    "public": false
+  },
+  "dependencies": {
+    "@clickmax/api-utils": "workspace:^",
+    "@clickmax/constants": "workspace:^",
+    "@clickmax/envs": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@clickmax/payments-core": "workspace:^",
+    "@clickmax/queues": "workspace:^",
+    "@clickmax/sentry": "workspace:^",
+    "@clickmax/storage": "workspace:^",
+    "@fastify/redis": "catalog:fastify",
+    "@fastify/sensible": "catalog:fastify",
+    "@sinclair/typebox": "catalog:db",
+    "close-with-grace": "catalog:fastify",
+    "fastify": "catalog:fastify",
+    "kysely": "catalog:db",
+    "medicus": "catalog:fastify",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/node": "catalog:node",
+    "pino-pretty": "catalog:fastify",
+    "tsx": "catalog:node",
+    "typescript": "catalog:node"
+  }
+}

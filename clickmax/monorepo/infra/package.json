@@ -1,0 +1,19 @@
+{
+  "name": "@clickmax/infra",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "danger-ci": "danger ci --dangerfile scripts/dangerfile.ts --failOnErrors --use-github-checks",
+    "danger-test": "danger pr --dangerfile scripts/dangerfile.ts --failOnErrors --use-github-checks"
+  },
+  "devDependencies": {
+    "@actions/core": "^1.11.1",
+    "@linear/sdk": "^55.2.1",
+    "@pnpm/filter-workspace-packages": "^1000.0.32",
+    "@pnpm/find-workspace-dir": "1000.1.2",
+    "@pnpm/workspace.find-packages": "1000.0.32",
+    "@pnpm/workspace.pkgs-graph": "^1000.0.18",
+    "@types/node": "catalog:node",
+    "danger": "^13.0.4"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    /* Emit */
+    "noEmit": true,
+
+    /* JS */
+    "allowJs": true,
+    "checkJs": true
+  },
+  "extends": "./library.json"
+}

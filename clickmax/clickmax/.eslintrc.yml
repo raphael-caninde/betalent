@@ -1,0 +1,52 @@
+parser: "@babel/eslint-parser"
+parserOptions:
+  requireConfigFile: false
+  ecmaVersion: 2021
+  sourceType: module
+  babelOptions:
+    presets:
+      - "@babel/preset-react"
+  ecmaFeatures:
+    jsx: true
+extends:
+  - plugin:react/recommended
+  - standard
+plugins:
+  - react
+overrides:
+  - files:
+      - "*.js"
+      - "*.cjs"
+    globals:
+      env: readonly
+      config: readonly
+      isProd: readonly
+      isStaging: readonly
+      isDev: readonly
+      isTest: readonly
+  - files:
+      - lib/environment/schema.js
+    rules:
+      no-unused-expressions: off
+      no-undef: off
+rules:
+  no-useless-escape: off
+  react/react-in-jsx-scope: off
+  react/prop-types: off
+  react/no-unescaped-entities: off
+  import/no-absolute-path: off
+  no-return-assign: off
+  arrow-parens: [2, "as-needed", { "requireForBlockBody": true }]
+  space-before-function-paren: ["error", "never"]
+  comma-dangle: ["error", "always-multiline"]
+  no-lone-blocks: off
+ignorePatterns: ["**/*.ts"]
+settings:
+  react:
+    version: "18"
+globals:
+  test: writable
+  expect: readonly
+  afterAll: readonly
+env:
+  browser: true

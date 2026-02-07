@@ -1,0 +1,54 @@
+{
+  "$schema": "https://biomejs.dev/schemas/1.6.3/schema.json",
+  "organizeImports": {
+    "enabled": true
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "style": {
+        "noNonNullAssertion": "off"
+      },
+      "suspicious": {
+        "noExplicitAny": "off"
+      },
+      "complexity": {
+        "noStaticOnlyClass": "off",
+        "noThisInStatic": "off",
+        "useArrowFunction": "off"
+      }
+    }
+  },
+  "formatter": {
+    "lineWidth": 100,
+    "indentStyle": "space"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  },
+  "files": {
+    "include": ["**/*.ts"],
+    "ignore": [
+      ".docker_data",
+      ".vscode",
+      "node_modules/**/*",
+      "pnpm-lock.json",
+      "ext/editor/public/",
+      "**/dist",
+      "**/html",
+      "**/coverage",
+      "web/checkout/out",
+      "web/**/openapi.json",
+      "**/.next",
+      "**/*.d.ts",
+      "web/user/query/index.schemas.ts",
+      "web/user/query/index.ts",
+      "**/query/*.schemas.ts",
+      "**/query/*.ts"
+    ]
+  }
+}

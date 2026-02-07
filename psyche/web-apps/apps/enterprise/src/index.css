@@ -1,0 +1,25 @@
+@import 'ui/theme';
+@import 'tailwindcss' source(none);
+@source "../src";
+
+@theme {
+  --color-dark-1: #121212;
+  --color-dark-2: #121313;
+
+  --color-purple-dark: #311877;
+
+  --shadow-input-chat: 0px -4px 8px 0px --alpha(var(--color-secondary-main) / 50%);
+  --shadow-chat-button: 0px 2px 5px 0px --alpha(var(--color-primary-purple) / 17%), 0px -2px 0.3px 0px --alpha(var(--color-primary-purple) / 18%) inset, 0px 2px 1px 0px --alpha(var(--color-neutral-0) / 10%) inset;
+}
+
+@utility bg-gradient-primary{
+  background: linear-gradient(227deg, #1e1733 -7.67%, #0d0d0d 65.55%)
+}
+
+@utility form-background-gradient {
+  background: linear-gradient(151deg,rgba(255, 255, 255, 0.05) -56.71%,rgba(84, 84, 84, 0.05) 100.03%)
+}
+
+@utility bg-sidebar-gradient {
+  background: linear-gradient(174deg, rgba(255, 255, 255, 0.05) -11.14%, rgba(84, 84, 84, 0.03) 99.8%)
+}

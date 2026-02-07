@@ -1,0 +1,49 @@
+{
+  "private": true,
+  "scripts": {
+    "format": "biome format --write .",
+    "lint": "eslint api web wrk lib --ext .js,.cjs,.mjs,.jsx --fix && biome check --apply-unsafe .",
+    "lint:verify": "eslint api web wrk lib --ext .js,.cjs,.mjs,.jsx && biome ci .",
+    "test": "vitest run",
+    "test:cov": "vitest run --coverage",
+    "test:dev": "vitest --mode no-migrate run",
+    "test:ui": "vitest --ui --reporter html --api.host 0.0.0.0 --api.port 30000",
+    "test:ui:cov": "vitest --ui --coverage --reporter html --api.host 0.0.0.0 --api.port 30000"
+  },
+  "resolutions": {
+    "@fastify/static": "^8.0.1",
+    "@fastify/view": "^10.0.1",
+    "@sinclair/typebox": "0.33.17",
+    "fastify": "^5.0.0",
+    "fastify-plugin": "^5.0.1"
+  },
+  "dependencies": {
+    "pino-cloudwatch": "^0.7.0"
+  },
+  "devDependencies": {
+    "@babel/eslint-parser": "^7.25.9",
+    "@babel/preset-react": "^7.26.3",
+    "@biomejs/biome": "1.6.3",
+    "@clickmax/cli": "workspace:^",
+    "@clickmax/config": "workspace:^",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-istanbul": "^2.1.8",
+    "@vitest/ui": "^2.1.8",
+    "eslint": "8.39.0",
+    "eslint-config-standard": "^17.1.0",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-n": "^15.7.0",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-promise": "^6.6.0",
+    "eslint-plugin-react": "^7.37.2",
+    "klaw": "^4.1.0",
+    "mlly": "^1.7.3",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "packageManager": "pnpm@9.0.5",
+  "engines": {
+    "node": ">=20.11",
+    "pnpm": ">=9"
+  }
+}

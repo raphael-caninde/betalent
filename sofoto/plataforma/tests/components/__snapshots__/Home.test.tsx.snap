@@ -1,0 +1,312 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`snap shot matches 1`] = `
+{
+  "asFragment": [Function],
+  "baseElement": .c0 {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.c1 {
+  display: -ms-grid;
+  display: grid;
+  -ms-grid-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.c2 {
+  padding: 1rem;
+  background-color: rgb(24 24 27 / 0.8);
+  border-radius: 1rem;
+}
+
+.c3 {
+  height: 3.5rem;
+  border-radius: 0.5rem;
+  background-color: rgb(63 63 70 / 1);
+}
+
+.c4 {
+  margin-top: 0.75rem;
+  width: 25%;
+  height: 0.75rem;
+  border-radius: 0.5rem;
+  background-color: rgb(255 0 128 / 1);
+}
+
+.c5 {
+  margin-top: 0.75rem;
+  height: 0.75rem;
+  width: 91.666667%;
+  border-radius: 0.5rem;
+  background-color: rgb(63 63 70 / 1);
+}
+
+.c6 {
+  margin-top: 0.75rem;
+  height: 0.75rem;
+  width: 66.666667%;
+  border-radius: 0.5rem;
+  background-color: rgb(63 63 70 / 1);
+}
+
+@media (max-width: 960px) {
+  .c0 {
+    width: 90%;
+  }
+}
+
+<body>
+    <div>
+      <section>
+        <div
+          class="c0"
+        >
+          <h1
+            class="text-xl font-medium text-gray-400/80"
+          >
+            Styled with Styled Components
+          </h1>
+          <a
+            href="/carrinho"
+          >
+            carrinho
+          </a>
+          <div
+            class="c1"
+          >
+            <div
+              class="c2"
+            >
+              <div
+                class="c3"
+              />
+              <div
+                class="c4"
+              />
+              <div
+                class="c5"
+              />
+              <div
+                class="c6"
+              />
+            </div>
+            <div
+              class="c2"
+            >
+              <div
+                class="c3"
+              />
+              <div
+                class="c4"
+              />
+              <div
+                class="c5"
+              />
+              <div
+                class="c6"
+              />
+            </div>
+            <div
+              class="c2"
+            >
+              <div
+                class="c3"
+              />
+              <div
+                class="c4"
+              />
+              <div
+                class="c5"
+              />
+              <div
+                class="c6"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>,
+  "container": .c0 {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.c1 {
+  display: -ms-grid;
+  display: grid;
+  -ms-grid-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.c2 {
+  padding: 1rem;
+  background-color: rgb(24 24 27 / 0.8);
+  border-radius: 1rem;
+}
+
+.c3 {
+  height: 3.5rem;
+  border-radius: 0.5rem;
+  background-color: rgb(63 63 70 / 1);
+}
+
+.c4 {
+  margin-top: 0.75rem;
+  width: 25%;
+  height: 0.75rem;
+  border-radius: 0.5rem;
+  background-color: rgb(255 0 128 / 1);
+}
+
+.c5 {
+  margin-top: 0.75rem;
+  height: 0.75rem;
+  width: 91.666667%;
+  border-radius: 0.5rem;
+  background-color: rgb(63 63 70 / 1);
+}
+
+.c6 {
+  margin-top: 0.75rem;
+  height: 0.75rem;
+  width: 66.666667%;
+  border-radius: 0.5rem;
+  background-color: rgb(63 63 70 / 1);
+}
+
+@media (max-width: 960px) {
+  .c0 {
+    width: 90%;
+  }
+}
+
+<div>
+    <section>
+      <div
+        class="c0"
+      >
+        <h1
+          class="text-xl font-medium text-gray-400/80"
+        >
+          Styled with Styled Components
+        </h1>
+        <a
+          href="/carrinho"
+        >
+          carrinho
+        </a>
+        <div
+          class="c1"
+        >
+          <div
+            class="c2"
+          >
+            <div
+              class="c3"
+            />
+            <div
+              class="c4"
+            />
+            <div
+              class="c5"
+            />
+            <div
+              class="c6"
+            />
+          </div>
+          <div
+            class="c2"
+          >
+            <div
+              class="c3"
+            />
+            <div
+              class="c4"
+            />
+            <div
+              class="c5"
+            />
+            <div
+              class="c6"
+            />
+          </div>
+          <div
+            class="c2"
+          >
+            <div
+              class="c3"
+            />
+            <div
+              class="c4"
+            />
+            <div
+              class="c5"
+            />
+            <div
+              class="c6"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>,
+  "debug": [Function],
+  "findAllByAltText": [Function],
+  "findAllByDisplayValue": [Function],
+  "findAllByLabelText": [Function],
+  "findAllByPlaceholderText": [Function],
+  "findAllByRole": [Function],
+  "findAllByTestId": [Function],
+  "findAllByText": [Function],
+  "findAllByTitle": [Function],
+  "findByAltText": [Function],
+  "findByDisplayValue": [Function],
+  "findByLabelText": [Function],
+  "findByPlaceholderText": [Function],
+  "findByRole": [Function],
+  "findByTestId": [Function],
+  "findByText": [Function],
+  "findByTitle": [Function],
+  "getAllByAltText": [Function],
+  "getAllByDisplayValue": [Function],
+  "getAllByLabelText": [Function],
+  "getAllByPlaceholderText": [Function],
+  "getAllByRole": [Function],
+  "getAllByTestId": [Function],
+  "getAllByText": [Function],
+  "getAllByTitle": [Function],
+  "getByAltText": [Function],
+  "getByDisplayValue": [Function],
+  "getByLabelText": [Function],
+  "getByPlaceholderText": [Function],
+  "getByRole": [Function],
+  "getByTestId": [Function],
+  "getByText": [Function],
+  "getByTitle": [Function],
+  "queryAllByAltText": [Function],
+  "queryAllByDisplayValue": [Function],
+  "queryAllByLabelText": [Function],
+  "queryAllByPlaceholderText": [Function],
+  "queryAllByRole": [Function],
+  "queryAllByTestId": [Function],
+  "queryAllByText": [Function],
+  "queryAllByTitle": [Function],
+  "queryByAltText": [Function],
+  "queryByDisplayValue": [Function],
+  "queryByLabelText": [Function],
+  "queryByPlaceholderText": [Function],
+  "queryByRole": [Function],
+  "queryByTestId": [Function],
+  "queryByText": [Function],
+  "queryByTitle": [Function],
+  "rerender": [Function],
+  "unmount": [Function],
+}
+`;

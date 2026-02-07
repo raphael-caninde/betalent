@@ -1,0 +1,302 @@
+Table "migrations" {
+  "id" integer [pk]
+  "name" varchar(255) [not null]
+  "created_at" timestamp [not null]
+}
+
+Table "Users" {
+  "id" VARCHAR [pk]
+  "first_name" VARCHAR [not null]
+  "last_name" VARCHAR [not null]
+  "email" VARCHAR [unique, not null]
+  "password" VARCHAR [not null]
+  "active" BOOLEAN [not null, default: true]
+  "token" VARCHAR
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "image_url" VARCHAR
+  "code" JSONB
+  "template" BOOLEAN [not null, default: false]
+  "phone" VARCHAR
+  "imported" BOOLEAN
+  "invited" BOOLEAN
+}
+
+Table "UserSessions" {
+  "id" VARCHAR [pk]
+  "user_id" VARCHAR
+  "ip_address" VARCHAR
+  "user_agent" VARCHAR
+  "login_at" timestamp
+}
+
+Table "UserKeys" {
+  "id" VARCHAR [pk]
+  "user_id" VARCHAR
+  "type" VARCHAR
+  "key" VARCHAR [not null]
+  "value" VARCHAR [not null]
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table "Domains" {
+  "id" VARCHAR [pk]
+  "owner_id" VARCHAR
+  "name" VARCHAR [not null]
+  "status" VARCHAR [not null]
+  "origin" VARCHAR [not null]
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "cf_subdomain_id" VARCHAR
+  "project_id" VARCHAR
+  "options" JSONB
+}
+
+Table "Projects" {
+  "id" VARCHAR [pk]
+  "owner_id" VARCHAR
+  "name" VARCHAR [not null]
+  "slug" VARCHAR [unique, not null]
+  "active" BOOLEAN [not null, default: true]
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "image_icon_url" VARCHAR
+  "image_cover_url" VARCHAR
+  "deleted_at" timestamp
+  "configs" JSONB
+}
+
+Table "Funnels" {
+  "id" VARCHAR [pk]
+  "project_id" VARCHAR
+  "domain_id" VARCHAR
+  "original_id" VARCHAR
+  "name" VARCHAR [not null]
+  "path" VARCHAR [not null]
+  "test_mode" BOOLEAN [not null, default: FALSE]
+  "active" BOOLEAN [not null, default: true]
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "start_node_id" VARCHAR
+  "template" BOOLEAN [not null, default: false]
+  "deleted_at" timestamp
+}
+
+Table "FunnelShares" {
+  "id" VARCHAR [pk]
+  "funnel_id" VARCHAR
+  "owner_id" VARCHAR
+  "hash" VARCHAR [not null]
+  "total_views" INT [not null, default: 0]
+  "expire_at" timestamp
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table "Pages" {
+  "id" VARCHAR [pk]
+  "project_id" VARCHAR
+  "domain_id" VARCHAR
+  "name" VARCHAR [not null]
+  "slug" VARCHAR [not null]
+  "type" VARCHAR [not null]
+  "body" VARCHAR
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "description" VARCHAR
+  "main_css" VARCHAR
+  "section_css" VARCHAR
+  "template" BOOLEAN [not null, default: false]
+  "seo_name" VARCHAR
+  "seo_description" VARCHAR
+  "image_url" VARCHAR
+  "deleted_at" timestamp
+  "configs" JSONB
+  "editor_version" VARCHAR
+}
+
+Table "Cloakers" {
+  "id" VARCHAR [pk]
+  "project_id" VARCHAR
+  "domain_id" VARCHAR
+  "name" VARCHAR [not null]
+  "route" VARCHAR
+  "active" BOOLEAN [not null, default: true]
+  "filters" JSONB
+  "neutral_page_type" VARCHAR
+  "neutral_page_url" VARCHAR
+  "neutral_page_id" VARCHAR
+  "ad_page_type" VARCHAR
+  "ad_page_url" VARCHAR
+  "ad_page_id" VARCHAR
+  "options" JSONB
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "deleted_at" timestamp
+}
+
+Table "CloakerTraffics" {
+  "id" VARCHAR [pk]
+  "cloaker_id" VARCHAR
+  "status" VARCHAR
+  "reason" VARCHAR
+  "country" VARCHAR
+  "provider" VARCHAR
+  "user_agent" VARCHAR
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table "FunnelNodes" {
+  "id" VARCHAR [pk]
+  "funnel_id" VARCHAR
+  "type" VARCHAR [not null]
+  "page_id" VARCHAR
+  "end" BOOLEAN [not null, default: false]
+  "total_views" INT [not null, default: 0]
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table "FunnelEdges" {
+  "id" VARCHAR [pk]
+  "from_node_id" VARCHAR
+  "to_node_id" VARCHAR
+  "type" VARCHAR
+  "configs" JSONB
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table "FunnelSessions" {
+  "id" VARCHAR [pk]
+  "funnel_id" VARCHAR
+  "hash" VARCHAR
+  "session_id" VARCHAR
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table "FunnelPageViews" {
+  "id" VARCHAR [pk]
+  "session_id" VARCHAR
+  "edge_id" VARCHAR
+  "metadata" JSONB
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table "Leads" {
+  "id" VARCHAR [pk]
+  "full_name" VARCHAR
+  "email" VARCHAR
+  "telephone" VARCHAR
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "page_id" VARCHAR
+  "configs" JSONB
+}
+
+Table "LeadInfos" {
+  "id" VARCHAR [pk]
+  "lead_id" VARCHAR
+  "key" VARCHAR
+  "value" VARCHAR
+}
+
+Table "Sales" {
+  "id" VARCHAR [pk]
+  "funnel_id" VARCHAR
+  "lead_id" VARCHAR
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table "PageBuilds" {
+  "id" VARCHAR [pk]
+  "page_id" VARCHAR
+  "html" TEXT [not null]
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table "Acceptances" {
+  "id" VARCHAR [pk]
+  "owner_id" VARCHAR
+  "url" VARCHAR
+  "type" VARCHAR
+  "accepted" BOOLEAN
+  "metadata" JSONB
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table "UserInfos" {
+  "id" VARCHAR [pk]
+  "owner_id" VARCHAR
+  "cpf" VARCHAR
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Ref:"Users"."id" < "UserSessions"."user_id"
+
+Ref:"Users"."id" < "UserKeys"."user_id"
+
+Ref:"Users"."id" < "Domains"."owner_id"
+
+Ref:"Projects"."id" < "Domains"."project_id"
+
+Ref:"Users"."id" < "Projects"."owner_id"
+
+Ref:"Projects"."id" < "Funnels"."project_id"
+
+Ref:"Domains"."id" < "Funnels"."domain_id"
+
+Ref:"Funnels"."id" < "Funnels"."original_id"
+
+Ref:"FunnelNodes"."id" < "Funnels"."start_node_id"
+
+Ref:"Funnels"."id" < "FunnelShares"."funnel_id"
+
+Ref:"Users"."id" < "FunnelShares"."owner_id"
+
+Ref:"Projects"."id" < "Pages"."project_id"
+
+Ref:"Domains"."id" < "Pages"."domain_id"
+
+Ref:"Projects"."id" < "Cloakers"."project_id"
+
+Ref:"Domains"."id" < "Cloakers"."domain_id"
+
+Ref:"Pages"."id" < "Cloakers"."neutral_page_id"
+
+Ref:"Pages"."id" < "Cloakers"."ad_page_id"
+
+Ref:"Cloakers"."id" < "CloakerTraffics"."cloaker_id"
+
+Ref:"Funnels"."id" < "FunnelNodes"."funnel_id"
+
+Ref:"Pages"."id" < "FunnelNodes"."page_id"
+
+Ref:"FunnelNodes"."id" < "FunnelEdges"."from_node_id"
+
+Ref:"FunnelNodes"."id" < "FunnelEdges"."to_node_id"
+
+Ref:"Funnels"."id" < "FunnelSessions"."funnel_id"
+
+Ref:"FunnelSessions"."id" < "FunnelPageViews"."session_id"
+
+Ref:"FunnelEdges"."id" < "FunnelPageViews"."edge_id"
+
+Ref:"Pages"."id" < "Leads"."page_id"
+
+Ref:"Leads"."id" < "LeadInfos"."lead_id"
+
+Ref:"Funnels"."id" < "Sales"."funnel_id"
+
+Ref:"Leads"."id" < "Sales"."lead_id"
+
+Ref:"Pages"."id" < "PageBuilds"."page_id"
+
+Ref:"Users"."id" < "Acceptances"."owner_id"
+
+Ref:"Users"."id" < "UserInfos"."owner_id"

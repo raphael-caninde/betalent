@@ -1,0 +1,13 @@
+model ExternalAuth {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+  provider  String    @db.Text
+  rawData   Json      @map("raw_data") @db.Json
+  email     String    @unique @db.Text
+
+  userId String? @map("user_id") @db.Uuid
+  user   User?   @relation(fields: [userId], references: [id])
+
+  @@map("external_auths")
+}

@@ -1,0 +1,13 @@
+@use '../variables/medias' as breakpoint;
+
+.cm-column {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+}
+
+@media screen and (max-width: breakpoint.$tablet) {
+	.cm-column {
+		width: 100% !important;
+	}
+}

@@ -1,0 +1,42 @@
+{
+  "name": "@clickmax/base-events",
+  "version": "1.0.0",
+  "private": true,
+  "sideEffects": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "src",
+    "!**/tsconfig.build.tsbuildinfo"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && rm -rf dist/tsconfig.build.tsbuildinfo",
+    "dev": "tsc --watch",
+    "start": "tsx src/index.ts",
+    "test": "vitest run",
+    "test-dev": "bash scripts/test.sh",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clickmax/models": "workspace:^",
+    "@clickmax/sentry": "workspace:^",
+    "@sinclair/typebox": "catalog:db",
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "fastify": "catalog:fastify",
+    "fastify-plugin": "catalog:fastify",
+    "kysely": "catalog:db",
+    "pino": "catalog:fastify",
+    "serialize-error": "11.0.3",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@clickmax/envs": "workspace:^",
+    "@types/node": "catalog:node",
+    "@vitest/coverage-istanbul": "catalog:vite",
+    "fast-defer": "1.1.8",
+    "typescript": "catalog:node",
+    "vitest": "catalog:vite"
+  }
+}

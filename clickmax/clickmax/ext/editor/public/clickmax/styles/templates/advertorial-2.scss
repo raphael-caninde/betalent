@@ -1,0 +1,112 @@
+@import '../mixins/screen';
+@import '../functions/spacing';
+
+.cm-advertorial-2 {
+    &__top-bar {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center;
+        padding: spacing(1) spacing(10) spacing(1) spacing(10);
+
+        &__list, &__account {
+            display: flex; 
+            align-items: center;
+            gap: spacing(2);
+        }
+    }
+    
+    &__header {
+        display: flex; 
+        align-items: center;
+        padding: spacing(5) spacing(10) spacing(5) spacing(10);
+
+        &__menu {
+            display: flex; 
+            align-items: center;
+        }
+    }
+    
+    &__body {
+        display: flex; 
+        flex-direction: column; 
+        gap: spacing(8);
+
+        &__list {
+            display: flex; 
+            justify-content: space-between; 
+            border-bottom: 1px solid #DDDDDD; 
+            padding: spacing(3) 0 spacing(3) 0;
+        }
+
+        &__author {
+            display: flex; 
+            gap: spacing(4); 
+            align-items: center;
+
+            div{
+                display: flex; 
+                gap: spacing(4); 
+                flex-direction: column;
+            }
+        }
+
+        &__image-legended{
+            display: flex; 
+            gap: spacing(10)
+        }
+    }
+    
+    &__more-content{
+        display: flex; 
+        flex-direction: column; 
+        justify-content: space-between; 
+        gap: spacing(5); 
+        padding-top: spacing(13); 
+        padding-bottom: spacing(13);
+
+        &__items-wrapper{
+            display: flex; 
+            flex-direction: column; 
+            gap: spacing(5);
+
+            &__items{
+                display: flex; 
+                gap: spacing(5);
+            }
+        }
+    }
+    
+    @include screen(medium, max) {
+        &__top-bar{
+            justify-content: center;
+
+            &__list{
+                display: none;
+            }
+        }
+    
+        &__header__menu h1 {
+            display: none;
+        }
+    
+        &__body__list {
+            display: none;
+        }
+    
+        &__body__author {
+            flex-direction: column;
+
+            div {
+                text-align: center;
+            }
+        }
+
+        &__body__image-legended {
+            flex-direction: column;
+        }
+    
+        &__more-content__items-wrapper__items{
+            flex-direction: column;
+        }
+    }
+}

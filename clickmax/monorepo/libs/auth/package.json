@@ -1,0 +1,31 @@
+{
+  "name": "@clickmax/auth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clickmax/api-utils": "workspace:^",
+    "@clickmax/constants": "workspace:^",
+    "@clickmax/envs": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@clickmax/sentry": "workspace:^",
+    "@fastify/redis": "catalog:fastify",
+    "@fastify/sensible": "catalog:fastify",
+    "@fastify/session": "catalog:fastify",
+    "@sinclair/typebox": "catalog:db",
+    "connect-redis": "^8.1.0",
+    "express-session": "^1.18.2",
+    "fastify": "catalog:fastify",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:node",
+    "typescript": "catalog:node"
+  }
+}

@@ -1,0 +1,29 @@
+name: Deploy staging
+
+on:
+  push:
+    branches:
+      - 'stage'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest           
+
+      - uses: aws-actions/configure-aws-credentials@v2
+        name: Deploy to AWS
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Build
+        run: |
+          echo "VITE_API_BASE_URL=https://api-stage.encontrinapp.com" > .env
+          bun install
+          bun run build 
+          aws s3 sync dist s3://encontrin-admin-stage --acl public-read
+          aws cloudfront create-invalidation --distribution-id E1BWB0HFW2XABQ --paths "/*"

@@ -1,0 +1,26 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: clickmax-v1
+  name: clickmax-v1
+  namespace: clickmax-v1
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: clickmax-v1
+  template:
+    metadata:
+      labels:
+        app: clickmax-v1
+    spec:
+      serviceAccountName: default
+      containers:
+      - image: 650529279621.dkr.ecr.us-east-1.amazonaws.com/clickmax:latest
+        name: clickmax-v1
+        ports:
+        - containerPort: 3000
+        securityContext:
+          privileged: true

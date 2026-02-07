@@ -1,0 +1,5 @@
+@use '../variables/spacings' as spacings;
+
+@function spacing($value) {
+  @return ($value * spacings.$base) + px
+}

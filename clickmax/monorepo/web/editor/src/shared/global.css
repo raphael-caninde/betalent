@@ -1,0 +1,129 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+* {
+  @apply font-manrope;
+  box-sizing: border-box;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.gjs-editor-cont {
+  height: calc(100vh - 60px);
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+  scrollbar-width: none; /* Firefox */
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
+}
+
+.element-block {
+  & svg [fill],
+  svg [stroke] {
+    @apply transition-colors duration-300;
+  }
+
+  &:hover {
+    & svg [fill] {
+      @apply fill-primary-600;
+    }
+
+    & svg [stroke] {
+      @apply stroke-white;
+    }
+  }
+}
+
+.custom-scrollbar {
+  &::-webkit-scrollbar-track {
+    background: #e8ebf1;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: #b7c2d2;
+  }
+
+  &::-webkit-scrollbar {
+    width: 7px;
+  }
+}
+.cm-editor-horizontal-slider-track {
+  @apply relative h-2 rounded-lg bg-gray-300;
+
+  &.cm-editor-horizontal-slider-track-0 {
+    @apply bg-primary-600;
+  }
+}
+
+@keyframes progress-bar {
+  0% {
+    width: 100%;
+  }
+  100% {
+    width: 0%;
+  }
+}
+
+.transition-outline-color {
+  transition-property: outline-color;
+  transition-duration: 150ms;
+}
+
+.padding-spot {
+  margin: auto;
+  border-style: solid;
+  border-color: transparent;
+  background:
+    linear-gradient(to bottom right, transparent, transparent), url("/img/padding-tile.png"),
+    linear-gradient(to bottom right, transparent, transparent);
+  background-size: 24px auto;
+  background-origin: padding-box, border-box, border-box;
+  background-clip: padding-box, border-box, border-box;
+
+  -webkit-mask:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0) border-box;
+  mask:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0) border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.padding-spot:before {
+  content: "";
+  display: block;
+  padding-top: 56.25%;
+}
+
+.margin-spot {
+  margin: auto;
+  border-style: solid;
+  border-color: transparent;
+  background:
+    linear-gradient(to bottom right, transparent, transparent), url("/img/margin-tile.png"),
+    linear-gradient(to bottom right, transparent, transparent);
+  background-size: 24px auto;
+  background-origin: padding-box, border-box, border-box;
+  background-clip: padding-box, border-box, border-box;
+
+  -webkit-mask:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0) border-box;
+  mask:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0) border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.margin-spot:before {
+  content: "";
+  display: block;
+  padding-top: 56.25%;
+}

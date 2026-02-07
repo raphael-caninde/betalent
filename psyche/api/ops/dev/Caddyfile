@@ -1,0 +1,70 @@
+(tls) {
+encode gzip
+tls /etc/caddy/localhost.pem /etc/caddy/localhost.key {
+on_demand
+}
+}
+
+api.psyche.localhost {
+import tls
+reverse_proxy api:3000
+@websockets {
+header Connection *Upgrade*
+header Upgrade websocket
+}
+reverse_proxy @websockets api:3000
+}
+
+rabbitmq.psyche.localhost {
+import tls
+reverse_proxy rabbitmq:15672
+}
+
+identity.psyche.localhost/* {
+import tls
+rewrite * /identity{uri}
+reverse_proxy host.docker.internal:3000
+}
+
+assets.psyche.localhost/* {
+import tls
+rewrite * /assets{uri}
+reverse_proxy host.docker.internal:3000
+}
+
+ws.psyche.localhost/* {
+import tls
+rewrite * /ws{uri}
+reverse_proxy host.docker.internal:3000
+}
+
+s3.psyche.localhost {
+import tls
+reverse_proxy s3:9090
+}
+
+*.psyche.localhost {
+header Content-Type "text/html; charset=utf-8"
+respond 200 {
+body "<html lang=\"en\">
+
+<head>
+  <meta charset=\"UTF-8\">
+  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
+  <title>Page Not Found</title>
+</head>
+
+<body>
+  <h1>Page Not Found</h1>
+  <h2>Available services:</h2>
+  <ul>
+    <li><a href=\"https://api.psyche.localhost\">api.psyche.localhost</a></li>
+    <li><a href=\"https://identity.psyche.localhost\">identity.psyche.localhost</a></li>
+    <li><a href=\"https://s3.psyche.localhost\">s3.psyche.localhost</a></li>
+  </ul>
+</body>
+
+</html>"
+close
+}
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@clickmax/gjs-custom-rte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "",
+  "main": "lib/index.ts",
+  "files": [
+    "lib"
+  ],
+  "scripts": {
+    "test-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "grapesjs": "catalog:grapesjs",
+    "tinycolor2": "1.6.0"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/node": "catalog:node",
+    "@types/tinycolor2": "1.4.6",
+    "tslib": "catalog:node",
+    "typescript": "catalog:node"
+  }
+}

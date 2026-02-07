@@ -1,0 +1,8 @@
+{
+  "extends": "@clickmax/tsconfig/library.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "tsBuildInfoFile": "dist/tsconfig.tsbuildinfo"
+  },
+  "include": ["src"]
+}

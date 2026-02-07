@@ -1,0 +1,40 @@
+services:
+  database:
+    image: postgres:17
+    container_name: terminal-database
+    hostname: ${DATABASE_HOST}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_DATABASE}
+    ports:
+      - '${DATABASE_PORT}:5432'
+    volumes:
+      - ./.docker_data/database:/var/lib/postgresql/data
+    networks:
+      - terminal_network
+
+  s3:
+    image: adobe/s3mock:3.11.0
+    container_name: terminal-s3
+    hostname: ${DOCKER_S3_HOST}
+    restart: unless-stopped
+    ports:
+      - '${DOCKER_S3_PORT}:9090'
+    volumes:
+      - ./.docker_data/s3:/data
+    environment:
+      - initialBuckets=${AWS_S3_ATTACHMENT_BUCKET},${AWS_S3_SIGNATURE_BUCKET},${AWS_S3_DOCUMENT_BUCKET}
+      - retainFilesOnExit=true
+      - root=/data/
+    networks:
+      - terminal_network
+
+volumes:
+  postgres_data:
+
+networks:
+  terminal_network:
+    driver: bridge

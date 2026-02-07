@@ -1,0 +1,128 @@
+  model Farms {
+    id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    organizationId String        @map("organization_id") @db.Uuid
+    organization   Organizations @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+    name         String  @db.Text
+    phone        String? @db.Text
+    zipCode      String  @map("zip_code") @db.Text
+    address      String  @db.Text
+    neighborhood String  @db.Text
+    number       String? @db.Text
+    complement   String? @map("complement") @db.Text
+    city         String  @db.Text
+    uf           String  @db.Text
+
+    seasons Seasons[]
+
+    @@index([organizationId])
+    @@map("farms")
+    @@schema("farm")
+  }
+
+  model Seasons {
+    id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+    endAt     DateTime  @default(dbgenerated("(now() + interval '1 year')")) @map("end_at")
+    deletedAt DateTime? @map("deleted_at")
+    name      String    @db.Text
+
+    farmId String @map("farm_id") @db.Uuid
+    farm   Farms  @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+    seasonFieldPlots SeasonFieldPlot[]
+
+    @@index([farmId])
+    @@map("seasons")
+    @@schema("farm")
+  }
+
+  model FieldPlots {
+    id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    cropId String @map("crop_id") @db.Uuid
+    crop   Crops  @relation(fields: [cropId], references: [id], onDelete: Restrict)
+
+    name    String  @db.Text
+    variety String  @db.VarChar(256)
+    notes   String? @db.VarChar(1024)
+
+    polygonId String   @unique @map("polygon_id") @db.Uuid
+    polygon   Polygons @relation(fields: [polygonId], references: [id], onDelete: Cascade)
+
+    seasonFieldPlots SeasonFieldPlot[]
+
+    @@index([cropId])
+    @@map("field_plots")
+    @@schema("farm")
+  }
+
+  model SeasonFieldPlot {
+    id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    seasonId String  @map("season_id") @db.Uuid
+    season   Seasons @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+    fieldPlotId String     @map("field_plot_id") @db.Uuid
+    fieldPlot   FieldPlots @relation(fields: [fieldPlotId], references: [id], onDelete: Cascade)
+
+    @@unique([seasonId, fieldPlotId])
+    @@index([seasonId])
+    @@index([fieldPlotId])
+    @@map("season_field_plots")
+    @@schema("farm")
+  }
+
+  model Polygons {
+    id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    fieldPlot          FieldPlots?          @relation
+    coordinates Coordinates[]
+
+    @@map("polygons")
+    @@schema("farm")
+  }
+
+  model Coordinates {
+    id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    x     Float
+    y     Float
+
+    polygonId String   @map("polygon_id") @db.Uuid
+    polygon   Polygons @relation(fields: [polygonId], references: [id], onDelete: Cascade)
+
+    @@index([polygonId])
+    @@map("coordinates")
+    @@schema("farm")
+  }
+
+  model Crops {
+    id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+    deletedAt DateTime? @map("deleted_at")
+
+    key       String       @db.Text
+    fieldPlots FieldPlots[]
+
+    @@map("crops")
+    @@schema("farm")
+  }

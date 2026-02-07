@@ -1,0 +1,38 @@
+name: Deploy main
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  check_version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Check Version
+        run: |
+          chmod +x ./tools/check-version.sh
+          ./tools/check-version.sh
+  build-and-deploy:
+    needs: check_version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 18
+      - uses: pnpm/action-setup@v2
+        with:
+          version: 7
+      - name: Build
+        run: |
+          echo "NEXT_PUBLIC_API_BASE_URL=https://api.sofoto.com.br/v2" > .env
+          echo "NODE_ENV=Production" >> .env
+          echo "AWS_ACCESS_KEY_ID=${{ secrets.AWS_ACCESS_KEY_ID }}" >> .env
+          echo "AWS_SECRET_ACCESS_KEY=${{ secrets.AWS_SECRET_ACCESS_KEY }}" >> .env
+          echo "NEXTAUTH_SECRET=ZLyG2zxzu5ILi7CeHpUxm5YeF5jlETl92GPOfN4y7nI=" >> .env
+          echo "NEXTAUTH_URL=https://sofoto.com.br" >> .env
+          pnpm env use --global 18
+          pnpm install --production --no-frozen-lockfile
+          pnpm sst deploy --stage prod

@@ -1,0 +1,44 @@
+{
+  "type": "module",
+  "name": "accounts",
+  "description": "Accounts service",
+  "dependencies": {
+    "@bilhon/queues": "^1.0.1",
+    "@bilhon/redis": "^1.1.2",
+    "@clickmax/base-models": "^5.0.1",
+    "@clickmax/config": "workspace:^",
+    "@clickmax/environment": "workspace:^",
+    "@clickmax/payments-models": "^5.0.1",
+    "@clickmax/products-models": "^5.0.1",
+    "@clickmax/api-models": "^5.0.1",
+    "@fastify/cors": "^10.0.1",
+    "@fastify/one-line-logger": "^2.0.0",
+    "@fastify/sensible": "6.0.1",
+    "date-fns": "^3.6.0",
+    "fastify": "^5.0.0",
+    "fastify-plugin": "^5.0.1",
+    "jsontypedef": "^0.0.2",
+    "lodash": "^4.17.21"
+  },
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "lint": "eslint . --ext .js,.jsx --fix",
+    "test": "vitest run",
+    "test:cov": "vitest run --coverage",
+    "test:ui": "vitest --ui --reporter html --api 30000",
+    "test:ui:cov": "vitest --ui --coverage --reporter html --api 30000"
+  },
+  "devDependencies": {
+    "@vitest/coverage-istanbul": "^2.1.3",
+    "@vitest/ui": "^2.1.3",
+    "fetch-mock": "^10.0.7",
+    "vitest": "^2.1.3"
+  },
+  "publishConfig": {
+    "registry": "https://packages.clickmax.io",
+    "access": "restricted"
+  },
+  "version": "1.0.0"
+}

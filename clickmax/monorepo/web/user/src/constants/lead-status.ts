@@ -1,0 +1,15 @@
+export const leadStatus = [
+  'created',
+  'visited',
+  'engaged',
+  'subscribed',
+  'in_cart',
+  'abandoned_cart',
+  'purchased',
+  'activated',
+  'upgraded',
+  'renewed',
+  'churned',
+  'referral',
+  'feedback_given',
+] as const

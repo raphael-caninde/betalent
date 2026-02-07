@@ -1,0 +1,10 @@
+generator kysely {
+  provider  = "prisma-kysely"
+  output    = "../"
+  camelCase = true
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

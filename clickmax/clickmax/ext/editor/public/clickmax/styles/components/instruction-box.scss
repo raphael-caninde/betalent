@@ -1,0 +1,40 @@
+@import '../mixins/screen';
+
+
+.cm-instruction-box {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 21px;
+
+  @include screen(medium, min) {
+    padding: 80px 0 51px;
+  }
+  
+  
+}
+
+.cm-instruction-box__box {
+  width: 100%;
+  max-width: 639px;
+}
+
+.cm-instruction-box__box__header {
+  width: 100%;
+  text-align: center;
+  padding: 20px;
+  background-color: #21272A;
+  border-radius: 12px 12px 0 0;
+}
+
+.cm-instruction-box__box__content {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 16px 20px;
+  background-color: #4D5358;
+  border-radius: 0 0 12px 12px;
+  margin-top: -1px;
+
+}

@@ -1,0 +1,18 @@
+model ServiceOrderLogTable {
+  id               String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @default(now()) @updatedAt @map("updated_at")
+  
+  serviceOrderId   String            @map("service_order_id") @db.Uuid
+  ServiceOrder     ServiceOrderTable @relation(fields: [serviceOrderId], references: [id])
+
+  changedByUserId  String            @map("changed_by_user_id") @db.Uuid
+  ChangedByUser    EmployeeTable     @relation(fields: [changedByUserId], references: [id])
+
+  action           String
+  PreviousValue    Json?              @map("previous_value")
+  NewValue         Json?              @map("new_value")
+  notes            String?           @db.Text
+  
+  @@map("service_order_logs")
+}

@@ -1,0 +1,100 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap");
+/* * {
+  @apply font-manrope;
+  box-sizing: border-box;
+
+  .inter-<uniquifier> {
+    font-family: 'Inter', sans-serif;
+    font-optical-sizing: auto;
+    font-weight: <weight>;
+    font-style: normal;
+  }
+} */
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.center-vertically {
+  @apply absolute -translate-x-1/2 -translate-y-1/2 left-1/2 top-1/2;
+}
+
+.flex-center {
+  @apply flex items-center justify-center;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+  scrollbar-width: none; /* Firefox */
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
+}
+
+.react-flow {
+  z-index: 10;
+}
+
+.react-flow__edge-interaction,
+.react-flow__edge-path {
+  pointer-events: none;
+}
+
+@keyframes progress-bar {
+  0% {
+    width: 100%;
+  }
+  100% {
+    width: 0%;
+  }
+}
+
+.custom-scrollbar {
+  &::-webkit-scrollbar-track {
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar {
+    width: 7px;
+  }
+  &.scroll-margin-top {
+    &::-webkit-scrollbar-track {
+      margin-top: 30px;
+    }
+  }
+}
+
+.react-flow__minimap svg {
+  border-radius: 24px;
+}
+
+.alert-banner {
+  position: relative;
+  background: #f9fafa;
+  border-radius: 16px;
+}
+
+.alert-banner::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: linear-gradient(to right, rgb(254, 164, 0) 0%, transparent 92%);
+  border-radius: 17px;
+}
+
+.button-green {
+  border-radius: var(--radius-full, 999px);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  background: #d4ff00;
+
+  box-shadow:
+    0px 1px 2px 0px rgba(0, 0, 0, 0.16),
+    0px 0px 0px 1px rgba(212, 255, 0, 0.72);
+}

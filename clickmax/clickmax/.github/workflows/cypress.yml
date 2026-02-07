@@ -1,0 +1,134 @@
+name: Cypress Tests
+on:
+  pull_request:
+    types: [labeled]
+
+jobs:
+  Cypress:
+    if: ${{ github.event.label.name == 'run-test' }}
+
+    permissions: write-all
+
+    env:
+      CLICKMAX_WEB_PORT: "3000"
+      CLICKMAX_WEB_HOST: "0.0.0.0"
+      environment: "dev"
+      NODE_ENV: "development"
+      CLICKMAX_ACTIVE_USER_SLACK_URL: "https://hooks.slack.com/"
+      CLICKMAX_API_APP_URL: "http://localhost:3000"
+      CLICKMAX_API_COOKIE_NAME: "AOANOQ9Oxt"
+      CLICKMAX_API_COOKIE_SECRET: "sadasdasdasdaasasdddsadsadasdasdasdasdasdasdasd"
+      CLICKMAX_API_DYNAMODB_KEY: "DY-KEY"
+      CLICKMAX_API_DYNAMODB_REGION: "us-east-1"
+      CLICKMAX_API_DYNAMODB_SECRET: "DYN-SECRET"
+      CLICKMAX_API_ELEVIO_SECRET: "ELEVIO-SECRET"
+      CLICKMAX_API_WEBHOOKS_URL: "webhooks.clickmax.dev/api"
+      CLICKMAX_AWS_LOG_KEY: "LOG_KEY"
+      CLICKMAX_AWS_LOG_REGION: "us-east-1"
+      CLICKMAX_AWS_LOG_SECRET: "LOG_SECRET"
+      CLICKMAX_EDITOR_API_URL: "EDITOR-URL"
+      CLICKMAX_ENV: "dev"
+      CLICKMAX_FUNNELS_API_URL: "FUNNEL-URL"
+      CLICKMAX_LIB_DB_DATABASE: "clickmax"
+      CLICKMAX_LIB_DB_HOST: "postgres"
+      CLICKMAX_LIB_DB_PASSWORD: "postgres"
+      CLICKMAX_LIB_DB_PORT: "5432"
+      CLICKMAX_LIB_DB_USER: "postgres"
+      CLICKMAX_LIB_ENTRI_APPLICATION_ID: "clickmax"
+      CLICKMAX_LIB_ENTRI_APPLICATION_URL: "pageserver.clickmax.dev"
+      CLICKMAX_LIB_ENTRI_SECRET: "ENTRI-SECRET"
+      CLICKMAX_LIB_ENTRI_SSL_CNAME: "ssl.clickmax.dev"
+      CLICKMAX_LIB_ENTRI_URL: "https://api.goentri.com/"
+      CLICKMAX_LIB_S3_AVATARS: "clickmax-avatars-stage"
+      CLICKMAX_LIB_S3_KEY: "KEY"
+      CLICKMAX_LIB_S3_PROJECTS: "clickmax-projects-stage"
+      CLICKMAX_LIB_S3_REGION: "us-east-1"
+      CLICKMAX_LIB_S3_SECRET: "PASS"
+      CLICKMAX_PRODUCTS_API_URL: "products.clickmax.dev"
+      CLICKMAX_REDIS_URL: "redis://redis:6379"
+      CLICKMAX_SUPPORT_LOGIN_SLACK_URL: "user"
+      CLICKMAX_SUPPORT_USER_SLACK_URL: "user"
+      CLICKMAX_WEBHOOKS_TOKEN: "WEBHOOKS-TOKEN"
+      CLICKMAX_WORKERS_REDIS_URL: "redis://redis:6379/1"
+      COMMITID: "1111"
+      NEXT_PUBLIC_CLICKMAX_API_URI: "http://localhost:3000/api"
+      NEXT_PUBLIC_CLICKMAX_EDITOR_URL: "editor.clickmax.dev"
+      NEXT_PUBLIC_CLICKMAX_EDITOR_V2_URL: "editor-v2.clickmax.dev"
+      NEXT_PUBLIC_ELEVIO_ID: "ELEVIO_ID"
+      NEXT_PUBLIC_ELEVIO_URL: "ELEVIO_URL"
+
+    runs-on: ubuntu-latest
+    container: node:18
+
+    services:
+      postgres:
+        # Docker Hub image
+        image: postgres
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: clickmax
+        # Set health checks to wait until postgres has started
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+        # Set health checks to wait until redis has started
+      # Label used to access the service container
+      redis:
+        # Docker Hub image
+        image: redislabs/redistimeseries
+        # Set health checks to wait until redis has started
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Remove run-test label from PR
+        run: |
+          curl --silent --fail-with-body \
+            -X DELETE \
+            -H 'Accept: application/vnd.github.v3+json' \
+            -H 'Authorization: token ${{ github.token }}' \
+            'https://api.github.com/repos/${{ github.repository }}/issues/${{ github.event.number }}/labels/run-test'
+
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: Retrieve secrets from Keeper
+        id: ksecrets
+        uses: Keeper-Security/ksm-action@master
+        with:
+          keeper-secret-config: ${{ secrets.KSM_CONFIG_PRODUCTION }}
+          secrets: |
+            Npm/custom_field/Token > NPM_TOKEN
+
+            Cypress/custom_field/Key > CYPRESS_RECORD_KEY
+
+      - name: Set npm auth token
+        run: npm config set "//packages.clickmax.io/:_authToken" "${{ steps.ksecrets.outputs.NPM_TOKEN }}"
+
+      - name: Install dependencies
+        run: apt-get update && apt-get install libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libgconf-2-4 libnss3 libxss1 libasound2 libxtst6 xauth xvfb python3 postgresql-client build-essential -y --no-install-recommends && npm install -g npm@ pnpm
+
+      - name: Install chrome
+        run: curl -fsSL https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add - && echo "deb https://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google-chrome.list && apt-get update && apt-get install -y --no-install-recommends google-chrome-stable && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+      - name: pnpm install
+        run: pnpm install
+
+      - name: inserting data
+        run: pnpm --filter @clickmax/api migrate up && psql postgresql://postgres:postgres@postgres/clickmax -c "INSERT INTO public.\"Users\" (id,first_name,last_name,email,password,template,active) VALUES ('6b758dbf-cc60-4f8a-a0e7-50191740d073','ClickMax','Test','teste2@clickmax.io','\$2b\$10\$RE/NAs54nbeoOCGudunPq.j1whVEpybpN50n.6p2XqQWL4zH/6/a6','true','true');" && psql postgresql://postgres:postgres@postgres/clickmax -c "INSERT INTO public.\"Users\" (id,first_name,last_name,email,password,template,active) VALUES ('7b758dbf-cc60-4f8a-a0e7-50191740d073','ClickMax','Test','teste@clickmax.io','\$2b\$10\$RE/NAs54nbeoOCGudunPq.j1whVEpybpN50n.6p2XqQWL4zH/6/a6','true','true');"
+
+      - name: building clickmax
+        run: pnpm --filter @clickmax/user build
+
+      - name: Cypress run
+        uses: cypress-io/github-action@v6
+        with:
+          start: pnpm --filter @clickmax/user start
+          wait-on: "http://localhost:3000"
+          command: pnpm --filter @clickmax/user cy:cloud --key ${{ steps.ksecrets.outputs.CYPRESS_RECORD_KEY }}

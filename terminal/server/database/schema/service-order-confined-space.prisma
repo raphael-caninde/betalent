@@ -1,0 +1,22 @@
+model ServiceOrderConfinedSpaceTable {
+  id                   String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt            DateTime           @default(now()) @map("created_at")
+  updatedAt            DateTime           @updatedAt @default(now()) @map("updated_at")
+  deletedAt            DateTime?          @map("deleted_at")
+
+  serviceOrderId       String             @map("service_order_id") @db.Uuid
+  ServiceOrder         ServiceOrderTable  @relation(fields: [serviceOrderId], references: [id])
+
+  safetyObserverId     String?            @map("safety_observer_id") @db.Uuid
+  SafetyObserver       EmployeeTable?     @relation("SafetyObserver", fields: [safetyObserverId], references: [id])
+
+  entrySupervisorId    String?            @map("entry_supervisor_id") @db.Uuid
+  EntrySupervisor      EmployeeTable?     @relation("EntrySupervisor", fields: [entrySupervisorId], references: [id])
+  
+  confinedSpaceId      String?            @map("confined_space_id") @db.Uuid
+  ConfinedSpace       ConfinedSpaceTable? @relation(fields: [confinedSpaceId], references: [id])
+  
+  lastContainedProduct String?            @map("last_contained_product")
+  
+  @@map("service_order_confined_spaces")
+}

@@ -1,0 +1,62 @@
+// @deprecated to be deleted
+model Sales {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  product String? @db.VarChar
+  value   Int?
+
+  leadId String? @map("lead_id") @db.Uuid
+
+  pageId String?   @map("page_id") @db.Uuid
+  page   ApiPages? @relation(fields: [pageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  ownerId String? @map("owner_id") @db.Uuid
+  users   Users?  @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([leadId], type: Hash)
+  @@index([ownerId], type: Hash)
+  @@schema("api")
+}
+
+// @deprecated to be deleted
+model UserInfos {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  cpf       String?   @db.VarChar
+  birthDate DateTime? @map("birth_date") @db.Date
+
+  ownerId String? @map("owner_id") @db.Uuid
+  user    Users?  @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@schema("api")
+}
+
+/// @deprecated to be deleted
+model ApiLeads {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  fullName  String? @map("full_name") @db.VarChar
+  email     String? @db.VarChar
+  telephone String? @db.VarChar
+  configs   Json?
+
+  ownerId String? @map("owner_id") @db.Uuid
+  user    Users?  @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  pageId String?   @map("page_id") @db.Uuid
+  page   ApiPages? @relation(fields: [pageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([ownerId], type: Hash)
+  @@map("Leads")
+  @@schema("api")
+}

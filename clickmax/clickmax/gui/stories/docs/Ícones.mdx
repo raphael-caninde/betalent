@@ -1,0 +1,67 @@
+import { IconGallery, IconItem } from '@storybook/blocks';
+import { Icons } from '@clickmax/user/components/atoms';
+
+<style>
+  {`
+    .correct {
+      font-weight: bold;
+      color: #10b981;
+    }
+
+    .incorrect {
+      font-weight: bold;
+      color: #e11d48;
+    }
+  `}
+</style>
+
+
+# Ícones
+
+Cada ícone deverá ser adicionado no componente Icons em ``web/components/Icons/index.jsx``.
+
+Ele deverá ser um svg com a possibilidade de customizar suas propriedades, principalmente as responsáveis por definir as cores ``(fill e stroke)``.
+
+Com isso, qualquer propriedade ``fill`` e ou ``stroke`` que aparecerem internamente deverão ser removidas, caso contrário nem o CSS e nem os atributos
+do pai ``(svg)`` não irão sobrescrevê-las.
+
+Além disso, os atributos devem respeitar o padrão camelCase.
+
+<p class="incorrect">SVG Incorreta:</p>
+```jsx
+function MyIcon () {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M1 1L9 9" stroke="#828A99" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M9 1L1 9" stroke="#828A99" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  )
+}
+```
+
+<p class="correct">SVG Correta:</p>
+```jsx
+function MyIcon ({ width = 10, height = 10, fill = 'none', ...props }) {
+  return (
+    <svg width={width} height={height} viewBox="0 0 10 10" fill={fill} {...props}>
+      <path d="M1 1L9 9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9 1L1 9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+```
+
+# Galeria
+
+<IconGallery>
+ {
+  Object.entries(Icons).map(([key, Icon]) => {
+    return (
+      <IconItem key={key} name={key}>
+        <Icon stroke="#828A99" />
+      </IconItem>
+    )
+  })
+ }
+</IconGallery>
+

@@ -1,0 +1,25 @@
+model ServiceOrderQuestionAnswerTable {
+  id             String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @default(now()) @updatedAt @map("updated_at")
+  deletedAt      DateTime?          @map("deleted_at")
+
+  questionId     String             @map("question_id") @db.Uuid
+  Question       QuestionTable      @relation(fields: [questionId], references: [id])
+
+  serviceOrderId String             @map("service_order_id") @db.Uuid
+  ServiceOrder   ServiceOrderTable  @relation(fields: [serviceOrderId], references: [id])
+
+  answerById     String?             @map("answer_by") @db.Uuid
+  AnswerBy       EmployeeTable?      @relation(fields: [answerById], references: [id])
+
+  signatureId    String?              @map("signature_id") @db.Uuid
+  Signature      ServiceOrderSignatureTable?      @relation(fields: [signatureId], references: [id])
+
+  metadata       Json?              @db.Json
+  answer         String?            @db.Text
+  subSection     Int                @map("sub_section") @default(1)
+  
+                
+  @@map("service_order_question_answers")
+}

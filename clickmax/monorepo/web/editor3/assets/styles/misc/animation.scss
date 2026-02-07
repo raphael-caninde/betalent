@@ -1,0 +1,183 @@
+@keyframes fade-in-animation {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes glide-in {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(0);
+	}
+}
+
+@keyframes expand-in {
+	from {
+		transform: scale(0);
+	}
+	to {
+		transform: scale(1);
+	}
+}
+
+@keyframes bounce-in {
+	from {
+		transform: translateY(-100%);
+		animation-timing-function: ease-in-out;
+	}
+	50% {
+		transform: translateY(0);
+		animation-timing-function: ease-in-out;
+	}
+	to {
+		transform: translateY(-100%);
+		animation-timing-function: ease-in-out;
+	}
+}
+
+@keyframes fold-in {
+	from {
+		transform: perspective(400px) rotateX(90deg);
+		transform-origin: top;
+	}
+	to {
+		transform: perspective(400px) rotateX(0deg);
+		transform-origin: top;
+	}
+}
+
+@keyframes puff-in {
+	from {
+		transform: scale(2);
+		opacity: 0;
+	}
+	to {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+@keyframes spin-in {
+	from {
+		transform: rotate(360deg);
+		opacity: 0;
+	}
+	to {
+		transform: rotate(0);
+		opacity: 1;
+	}
+}
+
+@keyframes flip-in {
+	from {
+		transform: rotateY(180deg);
+		opacity: 0;
+	}
+	to {
+		transform: rotateY(0deg);
+		opacity: 1;
+	}
+}
+
+@keyframes slide-in {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(0);
+	}
+}
+
+@keyframes turn-in {
+	from {
+		transform: rotate(180deg);
+		opacity: 0;
+	}
+	to {
+		transform: rotate(0);
+		opacity: 1;
+	}
+}
+
+@keyframes float-in {
+	0% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-10px);
+	}
+	100% {
+		transform: translateY(0);
+	}
+}
+
+@keyframes reveal {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes rocking {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	25%,
+	75% {
+		transform: translateX(-5px);
+	}
+	50% {
+		transform: translateX(5px);
+	}
+}
+
+@keyframes bouncing {
+	from,
+	20%,
+	50%,
+	80%,
+	to {
+		transform: translateY(0);
+	}
+	40% {
+		transform: translateY(-30px);
+	}
+	60% {
+		transform: translateY(-15px);
+	}
+}
+
+@keyframes wobble {
+	from,
+	20%,
+	50%,
+	80%,
+	to {
+		transform: translateX(0);
+	}
+	40% {
+		transform: translateX(-25px) rotate(-5deg);
+	}
+	60% {
+		transform: translateX(20px) rotate(5deg);
+	}
+}
+
+@keyframes elevate {
+	from {
+		transform: translateY(20px);
+		opacity: 0;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}

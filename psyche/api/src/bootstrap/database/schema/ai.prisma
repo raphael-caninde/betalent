@@ -1,0 +1,157 @@
+model Chats {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  userId String @map("user_id") @db.Uuid
+  user   Users  @relation(fields: [userId], references: [id])
+
+  organizationId String?        @map("organization_id") @db.Uuid
+  organization   Organizations? @relation(fields: [organizationId], references: [id])
+
+  name     String @db.Text
+  subtitle String @db.Text
+
+  Messages Messages[]
+
+  @@map("chats")
+  @@schema("ai")
+}
+
+model Messages {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  messageLettaId String? @unique @map("message_letta_id")
+  chatId         String  @map("chat_id") @db.Uuid
+  chat           Chats   @relation(fields: [chatId], references: [id])
+
+  userId String @map("user_id") @db.Uuid
+  user   Users  @relation(fields: [userId], references: [id])
+
+  role             MessagesRole
+  content          String       @db.Text
+  message          String?      @db.Text
+  order            Int          @default(0)
+  sources          Json?        @db.Json
+  promptTokens     Int?         @map("prompt_tokens")
+  completionTokens Int?         @map("completion_tokens")
+  totalTokens      Int?         @map("total_tokens")
+
+  @@index([chatId])
+  @@index([userId])
+  @@map("messages")
+  @@schema("ai")
+}
+
+model Configs {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  aiName String @map("ai_name") @db.Text
+
+  userId String @map("user_id") @db.Uuid
+  user   Users  @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("configs")
+  @@schema("ai")
+}
+
+model Loaders {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  loaderId        String @map("loader_id") @db.Text
+  type            String @db.Text
+  chunksProcessed Int    @map("chunks_processed")
+  metadata        String @db.Text
+
+  @@map("loaders")
+  @@schema("ai")
+}
+
+enum MessagesRole {
+  system
+  user
+  assistant
+
+  @@schema("ai")
+}
+
+model Agents {
+  id           String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name         String
+  agentLettaId String @unique @map("agent_letta_id")
+  description  String
+
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at")
+  deletedAt       DateTime?      @map("deleted_at")
+  Organizations   Organizations? @relation(fields: [organizationsId], references: [id])
+  organizationsId String?        @db.Uuid
+  MemoryBlocks    MemoryBlocks[]
+
+  @@map("agents")
+  @@schema("ai")
+}
+
+model DataSources {
+  id                String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name              String
+  description       String
+  lettaDataSourceId String @map("letta_data_source_id")
+  visibility        String
+
+  organizationId String?        @map("organization_id") @db.Uuid
+  organization   Organizations? @relation(fields: [organizationId], references: [id])
+
+  createdAt             DateTime                @default(now()) @map("created_at")
+  updatedAt             DateTime                @default(now()) @updatedAt @map("updated_at")
+  deletedAt             DateTime?               @map("deleted_at")
+  DataSourcesPermission DataSourcesPermission[]
+
+  @@map("data_sources")
+  @@schema("ai")
+}
+
+model MemoryBlocks {
+  id                 String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  label              String
+  description        String
+  lettaMemoryBlockId String @map("letta_memory_block_id")
+
+  agentId String? @map("agent_id") @db.Uuid
+  Agent   Agents? @relation(fields: [agentId], references: [id])
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("memory_blocks")
+  @@schema("ai")
+}
+
+model DataSourcesPermission {
+  id            String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId        String @map("user_id") @db.Uuid
+  dataSourcesId String @map("data_sources_id") @db.Uuid
+
+  user       Users       @relation(fields: [userId], references: [id])
+  dataSource DataSources @relation(fields: [dataSourcesId], references: [id])
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@unique([userId, dataSourcesId])
+  @@map("data_sources_permission")
+  @@schema("ai")
+}

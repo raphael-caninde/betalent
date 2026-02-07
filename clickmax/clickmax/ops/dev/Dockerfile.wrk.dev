@@ -1,0 +1,3 @@
+FROM base_image
+
+RUN pnpx playwright install --with-deps 

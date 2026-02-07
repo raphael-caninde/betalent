@@ -1,0 +1,19 @@
+https:// {
+log {
+	level info
+        output net tcp/172.31.88.6:54527
+}
+  tls {
+    on_demand
+  }
+
+  reverse_proxy http://a1dff560945ce47059fb4f7103a48bf5-235768532.us-east-1.elb.amazonaws.com {
+  header_up Host {upstream_hostport}
+  header_up X-Forwarded-Host {host}
+}
+}
+
+http:// {
+redir https://{host}{uri}
+}
+

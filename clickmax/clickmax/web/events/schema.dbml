@@ -1,0 +1,33 @@
+Table Messages {
+  id VARCHAR [primary key, NOT NULL, DEFAULT: `uuid_generate_v4()`]
+  event VARCHAR [NOT NULL]
+  payload JSONB [NOT NULL]
+  created_at TIMESTAMP [NOT NULL, DEFAULT: `now()`]
+}
+
+Table Queues {
+  id VARCHAR [primary key, NOT NULL, DEFAULT: `uuid_generate_v4()`]
+  message_id VARCHAR [ref: > Messages.id]
+  service VARCHAR [NOT NULL]
+  realtime BOOLEAN [NOT NULL]
+  status VARCHAR [NOT NULL, DEFAULT: 'pending', NOTE: 'pending | completed | failed']
+  created_at TIMESTAMP [NOT NULL, DEFAULT: `now()`]
+
+  indexes {
+    message_id
+    status
+  }
+}
+
+Table Services {
+  id VARCHAR [primary key, NOT NULL, DEFAULT: `uuid_generate_v4()`]
+  name VARCHAR [NOT NULL, UNIQUE]
+  created_at TIMESTAMP [NOT NULL, DEFAULT: `now()`]
+}
+
+Table Errors {
+  id VARCHAR [primary key, NOT NULL, DEFAULT: `uuid_generate_v4()`]
+  queue_id VARCHAR [ref: > Queues.id]
+  error VARCHAR [NOT NULL]
+  created_at TIMESTAMP [NOT NULL, DEFAULT: `now()`]
+}

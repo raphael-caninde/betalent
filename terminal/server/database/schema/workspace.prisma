@@ -1,0 +1,21 @@
+model WorkspaceTable {
+  id                      String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt               DateTime     @default(now()) @map("created_at")
+  updatedAt               DateTime     @default(now()) @updatedAt @map("updated_at")
+  deletedAt               DateTime?    @map("deleted_at")
+  
+  name                    String       @unique @map("name")
+  slug                    String       @unique @map("slug")
+
+  WorkspaceMemberTable                WorkspaceMemberTable[]
+  AreaTable                           AreaTable[]
+  EquipmentTable                      EquipmentTable[]
+  ServiceOrderTable                   ServiceOrderTable[]
+  EmployeeTable                       EmployeeTable[]
+  ConfinedSpaceTable                  ConfinedSpaceTable[]
+  CompanyTable                        CompanyTable[]
+
+  @@map("workspaces")
+  
+ 
+}

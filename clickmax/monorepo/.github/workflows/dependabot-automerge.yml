@@ -1,0 +1,25 @@
+name: Dependabot Auto Merge
+
+on:
+  pull_request_target:
+    branches:
+      - main
+
+permissions:
+  pull-requests: write
+
+env:
+  DO_NOT_TRACK: 1 # https://consoledonottrack.com/
+  TURBO_TEAM: pipeline # do not use developers cache
+  
+jobs:
+  auto-merge:
+    runs-on: monorepo-runner
+    if: github.actor == 'dependabot[bot]'
+    steps:
+      - uses: ahmadnassri/action-dependabot-auto-merge@v2.6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          command: 'squash and merge'
+          target: minor
+          approve: true

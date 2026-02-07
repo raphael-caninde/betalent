@@ -1,0 +1,31 @@
+@use '../variables/medias' as breakpoint;
+
+.cm-checkbox {
+	appearance: none;
+
+	&:before {
+		content: ' ';
+		display: inline-block;
+		width: 17px;
+		height: 17px;
+		border-radius: 5px;
+		outline: 1px solid #b7c2d2;
+		position: relative;
+	}
+
+	&:checked:before {
+		content: '\2713';
+		font-size: 13px;
+		color: #fff;
+		text-align: center;
+		line-height: 16px;
+		background-color: #3510ca;
+		outline: none;
+		top: -1px;
+	}
+}
+
+@media screen and (max-width: breakpoint.$tablet) {
+	/* .cm-checkbox {
+	} */
+}

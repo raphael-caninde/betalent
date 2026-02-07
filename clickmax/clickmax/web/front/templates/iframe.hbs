@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style type="text/css" media="screen">
+    body,
+    html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    * {
+      padding: 0;
+      margin: 0;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border: none;
+    }
+  </style>
+
+  {{#if scriptHead}}
+    {{{scriptHead}}}
+  {{/if}}
+
+  {{#if metaFacebook}}
+    {{{metaFacebook}}}
+  {{/if}}
+
+  {{#if metaGoogleAnalytics}}
+    {{{metaGoogleAnalytics}}}
+  {{/if}}
+
+  {{#if metaGoogleAds}}
+    {{{metaGoogleAds}}}
+  {{/if}}
+
+  {{#if metaPinterest}}
+    {{{metaPinterest}}}
+  {{/if}}
+
+  {{#if metaTaboola}}
+    {{{metaTaboola}}}
+  {{/if}}
+
+  {{#if metaTiktok}}
+    {{{metaTiktok}}}
+  {{/if}}
+
+  {{#if metaTwitter}}
+    {{{metaTwitter}}}
+  {{/if}}
+</head>
+
+<body>
+  <iframe src="{{{url}}}"></iframe>
+</body>
+</html>

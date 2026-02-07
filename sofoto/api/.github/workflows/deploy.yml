@@ -1,0 +1,33 @@
+name: Deploy main
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Adding Known Hosts
+        run: mkdir -p ~/.ssh && ssh-keyscan -t ecdsa-sha2-nistp256 -H ${{secrets.SSH_HOST}} >> ~/.ssh/known_hosts
+
+      - name: Build and Deploy
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            NODE_OPTIONS=--max-old-space-size=3000
+            cd ~/api/
+            git pull
+            yarn install
+            node ace migration:run --force
+            yarn build
+            cd build/
+            yarn install --production
+            pm2 reload api
+            exit

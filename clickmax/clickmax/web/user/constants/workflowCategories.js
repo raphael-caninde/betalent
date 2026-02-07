@@ -1,0 +1,17 @@
+export const workflowCategories = [
+  'atendimento',
+  'vendas',
+  'suporte',
+  'marketing',
+  'cobranca',
+  'onboarding',
+  'retencao',
+  'pesquisa',
+  'agendamento',
+  'qualificacao',
+  'feedback',
+  'notificacao',
+  'integracao',
+  'teste',
+  'outro',
+]

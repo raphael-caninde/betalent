@@ -1,0 +1,15 @@
+.cm-section {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 100%;
+
+	.cm-row {
+		max-width: 1440px;
+	}
+
+	&-fit-height {
+		min-height: 100vh;
+		justify-content: center;
+	}
+}

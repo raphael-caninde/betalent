@@ -1,0 +1,14 @@
+import { applyTailwind, render } from '@/test/functions'
+import * as {{ pascalCase name }} from '.'
+
+beforeAll(() => {
+	applyTailwind()
+})
+
+describe('<{{ pascalCase name }} />', () => {
+	it('should render assembled {{ lowerCase name }} component', () => {
+		const { getByTestId } = render(<{{ pascalCase name }}.Assembled>{{ name }}</{{ pascalCase name }}.Assembled>)
+
+		expect(getByTestId('{{ kebabCase name }}')).toBeInTheDocument()
+	})
+})

@@ -1,0 +1,50 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+    name: clickmax-v1
+
+kind: Namespace
+metadata:
+    name: clickmax-v1-stage
+
+kind: Namespace
+metadata:
+    name: clickmax-v1-cloaker
+
+kind: Namespace
+metadata:
+    name: clickmax-v1-cloaker-stage
+
+kind: Namespace
+metadata:
+    name: clickmax-v1-webhooks
+
+kind: Namespace
+metadata:
+    name: clickmax-v1-webhooks-stage
+
+kind: Namespace
+metadata:
+    name: clickmax-v1-services-stage
+
+kind: Namespace
+metadata:
+    name: clickmax-v1-services
+
+kind: Namespace
+metadata:
+    name: clickmax-v1-accounts
+
+kind: Namespace
+metadata:
+    name: clickmax-v1-accounts-stage
+
+kind: Namespace
+metadata:
+    name: clickmax-v1-events
+
+kind: Namespace
+metadata:
+    name: clickmax-v1-events-stage
+

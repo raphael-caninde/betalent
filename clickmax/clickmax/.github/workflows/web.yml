@@ -1,0 +1,352 @@
+run-name: ClickMax Web ${{ github.ref == 'refs/heads/main' && 'Production' || 'Staging' }}
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+    paths:
+      - "web/user/**"
+      - "api/**"
+      - "lib/**"
+      - "Dockerfile"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+env:
+  NAMESPACE: ${{ github.ref == 'refs/heads/main' && 'clickmax-v1-production' || 'clickmax-v1-staging' }}
+  DEPLOY_NAME: ${{ github.ref == 'refs/heads/main' && 'clickmax-v1-api-production' || 'clickmax-v1-api-staging' }}
+  ECR_REPOSITORY: ${{ github.ref == 'refs/heads/main' && 'clickmax' || 'clickmax-stage' }}
+  EKS_FILE: ${{ github.ref == 'refs/heads/main' && 'ops/EKSdeployment.yaml' || 'ops/EKSdeployment-stage.yaml' }}
+  COMMIT_ID: ${GITHUB_SHA}
+  ENV: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging'  }}
+  COOKIE_DOMAIN: ${{ github.ref == 'refs/heads/main' && 'clickmax.io' || 'clickmax.dev'  }}
+  TABLE_PRINTS: ${{ github.ref == 'refs/heads/main' && 'prints' || 'printsStaging'  }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone
+        uses: actions/checkout@v4
+
+      - name: Retrieve secrets from Keeper
+        id: ksecrets
+        uses: Keeper-Security/ksm-action@master
+        with:
+          keeper-secret-config: ${{ github.ref == 'refs/heads/main' && secrets.KSM_CONFIG_PRODUCTION || secrets.KSM_CONFIG_STAGING  }}
+          secrets: |
+            Npm/custom_field/Token > NPM_TOKEN
+
+            AwsDeploy/custom_field/Key > AWS_DEPLOY_KEY
+            AwsDeploy/custom_field/Secret > AWS_DEPLOY_SECRET
+            AwsDeploy/custom_field/Region > AWS_DEPLOY_REGION
+
+            Kubernetes/file/kubeconfig.yaml > file:./kubeconfig.yaml
+
+            Api/custom_field/Url > API_URL
+
+
+            User/custom_field/InternalAwsUrl > APP_URL
+            User/custom_field/Url > NEXT_PUBLIC_CLICKMAX_APP_URL
+            User/custom_field/UrlV2 > NEXT_PUBLIC_CLICKMAX_APP_URL_V2
+
+            AwsLog/custom_field/Key > AWS_LOG_KEY
+            AwsLog/custom_field/Secret > AWS_LOG_SECRET
+            AwsLog/custom_field/Region > AWS_LOG_REGION
+
+            AwsDynamoDB/custom_field/Key > AWS_DYNAMODB_KEY
+            AwsDynamoDB/custom_field/Secret > AWS_DYNAMODB_SECRET
+            AwsDynamoDB/custom_field/Region > AWS_DYNAMODB_REGION
+
+            PageEditor/custom_field/Url > EDITOR_URL
+            PageEditor/custom_field/V2Url > EDITOR_V2_URL
+            PageEditor/custom_field/InternalUrl > EDITOR_API_URL
+
+            MembersArea/custom_field/ApiUrl > MEMBERS_AREA_URI
+
+            Redis/custom_field/Default > REDIS_URL
+            Redis/custom_field/Bull > REDIS_BULL_URL
+
+            Database/field/host[hostName] > DATABASE_HOST
+            Database/field/host[port] > DATABASE_PORT
+            Database/field/login > DATABASE_USER
+            Database/field/password > DATABASE_PASSWORD
+            Database/custom_field/Database > DATABASE_DATABASE
+
+            S3/custom_field/Key > S3_KEY
+            S3/custom_field/Secret > S3_SECRET
+            S3/custom_field/Region > S3_REGION
+            S3/custom_field/Projects > S3_PROJECTS
+            S3/custom_field/Avatars > S3_AVATARS
+            S3/custom_field/ProjectsDistributionId > S3_PROJECTS_DISTRIBUTION_ID
+            S3/custom_field/UrlProjects > S3_URL_PROJECTS
+            S3/custom_field/UrlMembersArea > S3_URL_MEMBERS_AREA
+            S3/custom_field/MembersArea > S3_MEMBERS_AREA
+
+            Entri/custom_field/Id > ENTRI_ID
+            Entri/custom_field/Secret > ENTRI_SECRET
+            Entri/custom_field/Url > ENTRI_URL
+            Entri/custom_field/Cname > ENTRI_CNAME
+            Entri/custom_field/AppUrl > ENTRI_APP_URL
+
+            Slack/custom_field/Login > LOGIN_SLACK_URL
+            Slack/custom_field/NewUser > USER_SLACK_URL
+            Slack/custom_field/ActiveUser > ACTIVE_USER_SLACK_URL
+
+            Stripe/custom_field/PrivateKey > STRIPE_PRIVATE_KEY
+
+            Webhooks/custom_field/Token > WEBHOOKS_API_TOKEN
+            Webhooks/custom_field/ApiUrl > WEBHOOKS_API_URL
+
+            Cookie/custom_field/Name > COOKIE_NAME
+            Cookie/custom_field/Secret > COOKIE_SECRET
+
+            Elevio/custom_field/Id > ELEVIO_ID
+            Elevio/custom_field/Secret > ELEVIO_SECRET
+            Elevio/custom_field/Authorization > ELEVIO_AUTH
+            Elevio/custom_field/Key > ELEVIO_KEY
+            Elevio/custom_field/Url > ELEVIO_URL
+
+            PostHog/custom_field/Secret > POSTHOG_KEY
+
+            Checkout/custom_field/PagarMePublicKey > PAGARME_TOKEN
+
+            Checkout/custom_field/AccountsUrl > ACCOUNTS_URL
+
+            Accounts/custom_field/Token > ACCOUNTS_TOKEN
+            Accounts/custom_field/Url > ACCOUNTS_API_URL
+
+
+            Igaming/custom_field/ApiUrl > IGAMING_API_URL
+
+            Products/custom_field/Url > PRODUCTS_API_URL
+
+            Payments/custom_field/InternalUrl > PAYMENTS_API_URL
+            Payments/custom_field/Url > PAYMENTS_URL
+
+            PaymentsDatabase/custom_field/HostReadOnly > PAYMENTS_DATABASE_HOST
+            PaymentsDatabase/field/host[port] > PAYMENTS_DATABASE_PORT
+            PaymentsDatabase/field/login > PAYMENTS_DATABASE_USER
+            PaymentsDatabase/field/password > PAYMENTS_DATABASE_PASSWORD
+            PaymentsDatabase/custom_field/Database > PAYMENTS_DATABASE_DATABASE
+
+            ProductsDatabase/field/host[hostName] > PRODUCTS_DATABASE_HOST
+            ProductsDatabase/field/host[port] > PRODUCTS_DATABASE_PORT
+            ProductsDatabase/field/login > PRODUCTS_DATABASE_USER
+            ProductsDatabase/field/password > PRODUCTS_DATABASE_PASSWORD
+            ProductsDatabase/custom_field/Database > PRODUCTS_DATABASE_DATABASE
+
+            FunnelEditor/custom_field/Url > FUNNELS_API_URL
+            FunnelEditor/custom_field/AppUrl > FUNNEL_BUILDER_URL
+
+            FunnelEditorDatabase/custom_field/HostReadOnly > FUNNEL_DATABASE_HOST
+            FunnelEditorDatabase/field/host[port] > FUNNEL_DATABASE_PORT
+            FunnelEditorDatabase/field/login > FUNNEL_DATABASE_USER
+            FunnelEditorDatabase/field/password > FUNNEL_DATABASE_PASSWORD
+            FunnelEditorDatabase/custom_field/Database > FUNNEL_DATABASE
+
+            EventsDatabase/field/host[hostName] > EVENTS_DATABASE_HOST
+            EventsDatabase/field/host[port] > EVENTS_DATABASE_PORT
+            EventsDatabase/field/login > EVENTS_DATABASE_USER
+            EventsDatabase/field/password > EVENTS_DATABASE_PASSWORD
+            EventsDatabase/custom_field/Database > EVENTS_DATABASE_DATABASE
+
+            Crm/custom_field/Url > CRM_URL
+            CrmDatabase/custom_field/Database > DATABASE_CRM_DATABASE
+            CrmDatabase/custom_field/HostReadOnly > DATABASE_CRM_HOST
+            CrmDatabase/field/host[port] > DATABASE_CRM_PORT
+            CrmDatabase/field/login > DATABASE_CRM_USER
+            CrmDatabase/field/password > DATABASE_CRM_PASSWORD
+
+            WorkflowBuilder/custom_field/AppUrl > WORKFLOW_BUILDER_URL
+            Flows/custom_field/InternalUrl > WORKFLOW_BUILDER_API_URL
+            Hermes/custom_field/InternalUrl > HERMES_API_URL
+            Affiliates/custom_field/ApiUrl > AFFILIATES_API_URL
+
+            Clickmax/custom_field/OwnerId > OWNER_ID
+            Keycloak/custom_field/BaseUrl > KEYCLOAK_BASE_URL
+            Keycloak/custom_field/Realm > KEYCLOAK_REALM
+            Keycloak/custom_field/ClickmaxClientId > KEYCLOAK_CLIENT_ID
+            Keycloak/custom_field/ClickmaxClientSecret > KEYCLOAK_CLIENT_SECRET
+
+            Clickmax/custom_field/MoneyClubOfferId > CLICKMAX_MONEY_CLUB_OFFER_ID
+            Clickmax/custom_field/MoneyClubBumpOfferId > CLICKMAX_MONEY_CLUB_BUMP_OFFER_ID
+
+            Clickmax/custom_field/InternalSecret > CLICKMAX_INTERNAL_SECRET
+            Clickmax/custom_field/InternalHeader > CLICKMAX_INTERNAL_HEADER
+
+            ClickHouse/custom_field/Url > CLICKHOUSE_URL
+            ClickHouse/custom_field/User > CLICKHOUSE_USER
+            ClickHouse/custom_field/Password > CLICKHOUSE_PASSWORD
+
+            ClickmaxDb/custom_field/Database > CLICKMAX_DB_DATABASE
+            ClickmaxDb/custom_field/Host > CLICKMAX_DB_HOST
+            ClickmaxDb/custom_field/Password > CLICKMAX_DB_PASSWORD
+            ClickmaxDb/custom_field/Port > CLICKMAX_DB_PORT
+            ClickmaxDb/custom_field/User > CLICKMAX_DB_USER
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ steps.ksecrets.outputs.AWS_DEPLOY_KEY }}
+          aws-secret-access-key: ${{ steps.ksecrets.outputs.AWS_DEPLOY_SECRET }}
+          aws-region: ${{ steps.ksecrets.outputs.AWS_DEPLOY_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, tag, and push image to Amazon ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          docker image build \
+          --build-arg CLICKMAX_ACCOUNTS_API_URL=${{ steps.ksecrets.outputs.ACCOUNTS_API_URL }} \
+          --build-arg CLICKMAX_ACCOUNTS_TOKEN=${{ steps.ksecrets.outputs.ACCOUNTS_TOKEN }} \
+          --build-arg CLICKMAX_ACTIVE_USER_SLACK_URL=${{ steps.ksecrets.outputs.ACTIVE_USER_SLACK_URL }} \
+          --build-arg CLICKMAX_AFFILIATES_API_URL=${{ steps.ksecrets.outputs.AFFILIATES_API_URL }} \
+          --build-arg CLICKMAX_API_APP_URL=${{ steps.ksecrets.outputs.APP_URL }} \
+          --build-arg CLICKMAX_API_COOKIE_NAME=${{ steps.ksecrets.outputs.COOKIE_NAME }} \
+          --build-arg CLICKMAX_API_COOKIE_SECRET=${{ steps.ksecrets.outputs.COOKIE_SECRET }} \
+          --build-arg CLICKMAX_API_DYNAMODB_KEY=${{ steps.ksecrets.outputs.AWS_DYNAMODB_KEY }} \
+          --build-arg CLICKMAX_API_DYNAMODB_REGION=${{ steps.ksecrets.outputs.AWS_DYNAMODB_REGION }} \
+          --build-arg CLICKMAX_API_DYNAMODB_SECRET=${{ steps.ksecrets.outputs.AWS_DYNAMODB_SECRET }} \
+          --build-arg CLICKMAX_API_DYNAMODB_TABLE_PRINTS=${{ env.TABLE_PRINTS }} \
+          --build-arg CLICKMAX_API_ELEVIO_SECRET=${{ steps.ksecrets.outputs.ELEVIO_SECRET }} \
+          --build-arg CLICKMAX_API_OWNER_ID=${{ steps.ksecrets.outputs.OWNER_ID }} \
+          --build-arg CLICKMAX_API_WEBHOOKS_URL=${{ steps.ksecrets.outputs.WEBHOOKS_API_URL }} \
+          --build-arg CLICKMAX_APP_COOKIE_DOMAIN=${{ env.COOKIE_DOMAIN }} \
+          --build-arg CLICKMAX_AWS_LOG_KEY=${{ steps.ksecrets.outputs.AWS_LOG_KEY }} \
+          --build-arg CLICKMAX_AWS_LOG_REGION=${{ steps.ksecrets.outputs.AWS_LOG_REGION }} \
+          --build-arg CLICKMAX_AWS_LOG_SECRET=${{ steps.ksecrets.outputs.AWS_LOG_SECRET }} \
+          --build-arg CLICKMAX_CLICKHOUSE_PASSWORD=${{ steps.ksecrets.outputs.CLICKHOUSE_PASSWORD }} \
+          --build-arg CLICKMAX_CLICKHOUSE_URL=${{ steps.ksecrets.outputs.CLICKHOUSE_URL }} \
+          --build-arg CLICKMAX_CLICKHOUSE_USER=${{ steps.ksecrets.outputs.CLICKHOUSE_USER }} \
+          --build-arg CLICKMAX_EDITOR_API_URL=${{ steps.ksecrets.outputs.EDITOR_API_URL }} \
+          --build-arg CLICKMAX_ENV=${{ env.ENV }} \
+          --build-arg CLICKMAX_EVENTS_DB_DATABASE=${{ steps.ksecrets.outputs.EVENTS_DATABASE_DATABASE }} \
+          --build-arg CLICKMAX_EVENTS_DB_HOST=${{ steps.ksecrets.outputs.EVENTS_DATABASE_HOST }} \
+          --build-arg CLICKMAX_EVENTS_DB_PASSWORD=${{ steps.ksecrets.outputs.EVENTS_DATABASE_PASSWORD }} \
+          --build-arg CLICKMAX_EVENTS_DB_PORT=${{ steps.ksecrets.outputs.EVENTS_DATABASE_PORT }} \
+          --build-arg CLICKMAX_EVENTS_DB_USER=${{ steps.ksecrets.outputs.EVENTS_DATABASE_USER }} \
+          --build-arg CLICKMAX_CRM_API_URL=${{ steps.ksecrets.outputs.CRM_URL }} \
+          --build-arg CLICKMAX_CRM_DB_DATABASE=${{ steps.ksecrets.outputs.DATABASE_CRM_DATABASE }} \
+          --build-arg CLICKMAX_CRM_DB_HOST=${{ steps.ksecrets.outputs.DATABASE_CRM_HOST }} \
+          --build-arg CLICKMAX_CRM_DB_PASSWORD=${{ steps.ksecrets.outputs.DATABASE_CRM_PASSWORD }} \
+          --build-arg CLICKMAX_CRM_DB_PORT=${{ steps.ksecrets.outputs.DATABASE_CRM_PORT }} \
+          --build-arg CLICKMAX_CRM_DB_USER=${{ steps.ksecrets.outputs.DATABASE_CRM_USER }} \
+          --build-arg CLICKMAX_FUNNELS_API_URL=${{ steps.ksecrets.outputs.FUNNELS_API_URL }} \
+          --build-arg CLICKMAX_FUNNELS_DB_DATABASE=${{ steps.ksecrets.outputs.FUNNEL_DATABASE }} \
+          --build-arg CLICKMAX_FUNNELS_DB_HOST=${{ steps.ksecrets.outputs.FUNNEL_DATABASE_HOST }} \
+          --build-arg CLICKMAX_FUNNELS_DB_PASSWORD=${{ steps.ksecrets.outputs.FUNNEL_DATABASE_PASSWORD }} \
+          --build-arg CLICKMAX_FUNNELS_DB_PORT=${{ steps.ksecrets.outputs.FUNNEL_DATABASE_PORT }} \
+          --build-arg CLICKMAX_FUNNELS_DB_USER=${{ steps.ksecrets.outputs.FUNNEL_DATABASE_USER }} \
+          --build-arg CLICKMAX_INTERNAL_HEADER=${{ steps.ksecrets.outputs.CLICKMAX_INTERNAL_HEADER }} \
+          --build-arg CLICKMAX_INTERNAL_SECRET=${{ steps.ksecrets.outputs.CLICKMAX_INTERNAL_SECRET }} \
+          --build-arg CLICKMAX_LIB_DB_DATABASE=${{ steps.ksecrets.outputs.DATABASE_DATABASE }} \
+          --build-arg CLICKMAX_LIB_DB_HOST=${{ steps.ksecrets.outputs.DATABASE_HOST }} \
+          --build-arg CLICKMAX_LIB_DB_PASSWORD=${{ steps.ksecrets.outputs.DATABASE_PASSWORD }} \
+          --build-arg CLICKMAX_LIB_DB_PORT=${{ steps.ksecrets.outputs.DATABASE_PORT }} \
+          --build-arg CLICKMAX_LIB_DB_USER=${{ steps.ksecrets.outputs.DATABASE_USER }} \
+          --build-arg CLICKMAX_LIB_ENTRI_APPLICATION_ID=${{ steps.ksecrets.outputs.ENTRI_ID }} \
+          --build-arg CLICKMAX_LIB_ENTRI_APPLICATION_URL=${{ steps.ksecrets.outputs.ENTRI_APP_URL }} \
+          --build-arg CLICKMAX_LIB_ENTRI_SECRET=${{ steps.ksecrets.outputs.ENTRI_SECRET }} \
+          --build-arg CLICKMAX_LIB_ENTRI_SSL_CNAME=${{ steps.ksecrets.outputs.ENTRI_CNAME }} \
+          --build-arg CLICKMAX_LIB_ENTRI_URL=${{ steps.ksecrets.outputs.ENTRI_URL }} \
+          --build-arg CLICKMAX_LIB_S3_AVATARS=${{ steps.ksecrets.outputs.S3_AVATARS }} \
+          --build-arg CLICKMAX_LIB_S3_KEY=${{ steps.ksecrets.outputs.S3_KEY }} \
+          --build-arg CLICKMAX_LIB_S3_MEMBERS_AREA=${{ steps.ksecrets.outputs.S3_MEMBERS_AREA }} \
+          --build-arg CLICKMAX_LIB_S3_PROJECTS_DISTRIBUTION_ID=${{ steps.ksecrets.outputs.S3_PROJECTS_DISTRIBUTION_ID }} \
+          --build-arg CLICKMAX_LIB_S3_PROJECTS=${{ steps.ksecrets.outputs.S3_PROJECTS }} \
+          --build-arg CLICKMAX_LIB_S3_REGION=${{ steps.ksecrets.outputs.S3_REGION }} \
+          --build-arg CLICKMAX_LIB_S3_SECRET=${{ steps.ksecrets.outputs.S3_SECRET }} \
+          --build-arg CLICKMAX_LIB_S3_URL_MEMBERS_AREA=${{ steps.ksecrets.outputs.S3_URL_MEMBERS_AREA }} \
+          --build-arg CLICKMAX_LIB_S3_URL_PROJECTS=${{ steps.ksecrets.outputs.S3_URL_PROJECTS }} \
+          --build-arg CLICKMAX_MONEY_CLUB_OFFER_ID=${{ steps.ksecrets.outputs.CLICKMAX_MONEY_CLUB_OFFER_ID }} \
+          --build-arg CLICKMAX_MONEY_CLUB_BUMP_OFFER_ID=${{ steps.ksecrets.outputs.CLICKMAX_MONEY_CLUB_BUMP_OFFER_ID }} \
+          --build-arg CLICKMAX_PAYMENTS_API_URL=${{ steps.ksecrets.outputs.PAYMENTS_API_URL }} \
+          --build-arg CLICKMAX_PAYMENTS_DB_DATABASE=${{ steps.ksecrets.outputs.PAYMENTS_DATABASE_DATABASE }} \
+          --build-arg CLICKMAX_PAYMENTS_DB_HOST=${{ steps.ksecrets.outputs.PAYMENTS_DATABASE_HOST }} \
+          --build-arg CLICKMAX_PAYMENTS_DB_PASSWORD=${{ steps.ksecrets.outputs.PAYMENTS_DATABASE_PASSWORD }} \
+          --build-arg CLICKMAX_PAYMENTS_DB_PORT=${{ steps.ksecrets.outputs.PAYMENTS_DATABASE_PORT }} \
+          --build-arg CLICKMAX_PAYMENTS_DB_USER=${{ steps.ksecrets.outputs.PAYMENTS_DATABASE_USER }} \
+          --build-arg CLICKMAX_PRODUCTS_API_URL=${{ steps.ksecrets.outputs.PRODUCTS_API_URL }} \
+          --build-arg CLICKMAX_PRODUCTS_DB_DATABASE=${{ steps.ksecrets.outputs.PRODUCTS_DATABASE_DATABASE }} \
+          --build-arg CLICKMAX_PRODUCTS_DB_HOST=${{ steps.ksecrets.outputs.PRODUCTS_DATABASE_HOST }} \
+          --build-arg CLICKMAX_PRODUCTS_DB_PASSWORD=${{ steps.ksecrets.outputs.PRODUCTS_DATABASE_PASSWORD }} \
+          --build-arg CLICKMAX_PRODUCTS_DB_PORT=${{ steps.ksecrets.outputs.PRODUCTS_DATABASE_PORT }} \
+          --build-arg CLICKMAX_PRODUCTS_DB_USER=${{ steps.ksecrets.outputs.PRODUCTS_DATABASE_USER }} \
+          --build-arg CLICKMAX_REDIS_URL=${{ steps.ksecrets.outputs.REDIS_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_STRIPE_PRIVATE_KEY=${{ steps.ksecrets.outputs.STRIPE_PRIVATE_KEY }} \
+          --build-arg CLICKMAX_SUPPORT_LOGIN_SLACK_URL=${{ steps.ksecrets.outputs.LOGIN_SLACK_URL }} \
+          --build-arg CLICKMAX_SUPPORT_USER_SLACK_URL=${{ steps.ksecrets.outputs.USER_SLACK_URL }} \
+          --build-arg CLICKMAX_WEBHOOKS_TOKEN=${{ steps.ksecrets.outputs.WEBHOOKS_API_TOKEN }} \
+          --build-arg CLICKMAX_WORKERS_REDIS_URL=${{ steps.ksecrets.outputs.REDIS_BULL_URL }} \
+          --build-arg COMMITID=${{ env.COMMIT_ID }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_ACCOUNTS_URI=${{ steps.ksecrets.outputs.ACCOUNTS_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_AFFILIATES_URI=${{ steps.ksecrets.outputs.AFFILIATES_API_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_API_URI=${{ steps.ksecrets.outputs.API_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_APP_URL=${{ steps.ksecrets.outputs.NEXT_PUBLIC_CLICKMAX_APP_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_APP_URL_V2=${{ steps.ksecrets.outputs.NEXT_PUBLIC_CLICKMAX_APP_URL_V2 }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_CRM_URI=${{ steps.ksecrets.outputs.CRM_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_EDITOR_URL=${{ steps.ksecrets.outputs.EDITOR_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_EDITOR_V2_URL=${{ steps.ksecrets.outputs.EDITOR_V2_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_FUNNEL_BUILDER_URL=${{ steps.ksecrets.outputs.FUNNEL_BUILDER_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_HERMES_URI=${{ steps.ksecrets.outputs.HERMES_API_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_IGAMING_URI=${{ steps.ksecrets.outputs.IGAMING_API_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_MEMBERS_AREA_URI=${{ steps.ksecrets.outputs.MEMBERS_AREA_URI }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_PAGARME_TOKEN=${{ steps.ksecrets.outputs.PAGARME_TOKEN }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_PAYMENTS_URI=${{ steps.ksecrets.outputs.PAYMENTS_API_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_PAYMENTS_URL=${{ steps.ksecrets.outputs.PAYMENTS_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_PRODUCTS_URI=${{ steps.ksecrets.outputs.PRODUCTS_API_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_WORKFLOW_BUILDER_URL=${{ steps.ksecrets.outputs.WORKFLOW_BUILDER_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_WORKFLOW_URI=${{ steps.ksecrets.outputs.WORKFLOW_BUILDER_API_URL }} \
+          --build-arg NEXT_PUBLIC_CLICKMAX_EDITOR_API_URL=${{ steps.ksecrets.outputs.EDITOR_API_URL }} \
+          --build-arg NEXT_PUBLIC_ELEVIO_AUTHORIZATION=${{ steps.ksecrets.outputs.ELEVIO_AUTH }} \
+          --build-arg NEXT_PUBLIC_ELEVIO_ID=${{ steps.ksecrets.outputs.ELEVIO_ID }} \
+          --build-arg NEXT_PUBLIC_POSTHOG_KEY=${{ steps.ksecrets.outputs.POSTHOG_KEY }} \
+          --build-arg NEXT_PUBLIC_ELEVIO_KEY=${{ steps.ksecrets.outputs.ELEVIO_KEY }} \
+          --build-arg NEXT_PUBLIC_ELEVIO_URL=${{ steps.ksecrets.outputs.ELEVIO_URL }} \
+          --build-arg CLICKMAX_KEYCLOAK_REALM=${{ steps.ksecrets.outputs.KEYCLOAK_REALM }} \
+          --build-arg CLICKMAX_KEYCLOAK_BASE_URL=${{ steps.ksecrets.outputs.KEYCLOAK_BASE_URL }} \
+          --build-arg CLICKMAX_KEYCLOAK_CLIENT_ID=${{ steps.ksecrets.outputs.KEYCLOAK_CLIENT_ID }} \
+          --build-arg CLICKMAX_KEYCLOAK_CLIENT_SECRET=${{ steps.ksecrets.outputs.KEYCLOAK_CLIENT_SECRET}} \
+          --build-arg CLICKMAX_DB_DATABASE=${{ steps.ksecrets.outputs.CLICKMAX_DB_DATABASE }} \
+          --build-arg CLICKMAX_DB_HOST=${{ steps.ksecrets.outputs.CLICKMAX_DB_HOST }} \
+          --build-arg CLICKMAX_DB_PASSWORD=${{ steps.ksecrets.outputs.CLICKMAX_DB_PASSWORD }} \
+          --build-arg CLICKMAX_DB_PORT=${{ steps.ksecrets.outputs.CLICKMAX_DB_PORT }} \
+          --build-arg CLICKMAX_DB_USER=${{ steps.ksecrets.outputs.CLICKMAX_DB_USER }} \
+          --build-arg NPM_TOKEN=${{ steps.ksecrets.outputs.NPM_TOKEN }} \
+          --tag ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest \
+          --tag ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.COMMIT_ID }} \
+          .
+          docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+          docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.COMMIT_ID }}
+
+      - name: Install and configure kubectl
+        run: |
+          # VERSION=$(curl --silent https://storage.googleapis.com/kubernetes-release/release/stable.txt)
+          # https://github.com/aws/aws-cli/issues/6920#issuecomment-1117981158
+          VERSION=v1.23.6
+          curl https://storage.googleapis.com/kubernetes-release/release/$VERSION/bin/linux/amd64/kubectl \
+            --progress-bar \
+            --location \
+            --remote-name
+          chmod +x kubectl
+          sudo mv kubectl /usr/local/bin/
+
+      - name: Deploy
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          export ECR_REPOSITORY=${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}
+          export IMAGE_TAG=${{ env.COMMIT_ID }}
+          mkdir -p ~/.kube
+          echo ${{ secrets.KUBECONF_MONOREPO }} | base64 --decode > ~/.kube/config
+          chmod 600 ~/.kube/config
+          envsubst < ops/kustomization.tmpl.yaml > ops/kustomization.yaml
+          kubectl config set-context --current --namespace=${{ env.NAMESPACE }}
+          kubectl set image deploy/${{ env.DEPLOY_NAME }} ${{ env.NAMESPACE }}=${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.COMMIT_ID }}

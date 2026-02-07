@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>Admin | Holé</title>
+  <link rel="shortcut icon" href="/storage/favicon_secondary.png">
+
+  <link href="/css/app.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tailwindcss/ui@latest/dist/tailwind-ui.min.css">
+  <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.4.1/dist/alpine.min.js" defer></script>
+  <style>
+    .btn-primary {
+      color: #fff;
+      background-color: #29A0d2;
+      border-color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #023066;
+      border-color: ##ffffff;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <div class="sm:mx-auto sm:w-full sm:max-w-md">
+        <img class="mx-auto" src="/images/logo.png" alt="Logo Decorando a Lei Seca" title="Logo Decorando a Lei Seca"
+          width="200" />
+      </div>
+
+      <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div class="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+
+          @include('includes.notification')
+
+          <form action="/login" method="POST">
+            {{{ csrfField() }}}
+
+            <div class="mt-6">
+              <label for="email" class="block text-sm font-medium leading-5 text-gray-700">
+                Email
+              </label>
+              <div class="mt-1 rounded-md shadow-sm">
+                <input name="email" type="email" required
+                  class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:shadow-outline-blue focus:border-blue-300 transition duration-150 ease-in-out sm:text-sm sm:leading-5"
+                  placeholder="Your email" />
+              </div>
+            </div>
+
+            <div class="mt-6">
+              <label for="password" class="block text-sm font-medium leading-5 text-gray-700">
+                Password
+              </label>
+              <div class="mt-1 rounded-md shadow-sm">
+                <input name="password" type="password" required
+                  class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:shadow-outline-blue focus:border-blue-300 transition duration-150 ease-in-out sm:text-sm sm:leading-5"
+                  placeholder="Your password" />
+              </div>
+            </div>
+
+            <div class="mt-6">
+              <span class="block w-full rounded-md shadow-sm">
+                <button type="submit"
+                  class="w-full flex justify-center items-center px-2.5 py-2.5 border btn-primary border-transparent text-xs leading-4 font-medium rounded text-white focus:outline-none transition ease-in-out duration-150">
+                  Login
+                </button>
+              </span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    </div>
+  </main>
+</body>
+
+</html>

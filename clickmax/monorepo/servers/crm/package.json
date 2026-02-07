@@ -1,0 +1,62 @@
+{
+  "name": "@clickmax/crm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx --watch src/entrypoint.ts | pino-pretty",
+    "prestart": "pnpm models-migrate",
+    "start": "node --trace-exit --enable-source-maps dist/entrypoint.js | clickmax-sentry Crm",
+    "test": "vitest run",
+    "test-dev": "bash scripts/test.sh",
+    "test-types": "tsc --noEmit"
+  },
+  "config": {
+    "deploy": "docker"
+  },
+  "dependencies": {
+    "@clickmax/api-utils": "workspace:^",
+    "@clickmax/auth": "workspace:^",
+    "@clickmax/base-events": "workspace:^",
+    "@clickmax/clickhouse": "workspace:^",
+    "@clickmax/constants": "workspace:^",
+    "@clickmax/crm-events": "workspace:^",
+    "@clickmax/envs": "workspace:^",
+    "@clickmax/hermes-events": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@clickmax/payments-events": "workspace:^",
+    "@clickmax/queues": "workspace:^",
+    "@clickmax/sentry": "workspace:^",
+    "@clickmax/storage": "workspace:^",
+    "@fastify/cookie": "catalog:fastify",
+    "@fastify/multipart": "catalog:fastify",
+    "@fastify/redis": "catalog:fastify",
+    "@fastify/sensible": "catalog:fastify",
+    "@sinclair/typebox": "catalog:db",
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "axios": "catalog:query",
+    "close-with-grace": "catalog:fastify",
+    "cron": "3.2.1",
+    "csv-parse": "5.5.6",
+    "date-fns": "3.6.0",
+    "fastify": "catalog:fastify",
+    "fastify-plugin": "catalog:fastify",
+    "kysely": "catalog:db",
+    "medicus": "catalog:fastify",
+    "try": "catalog:node",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/node": "catalog:node",
+    "@vitest/coverage-istanbul": "catalog:vite",
+    "form-auto-content": "3.2.1",
+    "pino": "catalog:fastify",
+    "pino-pretty": "catalog:fastify",
+    "tsx": "catalog:node",
+    "typescript": "catalog:node",
+    "vitest": "catalog:vite"
+  }
+}

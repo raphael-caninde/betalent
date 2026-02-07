@@ -1,0 +1,13 @@
+.git
+**/node_modules
+docker-compose.yml
+Dockerfile
+.github
+.prettierrc
+.gitignore
+.eslintrc.js
+README.md
+web/user/cypress
+**/test
+.next
+.env

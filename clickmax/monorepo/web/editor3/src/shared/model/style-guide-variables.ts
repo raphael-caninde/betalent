@@ -1,0 +1,6 @@
+export const BORDER_STYLE_GUIDE_ATTRIBUTE = 'data-style-guide-border'
+export const BUTTON_STYLE_GUIDE_ATTRIBUTE = 'data-style-guide-button'
+export const TYPOGRAPHY_STYLE_GUIDE_ATTRIBUTE = 'data-style-guide-typography'
+export const CORNER_STYLE_GUIDE_ATTRIBUTE = 'data-style-guide-corner'
+export const SHADOW_STYLE_GUIDE_ATTRIBUTE = 'data-style-guide-shadow'
+export const BACKGROUND_COLOR_STYLE_GUIDE_ATTRIBUTE = 'data-style-guide-background-color'

@@ -1,0 +1,24 @@
+@import '../mixins/screen';
+
+
+.cm-terms-privacy {
+  text-align: center;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  @include screen(medium, min) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__divider {
+    display: none;
+
+    @include screen(medium, min) {
+      display: block;
+    }
+  }
+}

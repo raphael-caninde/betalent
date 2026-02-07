@@ -1,0 +1,34 @@
+.cm-color-picker {
+  .react-colorful {
+    @apply mt-5 h-auto w-full;
+
+    &__saturation {
+      @apply mb-6 h-[204px] rounded-2xl;
+    }
+    &__alpha {
+      @apply mt-6;
+      background-image: none;
+      &-gradient {
+        box-shadow: none;
+      }
+
+      &-pointer {
+        background-image: none;
+      }
+    }
+
+    &__saturation,
+    &__hue,
+    &__alpha {
+      &-pointer {
+        @apply h-5 w-5 border-4;
+        filter: drop-shadow(0px 1px 6px rgba(0, 0, 0, 0.25));
+      }
+    }
+
+    &__hue,
+    &__alpha {
+      @apply h-3 rounded-lg;
+    }
+  }
+}

@@ -1,0 +1,95 @@
+enum InstanceStatus {
+  /// Instancia com erro de processamento
+  failed
+  /// Instancia queued para ser executada
+  queued
+  /// Instancia está esperando o callbackResumeUrl para voltar a executar
+  pending
+  /// Instancia foi agendada na queue mas existe um callbackResumeUrl que pode ser chamado primeiramente e cancelar a execução
+  scheduled
+  /// Instancia executou todas as steps e terminou
+  finished
+  /// Instancia foi cancelada pois o flow foi arquivado
+  canceled
+
+  @@schema("flows")
+}
+
+enum FlowsMode {
+  /// Fluxo de template para ser copiado e colado
+  template
+  /// Fluxo em desenvolvimento
+  draft
+  /// Fluxo em desenvolvimento, mas com data fixa para ser ativado
+  scheduled
+  /// Fluxo em produção
+  active
+  /// Fluxo terminado porém com possíveis instancias em execução
+  closed
+  /// Fluxo terminado e sem instancias em execução
+  archived
+
+  @@schema("flows")
+}
+
+enum StepType {
+  /// Action step executa uma ação pré definida
+  action
+  /// Collect step é chamada por um resumeUrl contendo os dados para ser inseridos em um Lead
+  collect
+  /// Executa uma condicional
+  conditional
+  /// Dev mode
+  debug
+  /// Delay step é um step que espera um tempo antes de continuar
+  delay
+  /// Inicia um outro flow com os dados passados
+  invoke
+  /// (!) Sequence é usado apenas no frontend e é "flattern" no backend entre várias outras steps
+  sequence
+  /// Envia uma mensagem
+  send_message
+  /// Espera por um tempo
+  timeout
+  /// Trigger é uma step que ocorre no inicio de um fluxo ou após um evento externo
+  trigger
+  /// Espera por uma data específica
+  wait
+
+  @@schema("flows")
+}
+
+enum FlowCategory {
+  /// Fluxo de atendimento
+  atendimento
+  /// Fluxo de vendas
+  vendas
+  /// Fluxo de suporte
+  suporte
+  /// Fluxo de marketing
+  marketing
+  /// Fluxo de cobrança
+  cobranca
+  /// Fluxo de onboarding
+  onboarding
+  /// Fluxo de retenção
+  retencao
+  /// Fluxo de pesquisa
+  pesquisa
+  /// Fluxo de agendamento
+  agendamento
+  /// Fluxo de qualificação
+  qualificacao
+  /// Fluxo de feedback
+  feedback
+  /// Fluxo de notificação
+  notificacao
+  /// Fluxo de integração
+  integracao
+  /// Fluxo de teste
+  teste
+  /// Fluxo de outro
+  outro
+
+  @@schema("flows")
+}

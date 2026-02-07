@@ -1,0 +1,2963 @@
+openapi: 3.1.1
+info:
+  title: Nexus
+  version: 1.0.0
+  description:  |
+    API para integração entre Ticto e clientes externos
+
+    # Autenticação
+
+    Para autenticar as solicitações aos endpoints descritos a seguir, por favor, siga os passos abaixo:
+
+    1. **Solicite** seu cadastro como cliente através do e-mail **infraestrutura@ticto.com.br** para obter seu `client_id` e `token`.
+    2. **Use** seu token e ID de cliente para fazer login no Nexus e obter seu `client_token`.
+    3. **Em todas as outras requisições**, envie seu `client_token` no header como `X-Api-Client-Token`.
+    4. **Crie** seus usuários na rota de criação de usuário. Para cada usuário, será retornado um `public_token` único.
+    5. **Para endpoints que não estão em public.php**, adicione o `public_token` do usuário no cabeçalho **Authorization** utilizando o formato:
+
+       ```http
+       Authorization: Bearer {public_token}
+       ```
+
+    ## Restrição de origem
+
+    O acesso a esta API não está disponível para todos os sellers. Seu uso é estritamente permitido para parceiros comerciais que a utilizarão em cenários específicos. Por este motivo, o acesso será restrito a endereços IP e domínios previamente informados por esses parceiros. Essa medida visa proporcionar um ambiente mais controlado e seguro para todos os nossos usuários e parceiros.
+
+    ### O que isso significa para os desenvolvedores?
+
+    - **Acesso Limitado:**
+      Somente os IPs e domínios pré-autorizados poderão realizar chamadas à API. Qualquer tentativa de acesso de um IP ou domínio não listado será automaticamente rejeitada.
+
+    - **Processo de Autorização:**
+      Para garantir a continuidade do acesso à API sem interrupções, é essencial que os desenvolvedores enviem os endereços IP ou domínios que necessitam de acesso diretamente à nossa equipe de suporte.
+
+    - **Como Solicitar Acesso:**
+      Envie um e-mail para **liberacao@ticto.com.br** com o assunto _"Solicitação de Acesso à API de pagamentos"_, incluindo:
+      - Nome da empresa ou do desenvolvedor
+      - Endereços IP ou domínios a serem autorizados
+      - Justificativa para o acesso
+      - Informações de contato para eventuais esclarecimentos
+
+    ## Alterações e/ou inclusão de novos domínios e IPs
+
+    Recomendamos que solicitações de adição ou alteração de IPs/domínios sejam feitas o mais breve possível para garantir uma transição suave. Em casos de alterações, os domínios e/ou IPs anteriores serão imediatamente bloqueados após sua remoção.
+
+    ## Suporte e Dúvidas
+
+    Para dúvidas ou suporte adicional, entre em contato conosco através do e-mail **liberacao@ticto.com.br**. Estamos comprometidos em auxiliar neste processo e garantir a melhor experiência possível.
+
+paths:
+  /auth:
+    post:
+      summary: Autenticar cliente
+      description: |
+        Autentica o cliente e retorna um token de acesso.
+
+        **Requer:**
+        - `client_id` e `token` fornecidos durante o cadastro
+
+        **Retorna:**
+        - `access_token` (client_token) para uso nos demais endpoints no header `X-Api-Client-Token`
+      operationId: authenticateClient
+      tags:
+        - Autenticação
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestAuth'
+      responses:
+        '200':
+          description: Autenticação bem-sucedida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseAuth'
+        '400':
+          description: Requisição inválida - client_id ou token inválidos
+        '401':
+          description: Autenticação falhou - credenciais incorretas
+        '422':
+          description: Payload incorreto - campos obrigatórios ausentes
+        '500':
+          description: Erro interno do servidor
+
+  /client-settings:
+    post:
+      summary: Configurar cliente
+      description: |
+        Define configurações do cliente para receber notificações via webhook.
+
+        **Configurações disponíveis:**
+        - **Webhook**: URL para receber notificações de eventos
+        - **Eventos**: Lista de eventos que o cliente deseja receber
+        - **Status**: Ativar/desativar notificações
+
+        **Eventos disponíveis:**
+        - user_updated - Usuário atualizado
+        - user_onboarded - Onboarding atualizado
+        - bank_account_updated - Conta bancária atualizada
+        - bank_account_deleted - Conta bancária deletada
+        - product_updated - Produto atualizado
+        - product_deleted - Produto deletado
+        - product_affiliate_deleted - Afiliado deletado
+        - product_coproducer_deleted - Coprodutor deletado
+      operationId: setClientSettings
+      tags:
+        - Configurações do Cliente
+      security:
+        - ApiClientToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestClientSettings'
+      responses:
+        '201':
+          description: Configurações salvas com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseClientSettings'
+        '400':
+          description: Requisição inválida - webhook_endpoint inválido ou eventos vazios
+        '401':
+          description: Não autorizado - token inválido
+        '403':
+          description: Acesso negado - cliente não tem permissão
+        '422':
+          description: Payload incorreto - campos obrigatórios ausentes ou eventos inválidos
+        '500':
+          description: Erro interno do servidor
+
+  /users:
+    post:
+      summary: Criar usuário
+      description: Registra um novo usuário no sistema
+      operationId: createUser
+      tags:
+        - Usuários
+      security:
+        - ApiClientToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestUser'
+      responses:
+        '201':
+          description: Usuário criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseUser'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+
+  /users/{user_hash}:
+    get:
+      summary: Visualizar usuário
+      description: Retorna os dados gerais de um usuário pelo Hash
+      operationId: getUser
+      tags:
+        - Usuários
+      security:
+        - ApiClientToken: []
+      parameters:
+        - name: user_hash
+          in: path
+          required: true
+          description: Hash do usuário
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dados do usuário retornados com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseUser'
+        '401':
+          description: Não autorizado
+        '404':
+          description: Usuário não encontrado
+        '500':
+          description: Erro interno do servidor
+    delete:
+      summary: Excluir usuário
+      description: Remove um usuário do sistema
+      operationId: deleteUser
+      tags:
+        - Usuários
+      security:
+        - ApiClientToken: []
+      parameters:
+        - name: user_hash
+          in: path
+          required: true
+          description: Hash do usuário
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Usuário excluído com sucesso
+        '401':
+          description: Não autorizado
+        '404':
+          description: Usuário não encontrado
+        '500':
+          description: Erro interno do servidor
+
+  /users/update:
+    post:
+      summary: Atualizar usuário
+      description: |
+        Atualiza os dados de um usuário no sistema.
+
+        **Campos obrigatórios:**
+        - `name` - Nome do usuário
+        - `address` - Endereço completo
+
+        **Campos opcionais:**
+        - `avatar` - Foto do usuário (arquivo)
+        - `phones` - Lista de telefones
+        - `about` - Sobre o usuário
+        - `website` - Website
+        - `recovery_email` - Email de recuperação
+        - `nickname` - Apelido
+
+        **Campos condicionais por tipo:**
+        - **Pessoa Física**: `birth`, `is_emancipated`, `emancipated_document` (arquivo), `cpf`
+        - **Empresa**: `company_type`, `cnpj`
+
+        **Observações:**
+        - Formato: `multipart/form-data` (suporte a upload de arquivos)
+        - Para menores de 18 anos: `is_emancipated` e `emancipated_document` são obrigatórios
+        - CPF ou CNPJ são obrigatórios dependendo do tipo de usuário
+
+        **Estrutura dos Objetos:**
+
+        **Telefones (`phones`):**
+        - `ddi`: Código do país (padrão: "55" para Brasil)
+        - `ddd`: Código da área (ex: "11" para São Paulo)
+        - `type`: Tipo do telefone (ex: "whatsapp", "mobile", "landline", "work")
+        - `number`: Apenas números do telefone
+
+        **Endereço (`address`):**
+        - Todos os campos obrigatórios exceto `complement` e `is_default`
+        - `zip_code`: Formato brasileiro (00000-000)
+        - `state`: Sigla de 2 letras (ex: "SP", "RJ", "MG")
+        - `street_number`: Pode ser string (ex: "1811", "S/N")
+        - `is_default`: Define se é o endereço principal (padrão: false)
+      operationId: updateUser
+      tags:
+        - Usuários
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RequestUserUpdate'
+      responses:
+        '200':
+          description: Usuário atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseUserUpdate'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+
+  /users/onboarding:
+    post:
+      summary: Onboarding de usuário
+      description: Fazer onboarding de um usuário no sistema
+      operationId: Onboarding
+      tags:
+        - Onboarding de usuário
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RequestUserOnboarding'
+      responses:
+        '201':
+          description: Onboarding realizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseUserOnboarding'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+
+  /users/bank-accounts:
+    post:
+      summary: Criar conta bancária
+      description: |
+        Cria uma nova conta bancária para o usuário autenticado.
+
+        **Campos obrigatórios:**
+        - `bank_code` - Código do banco
+        - `agency` - Agência
+        - `account` - Conta
+        - `account_type` - Tipo de conta (checking/savings)
+        - `holder_name` - Nome do titular
+        - `holder_document` - CPF/CNPJ do titular
+      operationId: createBankAccount
+      tags:
+        - Contas Bancárias
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestBankAccount'
+      responses:
+        '201':
+          description: Conta bancária criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseBankAccount'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+
+  /users/bank-accounts/{account_hash}:
+    get:
+      summary: Visualizar conta bancária
+      description: Retorna os dados de uma conta bancária específica
+      operationId: getBankAccount
+      tags:
+        - Contas Bancárias
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: account_hash
+          in: path
+          required: true
+          description: Hash da conta bancária
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dados da conta bancária retornados com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseBankAccount'
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - conta não pertence ao usuário
+        '404':
+          description: Conta bancária não encontrada
+        '500':
+          description: Erro interno do servidor
+    post:
+      summary: Atualizar conta bancária
+      description: |
+        Atualiza os dados de uma conta bancária existente.
+
+        **Campos atualizáveis:**
+        - `bank_code` - Código do banco
+        - `agency` - Agência
+        - `account` - Conta
+        - `account_type` - Tipo de conta
+        - `holder_name` - Nome do titular
+        - `holder_document` - CPF/CNPJ do titular
+      operationId: updateBankAccount
+      tags:
+        - Contas Bancárias
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: account_hash
+          in: path
+          required: true
+          description: Hash da conta bancária
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestBankAccount'
+      responses:
+        '200':
+          description: Conta bancária atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseBankAccount'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - conta não pertence ao usuário
+        '404':
+          description: Conta bancária não encontrada
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+    delete:
+      summary: Excluir conta bancária
+      description: Remove uma conta bancária do sistema
+      operationId: deleteBankAccount
+      tags:
+        - Contas Bancárias
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: account_hash
+          in: path
+          required: true
+          description: Hash da conta bancária
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Conta bancária excluída com sucesso
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - conta não pertence ao usuário
+        '404':
+          description: Conta bancária não encontrada
+        '500':
+          description: Erro interno do servidor
+
+  /financial/checkout:
+    post:
+      summary: Criar checkout
+      description: |
+        Cria um novo checkout para processamento de pagamento.
+
+        **Campos obrigatórios:**
+        - `amount` - Valor do pagamento
+        - `currency` - Moeda (BRL)
+        - `payment_method` - Método de pagamento
+        - `customer` - Dados do cliente
+        - `items` - Lista de itens do pedido
+      operationId: createCheckout
+      tags:
+        - Financeiro
+      security:
+        - ApiClientToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestCheckout'
+      responses:
+        '201':
+          description: Checkout criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseCheckout'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+
+  /financial/refund/{order_hash}:
+    post:
+      summary: Criar reembolso
+      description: |
+        Cria um reembolso para um pedido específico.
+
+        **Campos obrigatórios:**
+        - `amount` - Valor do reembolso
+        - `reason` - Motivo do reembolso
+      operationId: createRefund
+      tags:
+        - Financeiro
+      security:
+        - ApiClientToken: []
+      parameters:
+        - name: order_hash
+          in: path
+          required: true
+          description: Hash do pedido
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestRefund'
+      responses:
+        '201':
+          description: Reembolso criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseRefund'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '404':
+          description: Pedido não encontrado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+    get:
+      summary: Visualizar reembolso
+      description: Retorna os dados de um reembolso específico
+      operationId: getRefund
+      tags:
+        - Financeiro
+      security:
+        - ApiClientToken: []
+      parameters:
+        - name: order_hash
+          in: path
+          required: true
+          description: ID do pedido
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dados do reembolso retornados com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseRefund'
+        '401':
+          description: Não autorizado
+        '404':
+          description: Reembolso não encontrado
+        '500':
+          description: Erro interno do servidor
+
+  /financial/cashout:
+    post:
+      summary: Solicitar saque
+      description: |
+        Solicita um saque para a conta bancária do usuário.
+
+        **Campos obrigatórios:**
+        - `amount` - Valor do saque
+        - `bank_account_hash` - Hash da conta bancária
+      operationId: createCashout
+      tags:
+        - Financeiro
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestCashout'
+      responses:
+        '201':
+          description: Saque solicitado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseCashout'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+
+  /financial/cashout/{cashout_hash}:
+    get:
+      summary: Visualizar saque
+      description: Retorna os dados de um saque específico
+      operationId: getCashout
+      tags:
+        - Financeiro
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: cashout_hash
+          in: path
+          required: true
+          description: Hash do saque
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dados do saque retornados com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseCashout'
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - saque não pertence ao usuário
+        '404':
+          description: Saque não encontrado
+        '500':
+          description: Erro interno do servidor
+
+  /financial/balance:
+    get:
+      summary: Consultar saldo
+      description: Retorna o saldo atual do usuário autenticado
+      operationId: getBalance
+      tags:
+        - Financeiro
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Saldo retornado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseBalance'
+        '401':
+          description: Não autorizado
+        '500':
+          description: Erro interno do servidor
+
+  /financial/anticipation:
+    post:
+      summary: Solicitar antecipação
+      description: |
+        Solicita antecipação de recebíveis.
+
+        **Campos obrigatórios:**
+        - `amount` - Valor da antecipação
+        - `due_date` - Data de vencimento
+      operationId: createAnticipation
+      tags:
+        - Financeiro
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestAnticipation'
+      responses:
+        '201':
+          description: Antecipação solicitada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseAnticipation'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+
+  /financial/invoice/{order_hash}:
+    get:
+      summary: Visualizar fatura
+      description: Retorna a fatura de um pedido específico
+      operationId: getInvoice
+      tags:
+        - Financeiro
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: order_hash
+          in: path
+          required: true
+          description: Hash do pedido
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fatura retornada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseInvoice'
+        '401':
+          description: Não autorizado
+        '404':
+          description: Fatura não encontrada
+        '500':
+          description: Erro interno do servidor
+
+  /products:
+    get:
+      summary: Listar produtos
+      description: Retorna a lista de produtos do cliente
+      operationId: listProducts
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          description: Número da página
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 999
+            default: 1
+        - name: per_page
+          in: query
+          description: Itens por página
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 15
+      responses:
+        '200':
+          description: Lista de produtos retornada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseProductList'
+        '401':
+          description: Não autorizado
+        '500':
+          description: Erro interno do servidor
+    post:
+      summary: Criar produto
+      description: |
+        Cria um novo produto no sistema.
+
+        **Campos obrigatórios:**
+        - `name` - Nome do produto
+        - `description` - Descrição do produto
+        - `price` - Preço do produto
+        - `category_id` - ID da categoria
+      operationId: createProduct
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestProduct'
+      responses:
+        '201':
+          description: Produto criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseProduct'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+
+  /products/categories:
+    get:
+      summary: Listar categorias
+      description: Retorna a lista de categorias de produtos disponíveis
+      operationId: listCategories
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de categorias retornada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseCategoryList'
+        '401':
+          description: Não autorizado
+        '500':
+          description: Erro interno do servidor
+
+  /products/{product_hash}:
+    get:
+      summary: Visualizar produto
+      description: Retorna os dados de um produto específico
+      operationId: getProduct
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: product_hash
+          in: path
+          required: true
+          description: Hash do produto
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dados do produto retornados com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseProduct'
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - produto não pertence ao cliente
+        '404':
+          description: Produto não encontrado
+        '500':
+          description: Erro interno do servidor
+    put:
+      summary: Atualizar produto
+      description: |
+        Atualiza os dados de um produto existente.
+
+        **Campos atualizáveis:**
+        - `name` - Nome do produto
+        - `description` - Descrição do produto
+        - `price` - Preço do produto
+        - `category_id` - ID da categoria
+        - `status` - Status do produto
+      operationId: updateProduct
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: product_hash
+          in: path
+          required: true
+          description: Hash do produto
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestProduct'
+      responses:
+        '200':
+          description: Produto atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseProduct'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - produto não pertence ao cliente
+        '404':
+          description: Produto não encontrado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+    delete:
+      summary: Excluir produto
+      description: Remove um produto do sistema
+      operationId: deleteProduct
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: product_hash
+          in: path
+          required: true
+          description: Hash do produto
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Produto excluído com sucesso
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - produto não pertence ao cliente
+        '404':
+          description: Produto não encontrado
+        '500':
+          description: Erro interno do servidor
+
+  /products/{product_hash}/affiliates:
+    get:
+      summary: Listar afiliados do produto
+      description: Retorna a lista de afiliados associados a um produto
+      operationId: listProductAffiliates
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: product_hash
+          in: path
+          required: true
+          description: Hash do produto
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de afiliados retornada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseAffiliateList'
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - produto não pertence ao cliente
+        '404':
+          description: Produto não encontrado
+        '500':
+          description: Erro interno do servidor
+    post:
+      summary: Adicionar afiliado ao produto
+      description: |
+        Adiciona um afiliado a um produto específico.
+
+        **Campos obrigatórios:**
+        - `affiliate_id` - ID do afiliado
+        - `commission_rate` - Taxa de comissão
+      operationId: addProductAffiliate
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: product_hash
+          in: path
+          required: true
+          description: Hash do produto
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestProductAffiliate'
+      responses:
+        '201':
+          description: Afiliado adicionado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseProductAffiliate'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - produto não pertence ao cliente
+        '404':
+          description: Produto não encontrado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+    delete:
+      summary: Remover afiliado do produto
+      description: Remove um afiliado de um produto específico
+      operationId: removeProductAffiliate
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: product_hash
+          in: path
+          required: true
+          description: Hash do produto
+          schema:
+            type: string
+        - name: affiliate_id
+          in: query
+          required: true
+          description: ID do afiliado
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Afiliado removido com sucesso
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - produto não pertence ao cliente
+        '404':
+          description: Produto ou afiliado não encontrado
+        '500':
+          description: Erro interno do servidor
+
+  /products/{product_hash}/coproductions:
+    get:
+      summary: Listar coproduções do produto
+      description: Retorna a lista de coproduções associadas a um produto
+      operationId: listProductCoproductions
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: product_hash
+          in: path
+          required: true
+          description: Hash do produto
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de coproduções retornada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseCoproductionList'
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - produto não pertence ao cliente
+        '404':
+          description: Produto não encontrado
+        '500':
+          description: Erro interno do servidor
+    post:
+      summary: Adicionar coprodução ao produto
+      description: |
+        Adiciona uma coprodução a um produto específico.
+
+        **Campos obrigatórios:**
+        - `partner_id` - ID do parceiro
+        - `revenue_share` - Percentual de divisão de receita
+      operationId: addProductCoproduction
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: product_hash
+          in: path
+          required: true
+          description: Hash do produto
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestProductCoproduction'
+      responses:
+        '201':
+          description: Coprodução adicionada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseProductCoproduction'
+        '400':
+          description: Requisição inválida
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - produto não pertence ao cliente
+        '404':
+          description: Produto não encontrado
+        '422':
+          description: Payload incorreto
+        '500':
+          description: Erro interno do servidor
+    delete:
+      summary: Remover coprodução do produto
+      description: Remove uma coprodução de um produto específico
+      operationId: removeProductCoproduction
+      tags:
+        - Produtos
+      security:
+        - ApiClientToken: []
+        - bearerAuth: []
+      parameters:
+        - name: product_hash
+          in: path
+          required: true
+          description: Hash do produto
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Coprodução removida com sucesso
+        '401':
+          description: Não autorizado
+        '403':
+          description: Acesso negado - produto não pertence ao cliente
+        '404':
+          description: Produto ou coprodução não encontrado
+        '500':
+          description: Erro interno do servidor
+
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token de autenticação do usuário (public_token) obtido na criação do usuário
+    ApiClientToken:
+      type: apiKey
+      in: header
+      name: X-Api-Client-Token
+      description: Token de autenticação do cliente obtido via endpoint /auth
+  schemas:
+    RequestAuth:
+      type: object
+      required:
+        - client_id
+        - token
+      properties:
+        client_id:
+          type: string
+          description: ID do cliente fornecido durante o cadastro
+          example: "client_123456"
+        token:
+          type: string
+          description: Token do cliente fornecido durante o cadastro
+          example: "token_abcdef123456"
+
+    ResponseAuth:
+      type: object
+      properties:
+        access_token:
+          type: string
+          description: Token de acesso do cliente (client_token) para uso no header X-Api-Client-Token
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+    RequestClientSettings:
+      type: object
+      required:
+        - webhook_endpoint
+        - events
+      properties:
+        webhook_endpoint:
+          type: string
+          format: url
+          description: URL do webhook para receber notificações
+          example: "https://api.meusite.com/webhook/nexus"
+        events:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum:
+              - user_updated
+              - user_onboarded
+              - bank_account_updated
+              - bank_account_deleted
+              - product_updated
+              - product_deleted
+              - product_affiliate_deleted
+              - product_coproducer_deleted
+          description: Lista de eventos para receber notificações
+          example: ["user_updated", "user_onboarded", "product_updated"]
+        active:
+          type: boolean
+          description: Status ativo/inativo das notificações
+          default: true
+          example: true
+
+    ResponseClientSettings:
+      type: object
+      required:
+        - webhook_endpoint
+        - events
+        - active
+        - created_at
+        - updated_at
+      properties:
+        webhook_endpoint:
+          type: string
+          format: url
+          description: URL do webhook configurada
+          example: "https://api.meusite.com/webhook/nexus"
+        events:
+          type: array
+          items:
+            type: string
+          description: Lista de eventos configurados
+          example: ["user.created", "order.paid", "cashout.approved"]
+        active:
+          type: boolean
+          description: Status ativo/inativo das notificações
+          example: true
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    RequestAnticipation:
+      type: object
+      required:
+        - amount
+      properties:
+        amount:
+          type: integer
+          minimum: 5000
+          maximum: 99999999
+
+    ResponseAnticipation:
+      type: object
+      properties:
+        amount:
+          type: integer
+          minimum: 5000
+          maximum: 99999999
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    RequestUser:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          maxLength: 191
+          description: Nome completo do usuário
+        email:
+          type: string
+          format: email
+          maxLength: 191
+          description: E-mail do usuário
+      allOf:
+        - anyOf:
+            - required: [cpf]
+              properties:
+                cpf:
+                  type: string
+                  maxLength: 14
+                  description: CPF do usuário
+            - required: [cnpj]
+              properties:
+                cnpj:
+                  type: string
+                  maxLength: 18
+                  description: CNPJ do usuário
+
+    ResponseUser:
+      type: object
+      required:
+        - code
+        - status
+        - name
+        - email
+        - type
+        - is_approved
+        - is_registration_completed
+        - public_token
+        - created_at
+      properties:
+        code:
+          type: string
+          description: Código único do usuário
+        status:
+          type: string
+          description: Status do usuário
+        name:
+          type: string
+          description: Nome do usuário
+        email:
+          type: string
+          description: Email do usuário
+        type:
+          type: string
+          enum: [person, company]
+          nullable: true
+          description: Tipo do usuário
+        is_approved:
+          type: boolean
+          description: Se o usuário foi aprovado
+        is_registration_completed:
+          type: boolean
+          description: Se o registro foi completado
+        public_token:
+          type: string
+          nullable: true
+          description: Token público para autenticação em endpoints protegidos
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        cpf:
+          type: string
+          nullable: true
+          description: CPF do usuário (apenas para pessoa física)
+        cnpj:
+          type: string
+          nullable: true
+          description: CNPJ do usuário (apenas para pessoa jurídica)
+
+    RequestUserUpdate:
+      oneOf:
+        - $ref: '#/components/schemas/RequestUserUpdatePerson'
+        - $ref: '#/components/schemas/RequestUserUpdateCompany'
+      discriminator:
+        propertyName: type
+        mapping:
+          person: '#/components/schemas/RequestUserUpdatePerson'
+          company: '#/components/schemas/RequestUserUpdateCompany'
+
+    RequestUserUpdateBase:
+      type: object
+      required:
+        - name
+        - address
+        - type
+      properties:
+        type:
+          type: string
+          enum: [person, company]
+          description: Tipo de usuário
+        name:
+          type: string
+          minLength: 3
+          maxLength: 191
+          description: Nome do usuário
+        avatar:
+          type: string
+          format: binary
+          description: Foto do usuário (arquivo)
+        address:
+          type: object
+          required:
+            - zip_code
+            - city
+            - state
+            - country
+            - street
+            - street_number
+            - neighborhood
+          description: Endereço completo do usuário
+          properties:
+            zip_code:
+              type: string
+              maxLength: 10
+              description: CEP no formato brasileiro
+              example: "01234-567"
+            city:
+              type: string
+              maxLength: 191
+              description: Nome da cidade
+              example: "São Paulo"
+            state:
+              type: string
+              maxLength: 2
+              description: Sigla do estado
+              example: "SP"
+            country:
+              type: string
+              maxLength: 191
+              description: Nome do país
+              example: "Brasil"
+            street:
+              type: string
+              maxLength: 191
+              description: Nome da rua
+              example: "Avenida Brigadeiro Faria Lima"
+            street_number:
+              type: string
+              maxLength: 191
+              description: Número do endereço
+              example: "1811"
+            neighborhood:
+              type: string
+              maxLength: 191
+              description: Nome do bairro
+              example: "Jardim Paulistano"
+            complement:
+              type: string
+              maxLength: 191
+              description: Complemento do endereço
+              example: "Sala 1001"
+            is_default:
+              type: boolean
+              description: Se é o endereço padrão do usuário
+          example:
+            zip_code: "01234-567"
+            city: "São Paulo"
+            state: "SP"
+            country: "Brasil"
+            street: "Avenida Brigadeiro Faria Lima"
+            street_number: "1811"
+            neighborhood: "Jardim Paulistano"
+            complement: "Sala 1001"
+            is_default: true
+        phones:
+          type: array
+          description: Lista de telefones do usuário
+          items:
+            type: object
+            required:
+              - type
+            properties:
+              id:
+                type: integer
+                minimum: 1
+                maximum: 999999999
+                description: ID do telefone
+              ddi:
+                type: string
+                maxLength: 5
+                description: Código do país
+              ddd:
+                type: string
+                maxLength: 2
+                description: Código da área
+              type:
+                type: string
+                maxLength: 191
+                description: Tipo do telefone
+              number:
+                type: string
+                description: Número do telefone
+            example:
+              ddi: "55"
+              ddd: "11"
+              type: "whatsapp"
+              number: "999999999"
+        about:
+          type: string
+          nullable: true
+          description: Sobre o usuário
+        website:
+          type: string
+          format: url
+          description: Website
+        recovery_email:
+          type: string
+          format: email
+          description: Email de recuperação
+        nickname:
+          type: string
+          maxLength: 191
+          description: Apelido
+        birth:
+          type: string
+          format: date
+          description: Data de nascimento (pessoa física)
+        is_emancipated:
+          type: boolean
+          description: Se é emancipado (pessoa física menor de 18 anos)
+        emancipated_document:
+          type: string
+          format: binary
+          description: Documento de emancipação (arquivo)
+        cpf:
+          type: string
+          pattern: "^\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}$"
+          maxLength: 191
+          description: CPF (pessoa física)
+        company_type:
+          type: string
+          enum: [mei, simple, presumed, real]
+          description: Tipo de empresa
+        cnpj:
+          type: string
+          pattern: "^\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}$"
+          maxLength: 191
+          description: CNPJ (empresa)
+
+    RequestUserUpdatePerson:
+      allOf:
+        - $ref: '#/components/schemas/RequestUserUpdateBase'
+        - type: object
+          required: [cpf, birth]
+          properties:
+            type:
+              type: string
+              enum: [person]
+
+    RequestUserUpdateCompany:
+      allOf:
+        - $ref: '#/components/schemas/RequestUserUpdateBase'
+        - type: object
+          required: [cnpj, company_type]
+          properties:
+            type:
+              type: string
+              enum: [company]
+
+    ResponseUserUpdate:
+      type: object
+      required:
+        - type
+        - address
+        - phones
+        - company_type
+      properties:
+        type:
+          type: string
+          enum: [person, company]
+          description: Tipo do usuário
+        name:
+          type: string
+          description: Nome do usuário
+        email:
+          type: string
+          description: Email do usuário
+        address:
+          type: object
+          description: Endereço completo do usuário
+          required:
+            - zip_code
+            - city
+            - state
+            - country
+            - street
+            - street_number
+            - neighborhood
+          properties:
+            zip_code:
+              type: string
+              maxLength: 10
+              description: CEP no formato brasileiro
+            city:
+              type: string
+              maxLength: 191
+              description: Nome da cidade
+            state:
+              type: string
+              maxLength: 2
+              description: Sigla do estado
+            country:
+              type: string
+              maxLength: 191
+              description: Nome do país
+            street:
+              type: string
+              maxLength: 191
+              description: Nome da rua
+            street_number:
+              type: string
+              maxLength: 191
+              description: Número do endereço
+            neighborhood:
+              type: string
+              maxLength: 191
+              description: Nome do bairro
+            complement:
+              type: string
+              maxLength: 191
+              description: Complemento do endereço
+            is_default:
+              type: boolean
+              description: Se é o endereço padrão do usuário
+        phones:
+          type: array
+          description: Lista de telefones do usuário
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                minimum: 1
+                maximum: 999999999
+                description: ID do telefone
+              ddi:
+                type: string
+                maxLength: 5
+                description: Código do país
+              ddd:
+                type: string
+                maxLength: 2
+                description: Código da área
+              type:
+                type: string
+                maxLength: 191
+                description: Tipo do telefone
+              number:
+                type: string
+                description: Número do telefone
+        about:
+          type: string
+          nullable: true
+          description: Sobre o usuário
+        website:
+          type: string
+          format: url
+          description: Website
+        recovery_email:
+          type: string
+          format: email
+          description: Email de recuperação
+        nickname:
+          type: string
+          maxLength: 191
+          description: Apelido
+        birth:
+          type: string
+          format: date
+          description: Data de nascimento (pessoa física)
+        is_emancipated:
+          type: boolean
+          description: Se é emancipado (pessoa física menor de 18 anos)
+        cpf:
+          type: string
+          pattern: "^\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}$"
+          maxLength: 191
+          description: CPF (pessoa física)
+        cnpj:
+          type: string
+          pattern: "^\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}$"
+          maxLength: 191
+          description: CNPJ (empresa)
+        company_type:
+          type: string
+          enum: [mei, simple, presumed, real]
+          description: Tipo de empresa
+
+    RequestUserOnboarding:
+      oneOf:
+        - $ref: '#/components/schemas/RequestUserOnboardingPerson'
+        - $ref: '#/components/schemas/RequestUserOnboardingCompany'
+
+    RequestUserOnboardingPerson:
+      type: object
+      required:
+        - commissioning_twelve_months
+        - billing_projection
+        - address
+        - phone
+        - document_type
+        - cpf
+        - birth
+        - selfie_photo
+        - document_front
+        - document_back
+      properties:
+        commissioning_twelve_months:
+          type: integer
+          minimum: 0
+          maximum: 999999999
+        billing_projection:
+          type: integer
+          minimum: 0
+          maximum: 999999999
+        address:
+          $ref: '#/components/schemas/Address'
+        phone:
+          $ref: '#/components/schemas/Phone'
+        document_type:
+          type: string
+          enum: [rg, cnh]
+        selfie_photo:
+          type: string
+          format: binary
+        document_front:
+          type: string
+          format: binary
+        document_back:
+          type: string
+          format: binary
+        cpf:
+          type: string
+          pattern: "^\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}$"
+          maxLength: 191
+        birth:
+          type: string
+          format: date
+        is_emancipated:
+          type: boolean
+        emancipated_document:
+          type: string
+          format: binary
+
+    RequestUserOnboardingCompany:
+      type: object
+      required:
+        - commissioning_twelve_months
+        - billing_projection
+        - address
+        - phone
+        - document_type
+        - cnpj
+        - social_name
+        - social_contract
+        - cnpj_card
+        - company_partner
+        - selfie_photo
+        - document_front
+        - document_back
+      properties:
+        commissioning_twelve_months:
+          type: integer
+          minimum: 0
+          maximum: 999999999
+        billing_projection:
+          type: integer
+          minimum: 0
+          maximum: 999999999
+        address:
+          $ref: '#/components/schemas/Address'
+        phone:
+          $ref: '#/components/schemas/Phone'
+        document_type:
+          type: string
+          enum: [rg, cnh]
+        selfie_photo:
+          type: string
+          format: binary
+        document_front:
+          type: string
+          format: binary
+        document_back:
+          type: string
+          format: binary
+        cnpj:
+          type: string
+          pattern: "^\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}$"
+          maxLength: 191
+        social_name:
+          type: string
+          maxLength: 191
+        social_contract:
+          type: string
+          format: binary
+        cnpj_card:
+          type: string
+          format: binary
+        company_partner:
+          type: object
+          required:
+            - name
+            - cpf
+            - birth
+          properties:
+            name:
+              type: string
+              maxLength: 191
+            cpf:
+              type: string
+              pattern: "^\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}$"
+              maxLength: 191
+            birth:
+              type: string
+              format: date
+
+    Address:
+      type: object
+      required:
+        - zip_code
+        - city
+        - state
+        - country
+        - street
+        - street_number
+        - neighborhood
+      properties:
+        zip_code:
+          type: string
+          maxLength: 10
+        city:
+          type: string
+          maxLength: 191
+        state:
+          type: string
+          maxLength: 2
+        country:
+          type: string
+          maxLength: 191
+        street:
+          type: string
+          maxLength: 191
+        street_number:
+          type: string
+          maxLength: 191
+        neighborhood:
+          type: string
+          maxLength: 191
+        complement:
+          type: string
+          maxLength: 191
+        is_default:
+          type: boolean
+
+    Phone:
+      type: object
+      required:
+        - ddi
+        - ddd
+        - number
+      properties:
+        ddi:
+          type: string
+          maxLength: 5
+        ddd:
+          type: string
+          maxLength: 2
+        number:
+          type: string
+          maxLength: 20
+
+    ResponseUserOnboarding:
+      type: object
+      required:
+        - type
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [person, company]
+        cpf:
+          type: string
+        birth:
+          type: string
+          format: date
+        is_emancipated:
+          type: boolean
+        emancipated_document:
+          type: string
+          format: url
+        selfie_photo:
+          type: string
+          format: url
+        document_front:
+          type: string
+          format: url
+        document_back:
+          type: string
+          format: url
+        cnpj:
+          type: string
+        social_name:
+          type: string
+        social_contract:
+          type: string
+          format: url
+        cnpj_card:
+          type: string
+          format: url
+        company_partner:
+          type: object
+          properties:
+            name:
+              type: string
+            cpf:
+              type: string
+            birth:
+              type: string
+              format: date
+
+    RequestUserBankAccount:
+      oneOf:
+        - $ref: '#/components/schemas/RequestUserBankAccountPix'
+        - $ref: '#/components/schemas/RequestUserBankAccountBank'
+
+    RequestUserBankAccountPix:
+      type: object
+      required:
+        - holder_name
+        - receiver_type
+        - pix_key
+      properties:
+        holder_name:
+          type: string
+          maxLength: 191
+          description: Nome completo do titular da conta
+        receiver_type:
+          type: string
+          enum: ["pix"]
+          maxLength: 191
+          description: Tipo de conta (pix para chave PIX)
+        pix_key:
+          type: string
+          maxLength: 191
+          description: Chave PIX
+
+    RequestUserBankAccountBank:
+      type: object
+      required:
+        - holder_name
+        - receiver_type
+        - bank_id
+        - type
+        - branch_number
+        - account_number
+        - account_check_digit
+        - bankDocument
+      properties:
+        holder_name:
+          type: string
+          maxLength: 191
+          description: Nome completo do titular da conta
+        receiver_type:
+          type: string
+          enum: ["bank"]
+          maxLength: 191
+          description: Tipo de conta (bank para conta bancária)
+        bank_id:
+          type: integer
+          description: ID do banco
+        type:
+          type: string
+          enum: ["checking", "savings"]
+          description: Tipo de conta bancária (corrente/poupança)
+        branch_number:
+          type: string
+          maxLength: 20
+          description: Número da agência
+        branch_check_digit:
+          type: string
+          maxLength: 3
+          description: Dígito da agência (opcional)
+        account_number:
+          type: string
+          maxLength: 20
+          description: Número da conta
+        account_check_digit:
+          type: string
+          maxLength: 3
+          description: Dígito da conta
+        bankDocument:
+          type: string
+          format: binary
+          description: Comprovante bancário
+
+    ResponseUserBankAccount:
+      type: object
+      properties:
+        id:
+          type: integer
+        holder_name:
+          type: string
+          maxLength: 191
+        receiver_type:
+          type: string
+          enum: ["pix", "bank"]
+          maxLength: 191
+        pix_key:
+          type: string
+          maxLength: 191
+        bank_id:
+          type: integer
+        type:
+          type: string
+          enum: ["checking", "savings"]
+        branch_number:
+          type: string
+          maxLength: 20
+        branch_check_digit:
+          type: string
+          maxLength: 3
+        account_number:
+          type: string
+          maxLength: 20
+        account_check_digit:
+          type: string
+          maxLength: 3
+        status:
+          type: string
+          enum: ["approved", "pending", "reproved"]
+          description: Status da conta bancária (approved = aprovada, pending = pendente, reproved = reprovada)
+        bankDocument:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    RequestUserCashout:
+      type: object
+      required:
+        - amount
+        - bank_account_id
+      properties:
+        amount:
+          type: integer
+          minimum: 5000
+        bank_account_id:
+          type: integer
+
+    ResponseUserCashout:
+      type: object
+      properties:
+        amount:
+          type: integer
+        bank_account_id:
+          type: integer
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    ResponseUserBalance:
+      type: object
+      properties:
+        available:
+          type: number
+        under_review:
+          type: number
+        pending:
+          type: number
+        anticipation:
+          type: number
+        can_anticipate:
+          type: boolean
+
+    RequestFinancialCheckout:
+      type: object
+      required:
+        - offer_code
+        - installments
+        - origin
+        - payment_method
+      properties:
+        customer:
+          type: object
+          properties:
+            name:
+              type: string
+              maxLength: 320
+            email:
+              type: string
+              format: email
+              maxLength: 320
+            document:
+              type: string
+              maxLength: 18
+            phone:
+              type: string
+        customer_code:
+          type: string
+        card_token:
+          type: string
+        card_code:
+          type: string
+        offer_code:
+          type: string
+        discount_amount:
+          type: number
+        installments:
+          type: integer
+          minimum: 1
+          maximum: 12
+        origin:
+          type: string
+        payment_method:
+          type: string
+          enum: [credit_card, pix, bank_slip]
+
+    ResponseFinancialCheckout:
+      type: object
+      properties:
+        checkout_id:
+          type: string
+        status:
+          type: string
+        redirect_url:
+          type: string
+          format: url
+        payment_status:
+          type: string
+        order_id:
+          type: string
+        coupom_discount:
+          type: integer
+        affiliates:
+          type: array
+          items:
+            type: object
+            properties:
+              user_id:
+                type: string
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    RequestFinancialRefund:
+      type: object
+      properties:
+        observation:
+          type: string
+          nullable: true
+
+    ResponseFinancialRefund:
+      type: object
+      properties:
+        observation:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    RequestProduct:
+      type: object
+      required:
+        - name
+        - category_id
+        - description
+        - type
+        - support_email
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 1000
+        category_id:
+          type: integer
+          minimum: 1
+          maximum: 999999
+        description:
+          type: string
+          minLength: 3
+          maxLength: 1000
+        type:
+          type: string
+          enum: [physical, event, course, software, ebook, subscription, other, consultancy, mentoring]
+        support_email:
+          type: string
+          format: email
+          maxLength: 191
+        refund_deadline:
+          type: integer
+          enum: [7, 15, 30]
+          minimum: 7
+          maximum: 30
+        image_stock:
+          type: string
+          format: url
+        price:
+          type: integer
+          minimum: 5000
+          maximum: 99999999
+        fake_initial_price:
+          type: integer
+          minimum: 5000
+          maximum: 99999999
+        allow_credit_card:
+          type: boolean
+        credit_card_installments_options:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 36
+        allow_pix:
+          type: boolean
+        allow_bank_slip:
+          type: boolean
+        bank_slip_days_due:
+          type: integer
+          minimum: 1
+          maximum: 90
+        subscription:
+          type: object
+          properties:
+            interval:
+              type: string
+              enum: [weekly, monthly, bimonthly, trimonthly, semiannual, yearly, twoyears, threeyears]
+            trial_days:
+              type: integer
+              minimum: 0
+              maximum: 365
+            trial_days_text:
+              type: boolean
+            first_charge_price:
+              type: integer
+              minimum: 5000
+              maximum: 99999999
+            is_extension:
+              type: boolean
+            extension_length:
+              type: integer
+              minimum: 1
+              maximum: 36
+            max_charges:
+              type: integer
+              minimum: 1
+              maximum: 12
+            max_charges_attempts:
+              type: integer
+              minimum: 1
+              maximum: 5
+
+    ResponseProduct:
+      type: object
+      required:
+        - credit_card_installments_options
+      properties:
+        hash:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+        category_id:
+          type: integer
+          minimum: 1
+          maximum: 999999
+        support_email:
+          type: string
+          format: email
+        status:
+          type: string
+        image_stock:
+          type: string
+          format: url
+        refund_deadline:
+          type: integer
+          minimum: 0
+          maximum: 365
+        code:
+          type: string
+        price:
+          type: number
+        fake_initial_price:
+          type: number
+        allow_credit_card:
+          type: boolean
+        credit_card_installments_options:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 36
+        allow_pix:
+          type: boolean
+        allow_bank_slip:
+          type: boolean
+        cover_picture:
+          type: string
+          format: url
+        subscription:
+          type: object
+          properties:
+            interval:
+              type: string
+            trial_days:
+              type: integer
+              minimum: 0
+              maximum: 365
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    RequestBankAccount:
+      type: object
+      required:
+        - bank_code
+        - agency
+        - account
+        - account_type
+        - holder_name
+        - holder_document
+      properties:
+        bank_code:
+          type: string
+          maxLength: 191
+        agency:
+          type: string
+          maxLength: 191
+        account:
+          type: string
+          maxLength: 191
+        account_type:
+          type: string
+          enum: ["checking", "savings"]
+          maxLength: 191
+        holder_name:
+          type: string
+          maxLength: 191
+        holder_document:
+          type: string
+          maxLength: 191
+
+    ResponseBankAccount:
+      type: object
+      required:
+        - account_type
+        - status
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+        bank_code:
+          type: string
+          maxLength: 191
+        agency:
+          type: string
+          maxLength: 191
+        account:
+          type: string
+          maxLength: 191
+        account_type:
+          type: string
+          enum: ["checking", "savings"]
+          maxLength: 191
+        holder_name:
+          type: string
+          maxLength: 191
+        holder_document:
+          type: string
+          maxLength: 191
+        status:
+          type: string
+          enum: ["approved", "pending", "reproved"]
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    RequestCheckout:
+      type: object
+      required:
+        - offer_code
+        - installments
+        - payment_method
+      properties:
+        customer:
+          type: object
+          required:
+            - name
+            - email
+            - document
+          properties:
+            name:
+              type: string
+              maxLength: 320
+              description: Nome do cliente
+            email:
+              type: string
+              format: email
+              maxLength: 320
+              description: Email do cliente
+            document:
+              type: string
+              maxLength: 18
+              description: CPF/CNPJ do cliente
+            phone:
+              type: string
+              description: Telefone do cliente
+        customer_code:
+          type: string
+          description: Código do cliente (alternativa ao objeto customer)
+        card_token:
+          type: string
+          description: Token do cartão (obrigatório para pagamento com cartão)
+        card_code:
+          type: string
+          description: Código do cartão (alternativa ao card_token)
+        offer_code:
+          type: string
+          description: Código da oferta
+        discount_amount:
+          type: number
+          description: Valor do desconto
+        installments:
+          type: integer
+          minimum: 1
+          maximum: 12
+          description: Número de parcelas
+        payment_method:
+          type: string
+          enum: [credit_card, pix, bank_slip]
+          description: Método de pagamento
+
+    ResponseCheckout:
+      type: object
+      required:
+        - items
+      properties:
+        hash:
+          type: string
+          description: Hash do checkout
+        amount:
+          type: integer
+          minimum: 0
+          maximum: 99999999
+          description: Valor total do checkout em centavos
+        discount:
+          type: integer
+          minimum: 0
+          maximum: 99999999
+          description: Valor do desconto aplicado em centavos
+        installments:
+          type: integer
+          minimum: 1
+          maximum: 36
+          description: Número de parcelas
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data de criação no formato ISO 8601
+        customer:
+          type: object
+          properties:
+            name:
+              type: string
+              nullable: true
+            email:
+              type: string
+              nullable: true
+            code:
+              type: string
+              nullable: true
+        items:
+          type: array
+          description: Lista de itens do checkout
+          items:
+            type: object
+            properties:
+              amount:
+                type: integer
+                minimum: 0
+                maximum: 99999999
+              status:
+                type: string
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 999999
+              subtotal:
+                type: integer
+                minimum: 0
+                maximum: 99999999
+              subtotal_discount:
+                type: integer
+                minimum: 0
+                maximum: 99999999
+              offer:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    nullable: true
+                  code:
+                    type: string
+                    nullable: true
+                  type_of_charge:
+                    type: string
+                    nullable: true
+                  price:
+                    type: integer
+                    nullable: true
+                    minimum: 0
+                    maximum: 99999999
+        transaction:
+          type: string
+          nullable: true
+        payment:
+          type: object
+          properties:
+            bank_slip:
+              type: object
+              nullable: true
+              properties:
+                code:
+                  type: string
+                  nullable: true
+                due_date:
+                  type: string
+                  nullable: true
+                url:
+                  type: string
+                  format: url
+                  nullable: true
+            pix:
+              type: object
+              nullable: true
+              properties:
+                qr_code:
+                  type: string
+                  nullable: true
+            credit_card:
+              type: object
+              nullable: true
+              properties:
+                brand:
+                  type: string
+                  nullable: true
+                last4:
+                  type: string
+                  nullable: true
+                installments:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  maximum: 36
+        subscription:
+          type: object
+          nullable: true
+          properties:
+            code:
+              type: string
+              nullable: true
+            price:
+              type: integer
+              nullable: true
+              minimum: 0
+              maximum: 99999999
+            interval:
+              type: string
+              nullable: true
+            free_days:
+              type: integer
+              nullable: true
+              minimum: 0
+              maximum: 365
+            next_charge:
+              type: string
+              format: date-time
+              nullable: true
+            successful_charges:
+              type: integer
+              nullable: true
+              minimum: 0
+              maximum: 999999
+            failed_charges:
+              type: integer
+              nullable: true
+              minimum: 0
+              maximum: 999999
+
+    RequestRefund:
+      type: object
+      properties:
+        observation:
+          type: string
+          description: Observação sobre o reembolso
+
+    ResponseRefund:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+        transaction_id:
+          type: string
+        order_id:
+          type: string
+        status:
+          type: string
+        amount:
+          type: number
+        attempt:
+          type: integer
+          minimum: 1
+          maximum: 100
+        observation:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    ResponseBalance:
+      type: object
+      properties:
+        available:
+          type: number
+        under_review:
+          type: number
+        pending:
+          type: number
+        anticipation:
+          type: number
+        can_anticipate:
+          type: boolean
+
+    ResponseInvoice:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+        order_id:
+          type: string
+        status:
+          type: string
+        amount:
+          type: number
+        due_date:
+          type: string
+          format: date
+        payment_date:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    RequestProductAffiliate:
+      type: object
+      required:
+        - affiliate_id
+        - commission_rate
+      properties:
+        affiliate_id:
+          type: string
+        commission_rate:
+          type: number
+
+    ResponseProductAffiliate:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+        product_id:
+          type: string
+        affiliate_id:
+          type: string
+        commission_rate:
+          type: number
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    ResponseAffiliateList:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResponseProductAffiliate'
+
+    RequestProductCoproduction:
+      type: object
+      required:
+        - partner_id
+        - revenue_share
+      properties:
+        partner_id:
+          type: string
+        revenue_share:
+          type: number
+
+    ResponseProductCoproduction:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+        product_id:
+          type: string
+        partner_id:
+          type: string
+        revenue_share:
+          type: number
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    ResponseCoproductionList:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResponseProductCoproduction'
+
+    RequestCashout:
+      type: object
+      required:
+        - amount
+        - bank_account_id
+      properties:
+        amount:
+          type: integer
+          minimum: 1000
+          maximum: 99999999
+          description: Valor do saque em centavos
+        bank_account_id:
+          type: string
+          description: ID da conta bancária
+
+    ResponseCashout:
+      type: object
+      required:
+        - status
+      properties:
+        id:
+          type: string
+        amount:
+          type: integer
+          minimum: 5000
+          maximum: 99999999
+        status:
+          type: string
+          enum: [pending, approved, rejected, processing]
+        bank_account:
+          type: object
+          properties:
+            id:
+              type: string
+            bank_code:
+              type: string
+            agency:
+              type: string
+            account:
+              type: string
+            holder_name:
+              type: string
+        created_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+        updated_at:
+          type: string
+          format: date-time
+          minLength: 20
+          maxLength: 30
+          description: Data e hora no formato ISO 8601
+
+    ResponseProductList:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResponseProduct'
+        meta:
+          type: object
+          properties:
+            current_page:
+              type: integer
+              minimum: 1
+              maximum: 10000
+            last_page:
+              type: integer
+              minimum: 1
+              maximum: 10000
+            per_page:
+              type: integer
+              minimum: 1
+              maximum: 1000
+            total:
+              type: integer
+              minimum: 0
+              maximum: 99999999
+
+    ResponseCategoryList:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                minimum: 1
+                maximum: 99999999
+              name:
+                type: string
+              description:
+                type: string
+              created_at:
+                type: string
+                format: date-time
+                minLength: 20
+                maxLength: 30
+                description: Data e hora no formato ISO 8601
+              updated_at:
+                type: string
+                format: date-time
+                minLength: 20
+                maxLength: 30
+                description: Data e hora no formato ISO 8601

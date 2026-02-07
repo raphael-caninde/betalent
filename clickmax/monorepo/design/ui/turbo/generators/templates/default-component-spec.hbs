@@ -1,0 +1,16 @@
+import { applyTailwind, render } from '@/test/functions'
+import { {{ pascalCase name }} } from '.'
+
+beforeAll(() => {
+	applyTailwind()
+})
+
+describe('<{{ pascalCase name }} />', () => {
+	it('should render {{ lowerCase name }} component', () => {
+		const { getByTestId } = render(<{{ pascalCase name }}>{{ name }}</{{ pascalCase name }}>)
+
+		const sut = getByTestId('{{ kebabCase name }}')
+
+		expect(sut).toBeInTheDocument()
+	})
+})

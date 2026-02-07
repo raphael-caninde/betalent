@@ -1,0 +1,40 @@
+{
+  "name": "@clickmax/hermes-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx --watch src/entrypoint.ts | pino-pretty",
+    "prestart": "pnpm models-migrate",
+    "start": "node --trace-exit --enable-source-maps dist/entrypoint.js | clickmax-sentry Hermes Worker",
+    "test-types": "tsc --noEmit"
+  },
+  "config": {
+    "deploy": "docker",
+    "public": false
+  },
+  "dependencies": {
+    "@clickmax/constants": "workspace:^",
+    "@clickmax/envs": "workspace:^",
+    "@clickmax/hermes-core": "workspace:^",
+    "@clickmax/models": "workspace:^",
+    "@clickmax/sentry": "workspace:^",
+    "@sinclair/typebox": "catalog:db",
+    "avvio": "9.1.0",
+    "close-with-grace": "catalog:fastify",
+    "ioredis": "catalog:db",
+    "kysely": "catalog:db",
+    "medicus": "catalog:fastify",
+    "pino": "catalog:fastify",
+    "tslib": "catalog:node"
+  },
+  "devDependencies": {
+    "@clickmax/tsconfig": "workspace:^",
+    "@types/node": "catalog:node",
+    "@vitest/coverage-istanbul": "catalog:vite",
+    "pino-pretty": "catalog:fastify",
+    "tsx": "catalog:node",
+    "typescript": "catalog:node"
+  }
+}
